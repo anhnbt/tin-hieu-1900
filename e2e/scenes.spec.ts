@@ -47,6 +47,8 @@ test('the way in', async ({ page }) => {
   await shot(page, 'on-air')
   await advance(page, 2000)
   await expect(root(page)).toHaveAttribute('data-scene', 'MAP')
+  await expect(page.locator('#way .number')).toHaveText(['1', '2', '3', '4'])
+  await expect(page.locator('#way .start')).toHaveText(UI.start)
   await shot(page, 'map')
 })
 
@@ -80,7 +82,7 @@ test('a fork, and the fall behind the wrong way', async ({ page }) => {
   await toRide(page)
   const at = await page.evaluate(() => window.__game.flow.ride!.track.forks[0].at)
   await rideTo(page, at - 700)
-  await expect(page.locator('#fork')).toHaveText(UI.fork)
+  await expect(page.locator('#fork')).toHaveText(`${UI.fork} 1/4`)
   await shot(page, 'fork')
   await page.evaluate(() => {
     const { flow } = window.__game

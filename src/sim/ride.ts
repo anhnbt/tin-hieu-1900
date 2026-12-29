@@ -41,6 +41,8 @@ export interface Ride {
   score: number
   /** Where the switch points, only while a fork is ahead. */
   switchDir: Side | null
+  /** @internal A way pressed after the last obstacle, before the sign shows. */
+  early: Side | null
   /** @internal */
   line: { input: RawInput; at: number }[]
   /** @internal */
@@ -78,6 +80,7 @@ export function createRide(opts: RideOptions): Ride {
     lives: LIVES,
     score: 0,
     switchDir: null,
+    early: null,
     line: [],
     poseSince: 0,
     poseUntil: 0,
@@ -147,7 +150,10 @@ function receive(r: Ride, input: RawInput, at: number): void {
     const hinted = next?.practice && next.at - r.trackMs <= HINT_MS + STEP_MS
     r.minHold = hinted ? PRACTICE_HOLD_MS : MIN_HOLD_MS
     r.poseUntil = r.opts.pressOnce ? at + Math.max(PRESS_ONCE_MS, r.minHold) : Infinity
-    if (r.switchDir && input.action !== 'duck') r.switchDir = input.action
+    if (input.action !== 'duck') {
+      if (r.switchDir) r.switchDir = input.action
+      else if (!next || next.segment > r.nextFork) r.early = input.action
+    }
   } else if (!r.opts.pressOnce && input.action === r.pose) {
     r.poseUntil = Math.max(at, r.poseSince + r.minHold)
   }
@@ -179,11 +185,14 @@ function passFork(r: Ride, events: RideEvent[]): void {
   if (!fork || r.trackMs < fork.windowAt) return
   if (r.switchDir === null) {
     // Whoever leans already has chosen.
-    r.switchDir = r.pose === 'left' || r.pose === 'right' ? r.pose : fork.initial
+    r.switchDir = r.pose === 'left' || r.pose === 'right' ? r.pose : (r.early ?? fork.initial)
+    r.early = null
     events.push({ type: 'forkSeen', index: r.nextFork })
   }
   if (r.trackMs < fork.at) return
-  const right = r.switchDir === fork.correct
+  // A press still on the line was made in time: the line is late, not the player.
+  const late = r.line.filter(({ input }) => input.type === 'down' && input.action !== 'duck').at(-1)
+  const right = (late?.input.action ?? r.switchDir) === fork.correct
   const index = r.nextFork++
   r.switchDir = null
   if (right) {

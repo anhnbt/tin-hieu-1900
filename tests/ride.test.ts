@@ -167,14 +167,6 @@ describe('forks', () => {
     expect(r.score).toBe(200)
   })
 
-  test('a press that arrives after the fork is too late', () => {
-    const r = atFork(400)
-    const fork = r.track.forks[0]
-    fork.initial = fork.correct
-    run(r, [down(2900, other(fork.correct))], LATER + 300)
-    expect(r.score).toBe(200)
-  })
-
   test('the switch is known only inside the window', () => {
     const r = atFork()
     expect(r.switchDir).toBeNull()
@@ -232,5 +224,47 @@ describe('holding a way before the fork shows', () => {
       run(r, [down(fork.windowAt - 1000, fork.correct)], fork.at + 50)
       expect([seed, r.lives]).toEqual([seed, 3])
     }
+  })
+})
+
+describe('pressing the right way never ends in the abyss', () => {
+  for (const delayMs of [0, 400, 750]) {
+    test.each([3600, 3200, 2900, 1000, 700, 300, 50])(`${delayMs} ms delay: a tap %i ms before the fork`, (before) => {
+      for (let seed = 1; seed <= 30; seed++) {
+        const r = createRide({ seed, delayMs, pressOnce: false })
+        r.track.items = []
+        const fork = r.track.forks[0]
+        run(r, [down(fork.at - before, fork.correct), up(fork.at - before + 40, fork.correct)], fork.at + 50)
+        expect([seed, r.lives, r.nextFork]).toEqual([seed, 3, 1])
+      }
+    })
+  }
+
+  test('a tap before the sign counts once the last obstacle is behind', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const r = createRide({ seed, delayMs: 0, pressOnce: false })
+      r.track.items = r.track.items.filter((i) => i.segment > 0)
+      const fork = r.track.forks[0]
+      run(r, [down(fork.windowAt - 1500, fork.correct), up(fork.windowAt - 1400, fork.correct)], fork.at + 50)
+      expect([seed, r.lives]).toEqual([seed, 3])
+    }
+  })
+
+  test('dodging the last obstacle chooses nothing', () => {
+    const r = createRide({ seed: 1, delayMs: 0, pressOnce: false })
+    const fork = r.track.forks[0]
+    r.track.items = [{ at: fork.windowAt - 1000, lead: 2600, kind: 'left', practice: false, segment: 0 }]
+    fork.initial = 'left'
+    run(r, [down(fork.windowAt - 1100, 'right'), up(fork.windowAt - 1000, 'right')], fork.windowAt + 20)
+    expect(r.switchDir).toBe('left')
+  })
+
+  test('of two late presses the last one counts', () => {
+    const r = createRide({ seed: 1, delayMs: 750, pressOnce: false })
+    r.track.items = []
+    const fork = r.track.forks[0]
+    const wrong = fork.correct === 'left' ? 'right' : 'left'
+    run(r, [down(fork.at - 500, fork.correct), down(fork.at - 200, wrong)], fork.at + 50)
+    expect(r.lives).toBe(2)
   })
 })

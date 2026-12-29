@@ -4,6 +4,7 @@ import type { Ride } from '../sim/ride'
 import type { Item, Track } from '../sim/track'
 import { project } from './project'
 import { COLORS, drawSprite, type SpriteId } from './sprites'
+import { MAP_START, MAP_STEP, mapNodes } from './way'
 
 type G = CanvasRenderingContext2D
 const W = 320
@@ -240,24 +241,22 @@ function map(g: G, track: Track): void {
   g.lineWidth = 5
   g.lineJoin = 'round'
   g.lineCap = 'round'
-  const step = { x: 32, y: 38 }
-  let [x, y] = [W / 2, 186]
+  const { x: startX, y: startY } = MAP_START
+  let [x, y] = [startX, startY]
   const way = [[x, y + 10], [x, y]]
   const arrows: [number, number, number][] = []
-  for (const fork of track.forks) {
-    const sign = fork.correct === 'left' ? -1 : 1
+  for (const node of mapNodes(track.forks)) {
+    const { sign } = node
     g.setLineDash([3, 8])
     g.strokeStyle = '#8b7a58'
     g.beginPath()
-    g.moveTo(x, y)
-    g.lineTo(x - sign * step.x, y - step.y * 0.55)
+    g.moveTo(node.x, node.y)
+    g.lineTo(node.x - sign * MAP_STEP.x, node.y - MAP_STEP.y * 0.55)
     g.stroke()
-    arrows.push([x + sign * 34, y - 6, sign])
-    x += sign * step.x
-    y -= step.y * 0.6
-    way.push([x, y])
-    y -= step.y * 0.4
-    way.push([x, y])
+    arrows.push([node.x + sign * 34, node.y - 6, sign])
+    x = node.x + sign * MAP_STEP.x
+    y = node.y - MAP_STEP.y
+    way.push([x, node.y - MAP_STEP.y * 0.6], [x, y])
   }
   g.setLineDash([])
   g.strokeStyle = RIGHT_WAY

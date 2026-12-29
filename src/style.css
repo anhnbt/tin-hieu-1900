@@ -132,6 +132,18 @@ button, select { font: inherit; color: inherit; }
   font-size: 5cqw;
   font-weight: 800;
 }
+#way span { position: absolute; z-index: 1; font-weight: 800; line-height: 1; }
+#way .number {
+  translate: -50% -50%;
+  width: 1.5em;
+  line-height: 1.5;
+  border-radius: 50%;
+  background: #b3202c;
+  color: #fff;
+  text-align: center;
+  font-size: 4.4cqw;
+}
+#way .start { translate: 0 -50%; color: #7c1720; font-size: 4cqw; }
 #hint {
   left: 84%;
   top: 30%;

@@ -12,6 +12,7 @@ export const UI = {
   lag: 'TRỄ',
   tx: 'TX',
   fork: 'NGÃ RẼ',
+  start: 'BẮT ĐẦU',
   mute: 'Tắt tiếng',
   unmute: 'Bật tiếng',
   pressOnce: 'Bấm một lần',
