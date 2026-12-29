@@ -230,3 +230,20 @@ describe('going on after a pause is fair', () => {
     expect(f.ride!.trackMs).toBe(at)
   })
 })
+
+describe('settings changed at an odd time', () => {
+  test('one-press mode works in the ride that is already going', () => {
+    const f = toRide(start())
+    f.save.pressOnce = true
+    stepFlow(f)
+    expect(f.ride!.opts.pressOnce).toBe(true)
+  })
+
+  test('a new record belongs to the line it was made on', () => {
+    const f = start()
+    f.scene = 'RESULT'
+    f.newBest = true
+    setDelay(f, 'cable')
+    expect(f.newBest).toBe(false)
+  })
+})

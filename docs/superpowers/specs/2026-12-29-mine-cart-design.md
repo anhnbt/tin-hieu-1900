@@ -51,7 +51,7 @@ Một lượt đi hết hầm dài khoảng 80 giây, chưa tính mở đầu.
 | 4 | Xem bản đồ | 5 giây | Bản đồ giấy, 4 ngã rẽ, đường đúng tô đỏ, có mũi tên trái/phải ở từng ngã | "Nhìn kỹ đường đỏ nhé, bác không mở lại đâu!" |
 | 5 | Trong hầm | Khoảng 70 giây | 5 đoạn hầm, xen giữa là 4 ngã rẽ | Xem mục 7 |
 | 6a | Tới đích | 4 giây | Buồng ngọc sáng rực, bác giơ ngọc lên | "Đèn Trời đây rồi! Cháu giỏi quá!" |
-| 6b | Hết mạng | 3 giây | Bác dí sát mặt vào kính tivi, gõ cộc cộc | Một câu ngẫu nhiên ở mục 7 |
+| 6b | Hết mạng | 3 giây | Bác dí sát mặt vào kính tivi, gõ cộc cộc. Kính nứt thêm sau mỗi cú gõ, cú thứ tư thì vỡ, mảnh văng xuống | Một câu ngẫu nhiên ở mục 7 |
 | 7 | Kết quả | Tới khi bấm | Điểm, kỷ lục, nút "GỌI LẠI" | Cô Tổng Đài: "Cảm ơn bạn đã gọi. Hẹn gặp lại!" |
 
 Cảnh 2, 3, 4 và 6 bỏ qua được bằng một lần bấm phím bất kỳ, tính từ 0,5 giây sau khi cảnh bắt đầu. Phím dùng để bỏ qua không trở thành lệnh trong hầm. Khi "GỌI LẠI", bỏ cảnh 2 và 3, vào thẳng bản đồ mới.
@@ -161,43 +161,35 @@ Toàn bộ chữ nằm trong một file `src/text.ts`.
 - Góc nhìn từ sau xe, nhìn sâu vào hầm. [Đề xuất]
 - Trong tivi: 3 đèn, điểm, độ trễ (ví dụ "TRỄ 400"), đèn TX.
 - Va chạm rung hình ngắn; máy bật giảm chuyển động thì không rung, không nhấp nháy, sọc đứng yên.
-- Âm thanh tạo bằng code: tiếng phím DTMF chuẩn, chuông, bánh xe lạch cạch nhanh dần, va chạm, vàng, rơi, gõ kính. Chỉ mở sau lần bấm đầu tiên. Có nút tắt tiếng, trình duyệt nhớ lựa chọn.
+- Âm thanh tạo bằng code: tiếng phím DTMF chuẩn, chuông, bánh xe lạch cạch nhanh dần, va chạm, vàng, rơi, gõ kính, kính vỡ. Chỉ mở sau lần bấm đầu tiên. Có nút tắt tiếng, trình duyệt nhớ lựa chọn.
 
-## 9. Đồ họa: Codex làm
+### 8.1 Chuyển động và phản hồi tức thì
 
-Chủ dự án giao Codex, dùng skill [`nb3-pixel-character-craft`](https://github.com/cayden970207/nb3-pixel-character-craft) (code MIT; mannequin CC0). [Chủ]
+Ngày 2026-12-29 chủ dự án yêu cầu mọi màn đều có chuyển động và giao diện phản hồi ngay khi bấm. [Chủ] Cách làm bên dưới là đề xuất.
 
-**Điều cần biết về skill:** nó dựng sẵn cho nhân vật đi bộ nhìn từ trên hoặc từ bên, không có tư thế ngồi xe nhìn từ sau. Vì vậy dùng phần nhân vật để chốt tạo hình và cách tách pixel, phần `skills/nb3-pixel-prop-craft` cho đồ vật. Skill viết cho Nano Banana 3, tính khoảng 0,025 USD một ảnh theo tài liệu của nó, và bắt buộc báo số ảnh, chi phí rồi chờ đồng ý trước khi tạo.
+- **Bấm là thấy ngay, luật trễ giữ nguyên.** Khi lệnh còn trên đường dây: phím có vạch chạy đầy dần, đèn TX sáng, bóng mờ của Tư Lò hiện ở tư thế sắp tới. Va chạm vẫn chỉ tính theo tư thế thật.
+- **Ngã rẽ:** đường vừa bấm sáng lên ngay và xe chạy vào đúng đường đó, vì luật 6.4 tính theo lúc bấm.
+- Nút gọi, đường truyền, tắt tiếng, "Bấm một lần" đổi ngay lúc bấm. Bàn phím hiện trước khi hình giải nén xong.
+- **Bản đồ:** cả đường đúng hiện nhạt ngay từ đầu để không mất giây nào để nhớ, nét đỏ đậm chạy theo trong 1,4 giây.
+- Mỗi cảnh có chuyển động lúc vào, lúc ra và khi có sự kiện. Phần HTML chỉ dùng `transform` và `opacity` cho chuyển động liên tục.
+- Máy bật giảm chuyển động: không có chuyển động trang trí nào; vạch, bóng mờ và đường đã chọn vẫn hiện, đứng yên.
 
-Yêu cầu chung: PNG nền trong suốt, pixel thật theo đúng kích thước dưới, tối đa 48 màu chung, tông đất nâu, xanh đêm, ánh đèn vàng. Không có chữ trong hình. Không đưa ảnh Hugo làm mẫu.
+## 9. Đồ họa: pixel retro
 
-Màu có nghĩa cố định: đỏ cam chỉ cho mép vật cản nguy hiểm, vàng tươi chỉ cho vàng và viên ngọc (ánh đèn dùng vàng nhạt hơn). Vật cản và vàng phải khác nhau cả về hình dáng, tương phản với vách hầm ít nhất 3:1, nhận ra được khi còn nhỏ ở xa. Codex dùng `gamedev-craft-visual-readability` để tự kiểm tra trên ảnh chụp trong game.
+Ngày 2026-12-29 chủ dự án chọn phong cách A (`assets/concept/a-pixel-view.jpg`) và cấp key Google để vẽ. [Chủ] Mục này thay kế hoạch cũ để code vẽ vách hầm và Codex vẽ từng hình rời.
 
-| ID | Nội dung | Kích thước | Khung |
-|---|---|---|---|
-| `tulo_ref` | Tư Lò đứng, chính diện, để duyệt tạo hình | 128×128 | 1 |
-| `tulo_sit` | Ngồi xe, nhìn từ sau | 96×96 | 2 |
-| `tulo_lean` | Nghiêng trái (nghiêng phải lật hình) | 96×96 | 2 |
-| `tulo_duck` | Cúi | 96×96 | 2 |
-| `tulo_hit` | Bị đâm | 96×96 | 2 |
-| `tulo_wave` | Chính diện, vẫy tay | 128×128 | 2 |
-| `tulo_knock` | Cận mặt, gõ kính | 160×160 | 2 gõ, 2 nói |
-| `tulo_win` | Giơ viên ngọc | 128×128 | 2 |
-| `cart` | Xe goòng nhìn từ sau | 96×64 | 2 |
-| `cart_fall` | Xe và bác rơi, nhìn từ bên | 96×96 | 2 |
-| `obs_side_beam`, `obs_side_rock` | Vật cản vách trái (vách phải lật hình) | 128×128 | 1 mỗi loại |
-| `obs_top_beam`, `obs_top_rock` | Vật cản trần | 192×96 | 1 mỗi loại |
-| `gold` | Cục vàng lấp lánh | 32×32 | 4 |
-| `frame_timber` | Khung gỗ chống hầm, rỗng giữa | 256×192 | 1 |
-| `sign_fork` | Biển ngã rẽ, để trống phần chữ | 64×64 | 1 |
-| `lamp_life` | Đèn mũ sáng và tắt | 16×16 | 2 |
-| `bg_abyss`, `bg_treasure`, `bg_map` | Vực, buồng ngọc, giấy bản đồ trống | 320×240 | 1 mỗi loại |
+**Cách làm:** ảnh gốc 2K tạo bằng `tools/nano_banana.py` theo prompt trong `assets/ride/prompts/`. `tools/build_ride_art.py` cắt, thu về đúng cỡ pixel, giới hạn màu rồi ghi vào `src/art/`. Mọi hình nằm ngay trong file chương trình, nên game không bao giờ thiếu hình giữa chừng. Không đưa ảnh Hugo làm mẫu.
 
-Mỗi hình ghi kèm: công cụ và model, prompt, ngày, giấy phép.
+| Phần | Cách vẽ |
+|---|---|
+| Vách, trần, nền, đường ray | Hai ảnh đá và ray phủ lên hộp hầm theo từng điểm ảnh (`src/render/tunnel.ts`), sáng quanh đèn, tối dần về xa |
+| Khung gỗ, đèn, đá, tinh thể, thùng, vật cản, vàng, ngã rẽ | Mỗi hình có 16 cỡ làm sẵn, để pixel không rỗ khi ở xa |
+| Tư Lò trên xe | Ngồi, nghiêng, cúi, bị đâm, thêm nửa nghiêng và nửa cúi trong 0,12 giây |
+| Vẫy tay, gõ kính, rơi, giơ ngọc | 2 hình mỗi cảnh, cảnh gõ kính 4 hình |
+| Vực, buồng ngọc, giấy bản đồ | Ảnh cả màn hình |
+| Đường trên bản đồ, mũi tên, khung tivi, bàn phím | Code |
 
-Vách hầm, đường ray, đường trên bản đồ, khung tivi và bàn phím vẽ bằng code, không cần Codex.
-
-**Thứ tự:** `tulo_ref` trước, chủ dự án duyệt; rồi `tulo_sit` và `cart` để thử trong game; đạt mới làm phần còn lại. `tulo_sit` chỉ đặt sau khi bản hình khối đã chơi được. Trong lúc chờ, game dùng hình khối thay thế có cùng ID và kích thước, nên thay hình không phải sửa code.
+Màu có nghĩa cố định: đỏ cam chỉ cho mép vật cản, vàng tươi chỉ cho vàng và viên ngọc (ánh đèn dùng vàng nhạt hơn). Vật cản và vàng phải khác nhau cả về hình dáng và nhận ra được khi còn nhỏ ở xa. Không có chữ trong hình.
 
 ## 10. Thứ tự làm và nghiệm thu
 

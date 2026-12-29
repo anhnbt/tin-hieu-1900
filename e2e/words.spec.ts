@@ -6,6 +6,8 @@ const IN_THE_TUNNEL = ['enter', 'hitSide', 'hitTop', 'practice', 'gold', 'forkSe
 
 for (const width of [360, 430]) {
   test(`every line fits the tv at ${width} px`, async ({ page }) => {
+    // Measured at rest, not half way through its entrance.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width, height: 740 })
     await open(page)
     const bad = await page.evaluate(([all, tunnel]) => {

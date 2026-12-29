@@ -37,6 +37,10 @@ export interface Ride {
   trackMs: number
   status: RideStatus
   pose: Pose
+  /** The pose before this one. */
+  from: Pose
+  /** When the pose began. */
+  poseSince: number
   lives: number
   score: number
   /** Where the switch points, only while a fork is ahead. */
@@ -46,7 +50,7 @@ export interface Ride {
   /** @internal */
   line: { input: RawInput; at: number }[]
   /** @internal */
-  poseSince: number
+  pressedAt: number
   /** @internal */
   poseUntil: number
   /** @internal */
@@ -77,12 +81,14 @@ export function createRide(opts: RideOptions): Ride {
     trackMs: 0,
     status: 'riding',
     pose: 'sit',
+    from: 'sit',
     lives: LIVES,
     score: 0,
     switchDir: null,
     early: null,
     line: [],
     poseSince: 0,
+    pressedAt: 0,
     poseUntil: 0,
     minHold: MIN_HOLD_MS,
     resumeAt: 0,
@@ -92,10 +98,26 @@ export function createRide(opts: RideOptions): Ride {
   }
 }
 
+function strike(r: Ride, pose: Pose, at: number): void {
+  if (r.pose === pose) return
+  r.from = r.pose
+  r.pose = pose
+  r.poseSince = at
+}
+
 export function clearInputs(r: Ride): void {
   r.line = []
-  r.pose = 'sit'
+  strike(r, 'sit', r.timeMs)
 }
+
+const pressesOnLine = (r: Ride) => r.line.filter(({ input }) => input.type === 'down').map(({ input }) => input.action)
+
+/** What the player pressed last, while the line has not delivered it yet. */
+export const pendingAction = (r: Ride): Action | null => pressesOnLine(r).at(-1) ?? null
+
+/** The way the cart will take. A press still on the line counts: the line is late, not the player. */
+export const chosenDir = (r: Ride): Side | null =>
+  pressesOnLine(r).filter((a) => a !== 'duck').at(-1) ?? r.switchDir
 
 /** After a pause: time to press again what the pause took off the line. */
 export function resumeRide(r: Ride): void {
@@ -113,7 +135,7 @@ export function stepRide(r: Ride, inputs: RawInput[]): RideEvent[] {
     const { input, at } = r.line.shift()!
     receive(r, input, at)
   }
-  if (r.pose !== 'sit' && r.timeMs >= r.poseUntil) r.pose = 'sit'
+  if (r.pose !== 'sit' && r.timeMs >= r.poseUntil) strike(r, 'sit', r.timeMs)
 
   if (r.status !== 'riding') {
     if (r.timeMs < r.resumeAt) return events
@@ -144,8 +166,8 @@ export function stepRide(r: Ride, inputs: RawInput[]): RideEvent[] {
 /** A press or release comes out at the far end of the line. */
 function receive(r: Ride, input: RawInput, at: number): void {
   if (input.type === 'down') {
-    r.pose = input.action
-    r.poseSince = at
+    strike(r, input.action, at)
+    r.pressedAt = at
     const next: Item | undefined = r.track.items[r.nextItem]
     const hinted = next?.practice && next.at - r.trackMs <= HINT_MS + STEP_MS
     r.minHold = hinted ? PRACTICE_HOLD_MS : MIN_HOLD_MS
@@ -155,7 +177,7 @@ function receive(r: Ride, input: RawInput, at: number): void {
       else if (!next || next.segment > r.nextFork) r.early = input.action
     }
   } else if (!r.opts.pressOnce && input.action === r.pose) {
-    r.poseUntil = Math.max(at, r.poseSince + r.minHold)
+    r.poseUntil = Math.max(at, r.pressedAt + r.minHold)
   }
 }
 
@@ -190,9 +212,7 @@ function passFork(r: Ride, events: RideEvent[]): void {
     events.push({ type: 'forkSeen', index: r.nextFork })
   }
   if (r.trackMs < fork.at) return
-  // A press still on the line was made in time: the line is late, not the player.
-  const late = r.line.filter(({ input }) => input.type === 'down' && input.action !== 'duck').at(-1)
-  const right = (late?.input.action ?? r.switchDir) === fork.correct
+  const right = chosenDir(r) === fork.correct
   const index = r.nextFork++
   r.switchDir = null
   if (right) {

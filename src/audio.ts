@@ -1,4 +1,5 @@
 import { PHONE_KEYS, type PhoneKey } from './input'
+import { KNOCKS_MS } from './sim/config'
 
 const ROWS = [697, 770, 852, 941]
 const COLUMNS = [1209, 1336, 1477]
@@ -7,7 +8,7 @@ export const DTMF = Object.fromEntries(
   PHONE_KEYS.map((k, i) => [k, [ROWS[Math.floor(i / 3)], COLUMNS[i % 3]]]),
 ) as Record<PhoneKey, [number, number]>
 
-export type SoundName = 'ring' | 'hit' | 'gold' | 'fall' | 'knock' | 'forkRight' | 'win' | 'babble'
+export type SoundName = 'ring' | 'hit' | 'gold' | 'fall' | 'knock' | 'smash' | 'forkRight' | 'win' | 'babble'
 
 export interface Sound {
   /** Call from every press: browsers open sound only then, and iPhones close it again. */
@@ -76,12 +77,12 @@ function tone(s: Studio, type: OscillatorType, from: number, to: number, after: 
   osc.stop(t + length + 0.02)
 }
 
-function thud(s: Studio, cutoff: number, after: number, length: number, volume: number): void {
+function thud(s: Studio, cutoff: number, after: number, length: number, volume: number, type: BiquadFilterType = 'lowpass'): void {
   const t = s.ctx.currentTime + after
   const source = s.ctx.createBufferSource()
   source.buffer = s.noise
   const filter = s.ctx.createBiquadFilter()
-  filter.type = 'lowpass'
+  filter.type = type
   filter.frequency.value = cutoff
   const gain = s.ctx.createGain()
   gain.gain.setValueAtTime(volume, t)
@@ -108,9 +109,18 @@ const EFFECTS: Record<SoundName, (s: Studio) => void> = {
     thud(s, 400, 1.7, 0.4, 0.9)
   },
   knock(s) {
-    for (const at of [0, 0.18, 0.75, 0.93]) {
+    for (const at of KNOCKS_MS.map((ms) => ms / 1000)) {
       thud(s, 1800, at, 0.07, 0.9)
       tone(s, 'sine', 320, 240, at, 0.06, 0.4)
+      thud(s, 5000, at, 0.05, 0.25, 'highpass')
+    }
+  },
+  smash(s) {
+    thud(s, 3200, 0, 0.45, 0.7, 'highpass')
+    // Splinters ringing on the floor, ever fewer.
+    for (let i = 0; i < 12; i++) {
+      const f = 2200 + Math.random() * 3600
+      tone(s, 'sine', f, f * 0.97, 0.03 + (i / 12) ** 1.6 * 0.9 + Math.random() * 0.04, 0.09, 0.13 * (1 - i / 14))
     }
   },
   forkRight(s) {

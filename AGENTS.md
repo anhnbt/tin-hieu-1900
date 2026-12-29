@@ -8,6 +8,8 @@ Bản thiết kế `docs/superpowers/specs/2026-12-29-mine-cart-design.md` là n
 | Claude | Kịch bản, luật chơi, code, kiểm thử | `src/`, `tests/`, `e2e/`, `docs/superpowers/` |
 | Codex | Hình ảnh | `assets/`, `docs/art-log.md` |
 
+Hình trong game hiện do Claude tạo bằng Nano Banana 3, chủ dự án đã đồng ý ngày 2026-12-29. Không sửa tay file trong `src/art/`: sửa `tools/build_ride_art.py` rồi chạy lại. Ảnh gốc trong `assets/ride/raw/` chỉ có trên máy chủ dự án, không có trong git, đừng xóa.
+
 Brief giao việc nằm ở `docs/briefs/`. Không sửa vùng file của bên kia.
 
 ## Luôn đúng

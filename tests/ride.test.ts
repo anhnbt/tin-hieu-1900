@@ -268,3 +268,13 @@ describe('pressing the right way never ends in the abyss', () => {
     expect(r.lives).toBe(2)
   })
 })
+
+test('a pose remembers what it came from and when', () => {
+  const r = createRide({ seed: 1, delayMs: 0, pressOnce: false })
+  r.track.items = []
+  run(r, [down(100, 'left'), up(150, 'left')], 200)
+  expect([r.pose, r.from]).toEqual(['left', 'sit'])
+  run(r, [], 750)
+  expect([r.pose, r.from]).toEqual(['sit', 'left'])
+  expect(r.timeMs - r.poseSince).toBeLessThan(100)
+})

@@ -1,0 +1,7 @@
+A sprite sheet on a fully transparent background with exactly four pictures in a strict grid of two columns and two rows, all at exactly the same scale and position in their cell, not touching each other. Every picture is a close-up of the face and shoulders of the same man: the man in the reference pictures: stout old miner, ochre hard hat with a round pale headlamp, silver beard and moustache, bushy eyebrows, small round human ears, black and white checkered scarf, blue work jacket with two pockets, brown boots. He leans in towards the viewer as if peering out through the glass of a television screen, face large and slightly bulging, one eyebrow raised, cheeky and grumbling but kind.
+Top left: right fist raised beside his face, pulled back, ready to knock on the glass.
+Top right: right fist large and close to the viewer, knuckles just hitting the glass, eyes squeezed.
+Bottom left: hand lowered out of sight, mouth closed under the moustache, looking straight at the viewer.
+Bottom right: hand lowered out of sight, mouth wide open, talking, eyebrows up.
+No television, no frame, no background.
+Match the reference game screenshot exactly in style, palette and light: 16-bit era pixel art, crisp square pixels all of one size, hand-placed colour clusters, limited palette of earth browns, muted blue, warm pale lamp light, deep brown-black outlines. No blur, no smooth gradients. No text, no letters, no numbers.
