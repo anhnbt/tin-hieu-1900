@@ -5,6 +5,8 @@ export const SAVE_KEY = 'tin-hieu-1900.v1'
 
 export interface Save {
   best: Record<DelayId, number>
+  /** Records on the ostrich. */
+  bestRun: Record<DelayId, number>
   /** Obstacles the player has dodged before: no more key hints for these. */
   learned: ObstacleKind[]
   delay: DelayId
@@ -14,6 +16,7 @@ export interface Save {
 
 export const DEFAULT_SAVE = (): Save => ({
   best: { cable: 0, phone: 0, busy: 0 },
+  bestRun: { cable: 0, phone: 0, busy: 0 },
   learned: [],
   delay: 'phone',
   muted: false,
@@ -33,10 +36,12 @@ export function loadSave(store?: Storage): Save {
     return save
   }
   if (!isRecord(raw)) return save
-  if (isRecord(raw.best)) {
+  for (const game of ['best', 'bestRun'] as const) {
+    const kept = raw[game]
+    if (!isRecord(kept)) continue
     for (const id of Object.keys(DELAYS) as DelayId[]) {
-      const n = raw.best[id]
-      if (typeof n === 'number' && Number.isFinite(n) && n > 0) save.best[id] = n
+      const n = kept[id]
+      if (typeof n === 'number' && Number.isFinite(n) && n > 0) save[game][id] = n
     }
   }
   const { learned, delay } = raw

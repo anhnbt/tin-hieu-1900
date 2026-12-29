@@ -16,13 +16,13 @@ const blocked = {
 describe('save', () => {
   test('starts from the defaults', () => {
     expect(loadSave(memory())).toEqual({
-      best: { cable: 0, phone: 0, busy: 0 }, learned: [], delay: 'phone', muted: false, pressOnce: false,
+      best: { cable: 0, phone: 0, busy: 0 }, bestRun: { cable: 0, phone: 0, busy: 0 }, learned: [], delay: 'phone', muted: false, pressOnce: false,
     })
   })
 
   test('comes back as it was written', () => {
     const store = memory()
-    const save: Save = { best: { cable: 1, phone: 2, busy: 3 }, learned: ['top'], delay: 'busy', muted: true, pressOnce: true }
+    const save: Save = { best: { cable: 1, phone: 2, busy: 3 }, bestRun: { cable: 4, phone: 5, busy: 6 }, learned: ['top'], delay: 'busy', muted: true, pressOnce: true }
     writeSave(save, store)
     expect(loadSave(store)).toEqual(save)
   })
@@ -36,7 +36,7 @@ describe('save', () => {
       best: { cable: 'many', phone: 900, busy: -4 }, learned: ['left', 'nonsense', 'left'], delay: 'toString', muted: 1, pressOnce: true,
     })
     expect(loadSave(memory(text))).toEqual({
-      best: { cable: 0, phone: 900, busy: 0 }, learned: ['left'], delay: 'phone', muted: false, pressOnce: true,
+      best: { cable: 0, phone: 900, busy: 0 }, bestRun: { cable: 0, phone: 0, busy: 0 }, learned: ['left'], delay: 'phone', muted: false, pressOnce: true,
     })
   })
 

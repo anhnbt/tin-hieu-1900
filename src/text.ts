@@ -20,6 +20,13 @@ export const UI = {
   treasure: 'Đèn Trời',
   keypad: 'Bàn phím điện thoại',
   screen: 'Màn hình tivi',
+  menuCart: 'Đi xe goòng',
+  menuOstrich: 'Cưỡi đà điểu',
+  openMap: 'Bản đồ',
+  goLeft: 'Phím 4, rẽ trái',
+  goUp: 'Phím 2, đi thẳng',
+  goRight: 'Phím 6, rẽ phải',
+  goMap: 'Phím 0, mở bản đồ',
 }
 
 export const KEY_LABELS = {
@@ -81,6 +88,22 @@ export const LINES = {
   knockCable: ['Lêu lêu! Mạng nhanh thế mà trượt!', 'Lêu lêu! Cháu ngủ quên à?'],
   treasure: ['Đèn Trời đây rồi! Cháu giỏi quá!'],
   treasureOops: ['Úi da! Rơi trúng ngón chân cái!', 'Á á á! Ngọc gì mà nặng thế!'],
+  menu: ['Mời bạn chọn xe! Xe nào cũng hỏng phanh cả.', 'Bấm 1 hay 2? Cước tính từ lúc nãy rồi!'],
+  runEnter: ['Tám Cổ, đi! Bám chắc nhé cháu!', 'Nó tên Tám Cổ. Gọi sai tên là nó dỗi!'],
+  runBump: ['Bụi tre! Nó né, sao bác không né?', 'Ui da! Lưng bác!'],
+  runHive: ['Ong! Ong! Chạy điiii!', 'Tổ ong đấy, không phải mũ bác!'],
+  runCamel: ['Suỵt... đừng đánh thức nó!'],
+  runPractice: ['Đổi làn đi cháu, bấm sớm lên!'],
+  runGem: ['Ngọc kìa! Tám Cổ, không được nuốt!'],
+  runMelon: ['Dưa hấu! Nó ăn cả vỏ kìa!', 'Ăn no rồi thì chạy đi chứ!'],
+  runJunction: ['Rẽ đâu đây cháu? Bấm 0 xem bản đồ!', 'Tám Cổ hỏi đường kìa cháu!', 'Bác nhớ mang máng là... quên rồi!'],
+  runMap: ['Góc kia nó gặm mất, đừng để ý!', 'Tìm cốc nước mía ấy, đích đấy!'],
+  runRight: ['Đúng đường rồi! Bác ngửi thấy nước mía!', 'Giỏi! Hơn hẳn con đà điểu này!'],
+  runDeadEnd: ['Ngõ cụt! Quay lại, quay lại!', 'Hết đường! Tám Cổ nhìn bác kìa...'],
+  runNoWay: ['Hướng đó toàn cây thôi cháu!'],
+  runTired: ['Ơ kìa, dậy đi Tám Cổ! Còn mỗi tí nữa!', 'Nó nằm lăn ra rồi! Ai cõng ai đây?'],
+  runChat: ['Nó thuê theo giờ, cháu lái nhanh lên!', 'Đom đóm đấy, không phải mắt cọp đâu!', 'Tám Cổ chê bác nặng. Tại cái mũ!'],
+  goal: ['Tới quán nước mía rồi! Cho hai cốc!', 'Ơ, Tám Cổ uống mất cốc của bác rồi!'],
   bye: ['Cảm ơn bạn đã gọi. Hẹn gặp lại!', 'Cước cuộc gọi đã tính cho hàng xóm!', 'Cả tổng đài vừa cười xong. Gọi lại nhé!'],
 } satisfies Record<string, string[]>
 
@@ -92,6 +115,15 @@ export const RANKS = {
   won1: 'Về đích nhờ ăn ở',
   won2: 'Thợ mỏ có tay nghề',
   won3: 'Tổ sư xe goòng',
+}
+
+export const RUN_RANKS = {
+  lost: 'Khách du lịch lạc đường',
+  lostFar: 'Bạn thân của lạc đà',
+  spent: 'Người ru đà điểu ngủ',
+  won1: 'Tới nơi bằng niềm tin',
+  won2: 'Kỵ sĩ rừng già',
+  won3: 'Thuộc đường hơn kiểm lâm',
 }
 
 export type LineKey = keyof typeof LINES

@@ -1,4 +1,4 @@
-import { chance, easeOut, span } from '../render/ease'
+import { chance, easeOut, span } from './ease'
 import { band, part, type G, type PartId } from './parts'
 
 /** Follows a target late and swings past it: everything loose on the two of them hangs on one of these. */
@@ -31,8 +31,12 @@ export interface Ostrich {
   readonly speed: number
   readonly mood: Mood
   lane: -1 | 1
+  /** After braking he stands and stares until this is false. */
+  waiting: boolean
   steer(to: -1 | 1): void
   brake(): void
+  /** Ends the staring now. */
+  hurry(): void
   step(ms: number): void
   draw(g: G): void
   /** Called when a foot lands (loudness 0..1). */
@@ -72,6 +76,7 @@ export function createOstrich(): Ostrich {
     get speed() { return speed },
     get mood() { return mood },
     lane: 1,
+    waiting: false,
     onStep: () => {},
     steer(to) {
       if (to === self.lane || mood === 'brake' || mood === 'stare') return
@@ -87,12 +92,16 @@ export function createOstrich(): Ostrich {
       riderY.v += 330
       hat.v += 330
     },
+    hurry() {
+      self.waiting = false
+      if (mood === 'brake' || mood === 'stare') [mood, since] = ['windup', 0]
+    },
     step(ms) {
       const dt = ms / 1000
       clock += ms
       since += ms
       if (mood === 'brake' && since > BRAKE_MS) [mood, since] = ['stare', 0]
-      else if (mood === 'stare' && since > STARE_MS) [mood, since] = ['windup', 0]
+      else if (mood === 'stare' && !self.waiting && since > STARE_MS) [mood, since] = ['windup', 0]
       else if (mood === 'windup' && since > WINDUP_MS) {
         ;[mood, since] = ['run', 0]
         puff(x, GROUND, 12, 1.5)

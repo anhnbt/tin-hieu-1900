@@ -1,4 +1,4 @@
-import type { Flow } from '../flow'
+import { played, type Flow } from '../flow'
 import { FALL_MS, KNOCKS_MS, LEAD_MS, LIVES, TIMING } from '../sim/config'
 import type { Ride } from '../sim/ride'
 import type { Track } from '../sim/track'
@@ -6,8 +6,10 @@ import { drawArt, drawBackdrop, type ArtId } from './art'
 import type { Fx } from './director'
 import { back, easeOut, span } from './ease'
 import { drawBursts, drawConfetti, drawGlitter, drawLostLamp, drawRays, drawRush, drawStars } from './effects'
+import { drawForest } from './forest'
 import { drawGlass } from './glass'
 import { drawCart, drawMine, drawRide, halo } from './mine'
+import type { RunView } from './run'
 import { MAP_START, MAP_STEP, MAP_DRAW_MS, mapNodes, routeUpTo } from './way'
 
 type G = CanvasRenderingContext2D
@@ -19,9 +21,10 @@ export interface View {
   shake: number
   fx: Fx
   reducedMotion: boolean
+  runView: RunView
 }
 
-export function render(g: G, { flow, shake, fx, reducedMotion }: View): void {
+export function render(g: G, { flow, shake, fx, reducedMotion, runView }: View): void {
   g.save()
   if (shake > 0 && !reducedMotion) {
     g.translate(Math.round(Math.sin(shake * 40) * 4 * shake), Math.round(Math.cos(shake * 31) * 3 * shake))
@@ -33,6 +36,7 @@ export function render(g: G, { flow, shake, fx, reducedMotion }: View): void {
   switch (scene) {
     case 'IDLE':
     case 'DIALING':
+    case 'MENU':
       // The mine is already there, behind the snow of a tv without a signal.
       drawMine(g, reducedMotion ? 0 : performance.now() * 0.25, LEAD_MS[0])
       snow(g, reducedMotion ? 0 : performance.now())
@@ -55,6 +59,17 @@ export function render(g: G, { flow, shake, fx, reducedMotion }: View): void {
         drawLostLamp(g, fx)
       }
       break
+    case 'RUNNING':
+      runView.draw(g, flow.run!, reducedMotion)
+      if (!reducedMotion) {
+        drawBursts(g, fx)
+        drawLostLamp(g, fx)
+      }
+      break
+    case 'GOAL':
+      runView.drawGoal(g, sceneMs, reducedMotion)
+      if (!reducedMotion) drawConfetti(g, sceneMs)
+      break
     case 'TREASURE':
       if (sceneMs >= TIMING.drop) {
         const since = sceneMs - TIMING.drop
@@ -75,17 +90,19 @@ export function render(g: G, { flow, shake, fx, reducedMotion }: View): void {
       break
     case 'KNOCK_SCREEN':
       if (!reducedMotion) jolt(g, sceneMs)
-      drawMine(g, ride!.trackMs, LEAD_MS[0])
+      if (flow.game === 'cart') drawMine(g, ride!.trackMs, LEAD_MS[0])
+      else drawForest(g, 0, 0)
       if (sceneMs < TIMING.oops) drawArt(g, `knock${knockFrame(sceneMs, reducedMotion)}` as ArtId, W / 2 + 6, 22)
       else if (sceneMs < TIMING.taunt) drawArt(g, 'oops', W / 2 + 6 + (reducedMotion ? 0 : beat(60) % 2), 22)
       else drawArt(g, 'taunt', W / 2 + 6 + [0, -5, 0, 5][beat(110) % 4], 22 + (beat(110) % 2) * 3)
       drawGlass(g, sceneMs, reducedMotion)
       break
     case 'RESULT':
-      drawBackdrop(g, ride!.status === 'finished' ? 'treasure' : 'abyss', reducedMotion ? 0 : Math.sin(sceneMs / 2600) * 7, reducedMotion ? 0 : Math.cos(sceneMs / 3100) * 5)
+      if (flow.game === 'ostrich') drawForest(g, 0, reducedMotion ? 0 : Math.sin(sceneMs / 2600) * 10, reducedMotion ? 0 : sceneMs)
+      else drawBackdrop(g, ride!.status === 'finished' ? 'treasure' : 'abyss', reducedMotion ? 0 : Math.sin(sceneMs / 2600) * 7, reducedMotion ? 0 : Math.cos(sceneMs / 3100) * 5)
       g.fillStyle = 'rgb(12 12 20 / 0.72)'
       g.fillRect(0, 0, W, H)
-      if (ride!.status === 'dead') drawArt(g, 'sulk', 48, 234 + 110 * (1 - back(span(show, 500, 450))) - (beat(700) % 2), 1, 'bottom')
+      if (played(flow).status !== 'finished') drawArt(g, 'sulk', 48, 234 + 110 * (1 - back(span(show, 500, 450))) - (beat(700) % 2), 1, 'bottom')
       if (reducedMotion) break
       if (flow.newBest) drawConfetti(g, sceneMs)
       else drawGlitter(g, sceneMs, ['#7fb9bb', '#8d8f9c'], 14)

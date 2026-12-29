@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { call, createFlow, pause, press, release, setDelay, stepFlow, type Flow, type FlowEvent, SCENE_MS } from '../src/flow'
+import { bestOf, call, choose, createFlow, played, pause, press, release, setDelay, stepFlow, type Flow, type FlowEvent, SCENE_MS } from '../src/flow'
 import { STEP_MS } from '../src/sim/config'
 import { DEFAULT_SAVE } from '../src/storage'
 import { perfectPlan } from './helpers'
@@ -18,7 +18,9 @@ const scenes = (events: FlowEvent[]) => events.flatMap((e) => (e.type === 'scene
 /** From IDLE into the tunnel, without skipping. */
 function toRide(f: Flow): Flow {
   call(f)
-  wait(f, 9500)
+  wait(f, 2500)
+  choose(f, 'cart')
+  wait(f, 7000)
   expect(f.scene).toBe('RIDING')
   return f
 }
@@ -49,7 +51,10 @@ describe('scenes', () => {
     const f = start()
     call(f)
     expect(scenes(wait(f, 2490))).toEqual(['DIALING'])
-    expect(scenes(wait(f, 20))).toEqual(['ON_AIR'])
+    expect(scenes(wait(f, 20))).toEqual(['MENU'])
+    expect(scenes(wait(f, 20000))).toEqual([])
+    choose(f, 'cart')
+    expect(scenes(wait(f, 10))).toEqual(['ON_AIR'])
     expect(scenes(wait(f, 2000))).toEqual(['MAP'])
     expect(f.ride!.track.forks).toHaveLength(4)
     expect(scenes(wait(f, 5000))).toEqual(['RIDING'])
@@ -66,12 +71,15 @@ describe('scenes', () => {
     expect(scenes(wait(f, SCENE_MS.TREASURE + 10))).toEqual(['RESULT'])
   })
 
-  test('calling again goes straight to a new map', () => {
+  test('calling again goes back to the menu, then to a new map', () => {
     const f = toRide(start())
     const first = f.ride!.track
     wait(f, 80000)
     call(f)
-    expect(scenes(wait(f, 10))).toEqual(['MAP'])
+    expect(scenes(wait(f, 10))).toEqual(['MENU'])
+    choose(f, 'cart')
+    wait(f, 2010)
+    expect(f.scene).toBe('MAP')
     expect(f.ride!.track).not.toEqual(first)
     expect(f.ride!.lives).toBe(3)
   })
@@ -95,13 +103,15 @@ describe('skipping', () => {
     wait(f, 100)
     press(f, null)
     wait(f, 10)
-    expect(f.scene).toBe('ON_AIR')
+    expect(f.scene).toBe('MENU')
   })
 
   test('the key that skips never becomes a command in the tunnel', () => {
     const f = start({ ...DEFAULT_SAVE(), delay: 'cable' })
     call(f)
-    wait(f, 5100)
+    wait(f, 2510)
+    choose(f, 'cart')
+    wait(f, 2600)
     expect(f.scene).toBe('MAP')
     press(f, 'left')
     for (let t = 0; t < 1000; t += STEP_MS) {
@@ -156,6 +166,7 @@ describe('records', () => {
     expect(f.newBest).toBe(true)
     wait(f, SCENE_MS.TREASURE + 10)
     call(f)
+    choose(f, 'cart')
     wait(f, 90000)
     expect(f.scene).toBe('RESULT')
     expect(f.save.best.phone).toBe(best)
@@ -245,5 +256,52 @@ describe('settings changed at an odd time', () => {
     f.newBest = true
     setDelay(f, 'cable')
     expect(f.newBest).toBe(false)
+  })
+})
+
+describe('the ostrich', () => {
+  function toRun(save = DEFAULT_SAVE()): Flow {
+    const f = start(save)
+    call(f)
+    wait(f, 2510)
+    choose(f, 'ostrich')
+    wait(f, 10)
+    expect(f.scene).toBe('RUNNING')
+    return f
+  }
+
+  test('is only chosen in the menu', () => {
+    const f = start()
+    choose(f, 'ostrich')
+    expect(f.scene).toBe('IDLE')
+    expect(toRun().game).toBe('ostrich')
+  })
+
+  test('doing nothing ends at the glass, then the result', () => {
+    const f = toRun()
+    expect(scenes(wait(f, 200000))).toEqual(['KNOCK_SCREEN', 'RESULT'])
+  })
+
+  test('arriving leads to the goal and keeps its own record', () => {
+    const f = toRun()
+    f.run!.status = 'finished'
+    f.run!.score = 700
+    // A finished run gives no more events; the flow still moves on.
+    expect(scenes(wait(f, SCENE_MS.GOAL + 20))).toEqual(['GOAL', 'RESULT'])
+    expect([f.newBest, bestOf(f).phone, f.save.best.phone, played(f).score]).toEqual([true, 700, 0, 700])
+  })
+
+  test('a pause stops the road and drops what is on the line', () => {
+    const f = toRun()
+    wait(f, 500)
+    press(f, null, 'left')
+    wait(f, 100)
+    pause(f)
+    const { legMs } = f.run!
+    wait(f, 5000)
+    expect(f.run!.legMs).toBe(legMs)
+    press(f, 'left', 'left')
+    wait(f, 1000)
+    expect([f.paused, f.run!.lane]).toEqual([false, 1])
   })
 })

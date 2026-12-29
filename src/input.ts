@@ -1,10 +1,14 @@
 import type { Action } from './sim/ride'
+import type { RunAction } from './sim/run'
 
 export const PHONE_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'] as const
 export type PhoneKey = (typeof PHONE_KEYS)[number]
 
 const ACTIONS: Partial<Record<PhoneKey, Action>> = { '4': 'left', '6': 'right', '8': 'duck' }
 export const actionOf = (key: PhoneKey): Action | null => ACTIONS[key] ?? null
+
+const WAYS: Partial<Record<PhoneKey, RunAction>> = { '4': 'left', '2': 'up', '6': 'right', '0': 'map' }
+export const wayOf = (key: PhoneKey): RunAction | null => WAYS[key] ?? null
 
 export interface InputSink {
   down(key: PhoneKey): void
@@ -15,10 +19,10 @@ export interface InputSink {
   touchTv(): void
 }
 
-const ARROWS: Record<string, PhoneKey> = { ArrowLeft: '4', ArrowRight: '6', ArrowDown: '8' }
+const ARROWS: Record<string, PhoneKey> = { ArrowLeft: '4', ArrowRight: '6', ArrowDown: '8', ArrowUp: '2' }
 const SWIPE_PX = 24
 
-const isAnyKey = (k: string) => k.length === 1 || ['Enter', 'Escape', 'Backspace', 'ArrowUp'].includes(k)
+const isAnyKey = (k: string) => k.length === 1 || ['Enter', 'Escape', 'Backspace'].includes(k)
 const isPhoneKey = (k: string): k is PhoneKey => (PHONE_KEYS as readonly string[]).includes(k)
 
 /** Fingers, swipes and computer keys all end up as phone keys going down and up. */
@@ -70,7 +74,7 @@ export function bindInput(keypad: HTMLElement, tv: HTMLElement, sink: InputSink)
     if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return
     swipes.delete(e.pointerId)
     if (Math.abs(dx) > Math.abs(dy)) tap(dx < 0 ? '4' : '6')
-    else if (dy > 0) tap('8')
+    else tap(dy > 0 ? '8' : '2')
   })
   window.addEventListener('pointerup', (e) => {
     if (swipes.delete(e.pointerId)) sink.touchTv()

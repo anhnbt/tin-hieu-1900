@@ -1,6 +1,7 @@
-import type { Flow } from './flow'
+import { bestOf, played, type Flow, type Game } from './flow'
 import type { Track } from './sim/track'
-import { rankOf } from './rank'
+import type { PhoneKey } from './input'
+import { rankOf, runRankOf } from './rank'
 import { bump, counter, isCalm, play, pop } from './motion'
 import { hintKey } from './render/hint'
 import { MAP_DRAW_MS, MAP_START, mapNodes } from './render/way'
@@ -8,6 +9,9 @@ import { UI } from './text'
 
 export interface Hud {
   sync(flow: Flow, bubble: string | null): void
+  /** The signs at a junction and the menu can be touched as well. */
+  onKey: (key: PhoneKey) => void
+  onChoose: (game: Game) => void
 }
 
 /** The words over the picture. */
@@ -27,6 +31,28 @@ export function createHud(screen: HTMLElement): Hud {
   const result = make('result')
   const bubble = make('bubble')
   const way = make('way', 'div')
+  const exits = make('exits', 'div')
+  const menu = make('menu', 'div')
+  const button = (parent: HTMLElement, key: string, text: string, label: string, act: () => void) => {
+    const el = document.createElement('button')
+    el.type = 'button'
+    el.dataset.sign = key
+    el.setAttribute('aria-label', label)
+    const digit = document.createElement('b')
+    digit.textContent = key
+    el.append(digit, text)
+    el.addEventListener('click', act)
+    parent.append(el)
+    return el
+  }
+  const signs = {
+    left: button(exits, '4', '◀', UI.goLeft, () => self.onKey('4')),
+    up: button(exits, '2', '▲', UI.goUp, () => self.onKey('2')),
+    right: button(exits, '6', '▶', UI.goRight, () => self.onKey('6')),
+  }
+  button(exits, '0', UI.openMap, UI.goMap, () => self.onKey('0'))
+  button(menu, '1', UI.menuCart, UI.menuCart, () => self.onChoose('cart'))
+  button(menu, '2', UI.menuOstrich, UI.menuOstrich, () => self.onChoose('ostrich'))
   title.replaceChildren(
     ...UI.title.split(' ').map((word, i) => {
       const el = document.createElement('span')
@@ -96,24 +122,33 @@ export function createHud(screen: HTMLElement): Hud {
     if (text !== null && el.textContent !== text) el.textContent = text
   }
 
-  return {
+  const self: Hud = {
+    onKey: () => {},
+    onChoose: () => {},
     sync(flow, words) {
-      const { scene, ride, save } = flow
-      const riding = scene === 'RIDING'
+      const { scene, ride, run, save } = flow
+      const inMine = scene === 'RIDING'
+      const riding = inMine || scene === 'RUNNING'
       title.hidden = scene !== 'IDLE'
-      score.hidden = !riding
-      if (riding) earn(ride!.score)
-      show(lag, riding ? `${UI.lag} ${ride!.opts.delayMs}` : null)
-      show(fork, riding && ride!.switchDir ? `${UI.fork} ${ride!.nextFork + 1}/${ride!.track.forks.length}` : null)
+      const reading = scene === 'RUNNING' && run!.status === 'map'
+      score.hidden = !riding || reading
+      if (riding) earn(played(flow).score)
+      show(lag, riding && !reading ? `${UI.lag} ${played(flow).opts.delayMs}` : null)
+      show(fork, inMine && ride!.switchDir ? `${UI.fork} ${ride!.nextFork + 1}/${ride!.track.forks.length}` : null)
+      const choosing = scene === 'RUNNING' && run!.status === 'junction'
+      if (choosing) for (const d of ['left', 'up', 'right'] as const) signs[d].hidden = !run!.maze.junctions[run!.leg].exits.includes(d)
+      exits.hidden = !choosing
+      menu.hidden = scene !== 'MENU'
       way.hidden = scene !== 'MAP'
       if (scene === 'MAP') drawWay(ride!.track)
       show(hint, hintKey(flow))
       const spoken = words !== null && (bubble.hidden || bubble.textContent !== words)
       show(bubble, words)
       // Words on their way out stay where they were said.
-      if (words !== null && bubble.dataset.scene !== scene) bubble.dataset.scene = scene
+      const place = reading ? 'MAP' : scene
+      if (words !== null && bubble.dataset.scene !== place) bubble.dataset.scene = place
       if (spoken) pop(bubble)
-      const best = save.best[save.delay]
+      const best = bestOf(flow)[save.delay]
       const over = scene === 'RESULT'
       if (over) {
         const line = flow.newBest ? UI.newBest : `${UI.best}: ${best}`
@@ -122,10 +157,11 @@ export function createHud(screen: HTMLElement): Hud {
           if (!result.hidden) play(record, [{ transform: 'translateY(-60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260)
         }
         record.classList.toggle('new', flow.newBest)
-        rank.textContent = `“${rankOf(ride!)}”`
+        rank.textContent = `“${flow.game === 'cart' ? rankOf(ride!) : runRankOf(run!)}”`
       }
       result.hidden = !over
-      countTotal(over ? ride!.score : 0)
+      countTotal(over ? played(flow).score : 0)
     },
   }
+  return self
 }

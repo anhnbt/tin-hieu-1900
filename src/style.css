@@ -185,7 +185,7 @@ button, select { font: inherit; color: inherit; }
   line-height: 1.25;
 }
 #bubble[data-scene='MAP'] { font-size: 4cqw; }
-#bubble[data-scene='RIDING'] { top: 11%; bottom: auto; }
+#bubble:is([data-scene='RIDING'], [data-scene='RUNNING']) { top: 11%; bottom: auto; }
 #bubble[data-scene='RESULT'] { top: 6%; bottom: auto; }
 #bubble[data-scene='IDLE'] { top: 5%; bottom: auto; }
 #tx {
@@ -212,6 +212,34 @@ button, select { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   #tx.on::after, #tx.busy::after { background: #4d1f1f; box-shadow: none; }
 }
+
+/* The signs at a junction, each on the side it leads to, and the menu of the exchange. */
+#exits, #menu { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+#screen [data-sign] {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 44px;
+  padding: 0 0.6em;
+  border: 0;
+  border-radius: 0.5em;
+  background: #7a4f2e;
+  box-shadow: inset 0 2px 0 #a87b55, 0 3px 0 #3f2a1a;
+  color: #fdf6e3;
+  font-size: 5cqw;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#screen [data-sign] b { font-size: 1.35em; line-height: 1; }
+#exits [data-sign='4'] { left: 3%; top: 44%; }
+#exits [data-sign='6'] { right: 3%; top: 44%; flex-direction: row-reverse; }
+#exits [data-sign='2'] { left: 50%; top: 25%; translate: -50% 0; }
+#exits [data-sign='0'] { left: 3%; bottom: 4%; background: var(--main); box-shadow: inset 0 2px 0 #7fb9bb, 0 3px 0 #173e41; }
+#menu { display: grid; align-content: center; justify-content: center; gap: 5%; }
+#screen #menu [data-sign] { position: static; min-height: 48px; font-size: 6.4cqw; padding: 0 0.9em; }
 
 /* ---------- settings ---------- */
 
@@ -365,6 +393,8 @@ button, select { font: inherit; color: inherit; }
   #call { animation: pop-in 0.4s 0.15s ease-out backwards; transition: translate 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.12s; }
   #fork { transform-origin: 50% -60%; animation: drop-in 0.5s ease-out; }
   #hint { animation: pop-in 0.3s ease-out, beat 0.45s 0.3s ease-in-out infinite; }
+  #exits [data-sign], #menu [data-sign] { animation: pop-in 0.35s ease-out backwards; }
+  #menu [data-sign='2'] { animation-delay: 0.12s; }
   #score, #lag { animation: rise-in 0.35s 0.2s ease-out backwards; }
   #notice { animation: appear 0.2s ease-out; }
   #way .start { animation: pop-in 0.4s ease-out; }

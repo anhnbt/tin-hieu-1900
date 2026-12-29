@@ -1,9 +1,9 @@
 import { createSound, loadRecordings, type Sound, type SoundName } from '../audio'
 import { loadArt } from '../render/art'
-import { BEATS, drawCamel } from './camel'
-import { drawForest, loadForest } from './forest'
-import { createOstrich } from './ostrich'
-import { loadParts } from './parts'
+import { BEATS, drawCamel } from '../render/camel'
+import { drawForest, loadForest } from '../render/forest'
+import { createOstrich } from '../render/ostrich'
+import { loadParts } from '../render/parts'
 
 /** A trial of how things move, not the game. */
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T

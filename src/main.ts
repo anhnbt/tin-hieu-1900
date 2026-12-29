@@ -1,13 +1,16 @@
 import './style.css'
 import { createSound, loadRecordings, type Recordings, type SoundName } from './audio'
 import { dialCue } from './dial'
-import { call, createFlow, pause, press, release, setDelay, stepFlow, type FlowEvent } from './flow'
+import { call, choose, createFlow, pause, played, press, release, setDelay, stepFlow, type FlowEvent } from './flow'
 import { createHud } from './hud'
-import { actionOf, bindInput, PHONE_KEYS, type PhoneKey } from './input'
+import { actionOf, bindInput, PHONE_KEYS, wayOf, type PhoneKey } from './input'
 import { bump, isCalm, play } from './motion'
 import { loadArt } from './render/art'
 import { createDirector } from './render/director'
-import { hintKey } from './render/hint'
+import { loadForest } from './render/forest'
+import { litKeys } from './render/hint'
+import { loadParts } from './render/parts'
+import { createRunView } from './render/run'
 import { render } from './render/scenes'
 import { DELAYS, KNOCKS_MS, STEP_MS, TIMING, type DelayId } from './sim/config'
 import { pendingAction } from './sim/ride'
@@ -38,6 +41,7 @@ const sound = createSound(recordings)
 sound.setMuted(flow.save.muted)
 const director = createDirector(makeRng(testMode === null ? randomSeed() : 1))
 const hud = createHud($('#screen'))
+const runView = createRunView((name) => sound.play(name))
 
 /* ---------- the page around the picture ---------- */
 
@@ -85,14 +89,15 @@ function syncPage(): void {
   setAttr(muteButton, 'data-muted', String(save.muted))
   setAttr(pressOnceButton, 'aria-pressed', String(save.pressOnce))
   hud.sync(flow, director.bubble)
-  const hinted = hintKey(flow)
+  const lit = litKeys(flow)
   // A press shows at once that it is on its way; the bar on the key is full when it arrives.
-  const sent = scene === 'RIDING' && ride && !paused ? pendingAction(ride) : null
-  if (sent) keypad.style.setProperty('--lag', `${ride!.opts.delayMs}ms`)
-  for (const k of ['4', '6', '8'] as const) {
+  const running = scene === 'RUNNING' && !paused
+  const sent = running ? (flow.run!.line.at(-1)?.action ?? null) : scene === 'RIDING' && ride && !paused ? pendingAction(ride) : null
+  if (sent) keypad.style.setProperty('--lag', `${played(flow).opts.delayMs}ms`)
+  for (const k of ['0', '1', '2', '4', '6', '8'] as const) {
     const { classList } = keyButton(k)
-    classList.toggle('hinted', k === hinted)
-    classList.toggle('sending', sent !== null && sent === actionOf(k))
+    classList.toggle('hinted', lit.includes(k))
+    classList.toggle('sending', sent !== null && sent === (running ? wayOf(k) : actionOf(k)))
   }
   tx.classList.toggle('busy', sent !== null)
   if (showing === scene) return
@@ -120,7 +125,10 @@ bindInput(keypad, tv, {
     sound.key(key)
     blinkTx()
     navigator.vibrate?.(25)
-    press(flow, actionOf(key))
+    if (flow.scene === 'MENU') {
+      if (key === '1') choose(flow, 'cart')
+      if (key === '2') choose(flow, 'ostrich')
+    } else press(flow, actionOf(key), wayOf(key))
     if (!flow.paused) director.poke(key, flow)
   },
   up(key) {
@@ -135,6 +143,16 @@ bindInput(keypad, tv, {
     if (flow.paused) press(flow, null)
   },
 })
+hud.onKey = (key) => {
+  sound.key(key)
+  blinkTx()
+  press(flow, actionOf(key), wayOf(key))
+}
+hud.onChoose = (game) => {
+  sound.play('pickUp')
+  choose(flow, game)
+  syncPage()
+}
 callButton.addEventListener('click', () => {
   callButton.blur()
   sound.play('pickUp')
@@ -178,16 +196,18 @@ document.addEventListener('visibilitychange', () => {
 
 const EVENT_SOUNDS: Partial<Record<FlowEvent['type'], SoundName>> = {
   gold: 'gold', fall: 'fall', forkSeen: 'forkSeen', forkRight: 'forkRight',
+  gem: 'gold', melon: 'gold', junction: 'forkSeen', rightWay: 'forkRight', deadEnd: 'fall', mapOpen: 'lean', tired: 'fall',
 }
 
 function onEvent(e: FlowEvent): void {
   director.onEvent(e, flow)
   const name = EVENT_SOUNDS[e.type]
   if (name) sound.play(name)
+  if (e.type === 'bump') sound.play('hit')
   if (e.type === 'hit') sound.play(e.kind === 'top' ? 'bonk' : 'hit')
   if (e.type !== 'scene') return
   if (e.scene === 'ON_AIR') sound.play('tvOn')
-  if (e.scene === 'TREASURE') sound.play('win')
+  if (e.scene === 'TREASURE' || e.scene === 'GOAL') sound.play('win')
   if (e.scene === 'KNOCK_SCREEN') sound.play('knock')
   if (e.scene !== 'DIALING') for (const el of keypad.querySelectorAll('.dialled')) el.classList.remove('dialled')
   writeSave(flow.save)
@@ -242,6 +262,7 @@ function advance(ms: number): void {
     dial()
     smash()
     syncPose()
+    if (flow.scene === 'RUNNING' && !flow.paused) runView.step(flow.run!, STEP_MS)
     if (!flow.paused) director.tick(STEP_MS)
     syncVoice()
   }
@@ -259,12 +280,12 @@ function frame(now: number): void {
   const steps = Math.floor(owed / STEP_MS)
   owed -= steps * STEP_MS
   if (testMode === null || testMode === 'live') advance(steps * STEP_MS)
-  render(g, { flow, shake: director.shake, fx: director.fx, reducedMotion: isCalm() })
+  render(g, { flow, shake: director.shake, fx: director.fx, reducedMotion: isCalm(), runView })
   requestAnimationFrame(frame)
 }
 syncPage()
 // The phone is there at once and the call button works; the picture follows as soon as it is unpacked.
-await Promise.all([loadArt(), testMode === null ? null : recorded])
+await Promise.all([loadArt(), loadParts(), loadForest(), testMode === null ? null : recorded])
 last = performance.now()
 requestAnimationFrame(frame)
 

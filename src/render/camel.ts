@@ -1,5 +1,5 @@
-import { drawArt } from '../render/art'
-import { back, chance, easeOut, span } from '../render/ease'
+import { drawArt } from './art'
+import { back, chance, easeOut, span } from './ease'
 import { drawForest } from './forest'
 import { part, type G, type PartId } from './parts'
 

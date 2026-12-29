@@ -46,10 +46,19 @@ test('the phone is on the page before the pictures are ready', async ({ page }) 
 
 /** Goes through the whole show and calls `look` in every scene, with a way to let time pass. */
 async function tour(page: Page, look: (scene: string) => Promise<void>): Promise<void> {
+  // Left alone, Chrome moves a canvas that is read often from the graphics card to memory at some moment,
+  // and edges then fall a little differently. Pictures can only be compared if it is there from the start.
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, id: string, o?: object) => unknown
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, id: string, o?: object) {
+      return real.call(this, id, { ...o, willReadFrequently: true })
+    } as typeof HTMLCanvasElement.prototype.getContext
+  })
   await open(page)
   await look('IDLE')
   await page.locator('#call').click()
-  for (const [scene, ms] of [['DIALING', 600], ['ON_AIR', 2500], ['MAP', 2000]] as const) {
+  for (const [scene, ms] of [['DIALING', 600], ['MENU', 2500], ['ON_AIR', 600], ['MAP', 2000]] as const) {
+    if (scene === 'ON_AIR') await page.keyboard.press('1')
     await advance(page, ms)
     await expect(root(page)).toHaveAttribute('data-scene', scene)
     await look(scene)
@@ -63,6 +72,22 @@ async function tour(page: Page, look: (scene: string) => Promise<void>): Promise
   await advance(page, 4400)
   await expect(root(page)).toHaveAttribute('data-scene', 'RESULT')
   await look('RESULT')
+  // And the other way through the menu.
+  await page.locator('#call').click()
+  await page.keyboard.press('2')
+  await advance(page, 1200)
+  await expect(root(page)).toHaveAttribute('data-scene', 'RUNNING')
+  await look('RUNNING')
+  await page.evaluate(() => {
+    const g = window.__game
+    g.flow.run!.legs[0].length = 0
+    while (g.flow.run!.status !== 'junction') g.advance(10)
+    g.advance(1000)
+  })
+  await look('junction')
+  await page.keyboard.press('0')
+  await advance(page, 700)
+  await look('map')
 }
 
 test('no picture ever stands still', async ({ page }) => {

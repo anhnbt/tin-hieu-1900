@@ -9,6 +9,8 @@ const SHAKE_MS = 250
 
 const SCENE_LINES: Partial<Record<Scene, LineKey>> = {
   DIALING: 'operator',
+  MENU: 'menu',
+  GOAL: 'goal',
   ON_AIR: 'onAir',
   MAP: 'map',
   TREASURE: 'treasure',
@@ -88,6 +90,7 @@ export function createDirector(rng: () => number): Director {
           const key = SCENE_LINES[e.scene]
           if (key) say(key, Infinity)
           if (e.scene === 'RIDING') say('enter')
+          if (e.scene === 'RUNNING') say('runEnter')
           if (e.scene === 'KNOCK_SCREEN') {
             say('knock', Infinity)
             later = [{ wait: TIMING.oops, key: 'smash', ms: Infinity }, { wait: TIMING.taunt, key: delayed ? 'knockDelay' : 'knockCable', ms: Infinity }]
@@ -112,6 +115,44 @@ export function createDirector(rng: () => number): Director {
           say('fallHang', Infinity)
           later = [{ wait: TIMING.hang, key: e.lives === 1 ? 'lastLife' : 'fall', ms: 2000 }]
           dodges = 0
+          break
+        case 'bump':
+          fx.hit = { age: 0, side: 0 }
+          if (!e.practice) fx.lost = { age: 0, side: e.lives }
+          shakeLeft = SHAKE_MS
+          if (e.practice) say('runPractice')
+          else if (e.kind === 'camel') say('runCamel', 900)
+          else say(e.lives === 1 ? 'lastLife' : e.kind === 'hive' ? 'runHive' : 'runBump')
+          break
+        case 'deadEnd':
+          fx.lost = { age: 0, side: e.lives }
+          say(e.lives === 1 ? 'lastLife' : 'runDeadEnd', 2400)
+          break
+        case 'gem':
+          fx.gold = { age: 0, side: f.run?.lane ?? 1 }
+          if (!goldPraised) say('runGem')
+          goldPraised = true
+          break
+        case 'melon':
+          say('runMelon')
+          break
+        case 'junction':
+          say('runJunction', 2600)
+          break
+        case 'mapOpen':
+          say('runMap', 3000)
+          break
+        case 'mapShut':
+          bubble = null
+          break
+        case 'rightWay':
+          say('runRight')
+          break
+        case 'noWay':
+          say('runNoWay')
+          break
+        case 'tired':
+          say('runTired', Infinity)
           break
         case 'gold':
           fx.gold = { age: 0, side: f.ride?.pose === 'left' ? -1 : 1 }
@@ -150,6 +191,7 @@ export function createDirector(rng: () => number): Director {
       if (bubble) return
       quiet += ms
       if (scene === 'IDLE' && quiet >= TIMING.nag) say('idle', 3000)
+      if (scene === 'RUNNING' && quiet >= TIMING.chat) say('runChat', 2000)
       if (scene === 'RIDING' && quiet >= TIMING.chat) say('chat', 2000)
     },
   }

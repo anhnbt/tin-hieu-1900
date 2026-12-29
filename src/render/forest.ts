@@ -1,5 +1,5 @@
 import backUrl from '../art/bg_forest.webp?inline'
-import { chance } from '../render/ease'
+import { chance } from './ease'
 import { grow, part, sizeOf, type G, type PartId } from './parts'
 
 const [W, H, HORIZON] = [320, 240, 104]
@@ -49,7 +49,7 @@ function makeSoil(): Uint32Array {
   return out
 }
 
-function floor(way: number, view: number): void {
+function floor(way: number, view: number, cross?: Crossing): void {
   soil ??= makeSoil()
   for (let y = 0; y < H - HORIZON; y++) {
     const depth = 1 / (y + 3)
@@ -58,8 +58,15 @@ function floor(way: number, view: number): void {
     const dark = (1 - 0.2 * Math.min(1, y / 90)) * (1 - haze)
     const du = 2.1 * depth * PER_U
     let p = (view * (y / 136) - 160) * du + TU / 2
+    const z = K * depth + way
+    const here = cross && z > cross.at && z < cross.at + DEEP ? cross : undefined
+    const past = cross && !cross.up && z >= cross.at + DEEP
     for (let x = 0; x < W; x++, p += du) {
-      const c = soil[row + Math.max(0, Math.min(TU - 1, p | 0))]
+      let q = p | 0
+      // Bare earth runs on to the open sides; behind a closed crossing there is no path at all.
+      if (here && (q < TU / 2 ? here.left : here.right)) q = TU / 2 + (q & 63) - 32
+      else if (past) q = TU / 2 + 200 + (q & 127)
+      const c = soil[row + Math.max(0, Math.min(TU - 1, q))]
       const k = dark * (1 + (BAYER[(y & 3) * 4 + (x & 3)] - 7.5) * 0.008)
       const glow = Math.max(0, 1 - Math.abs(x - 160) / 120) * haze
       const teal = haze - glow
@@ -78,10 +85,22 @@ function plant(g: G, name: 'bamboo' | 'tree' | 'banana' | 'fern' | 'log' | 'cano
   part(g, id, Math.round(x), Math.round(y), 0.5, edge, 0, flip ? -s : s, s)
 }
 
-export function drawForest(g: G, way: number, view: number, ms = way * 22): void {
+/** A place where ways part: `at` is its distance along the way. Closed sides stay forest. */
+export interface Crossing { at: number; left: boolean; up: boolean; right: boolean }
+const DEEP = 11
+
+/** Where something standing on the path `far` away is on the picture, and its size against one at the front. */
+export function onPath(far: number, side: number, view: number): { x: number; y: number; s: number } {
+  const y = K / far - 3
+  return { x: 160 - (view * y) / 136 + (side * y) / 118, y: HORIZON + y, s: (y + 3) / 121 }
+}
+/** How far away the ostrich's own feet are. */
+export const FEET = K / 121
+
+export function drawForest(g: G, way: number, view: number, ms = way * 22, cross?: Crossing): void {
   g.imageSmoothingEnabled = false
   g.drawImage(back, Math.round(-16 - view * 0.35), HORIZON - 108)
-  floor(way, view)
+  floor(way, view, cross)
   g.putImageData(ground, 0, HORIZON)
 
   const STEP = 15
@@ -100,7 +119,14 @@ export function drawForest(g: G, way: number, view: number, ms = way * 22): void
       for (const k of [-1, 0, 1]) plant(g, 'canopy', mid + (k * 1.02 + (chance(n, 4) - 0.5) * 0.4) * 300 * s, HORIZON - (k ? 62 : 92) * s - 30 * s * chance(n + k, 6), 310 * s, 1, chance(n + k, 5) > 0.5)
       g.globalAlpha = 1
     }
+    const off = cross ? n * STEP + 4 - cross.at : -99
+    if (cross && !cross.up && off > DEEP && off < 60) {
+      for (const k of [-1, 0, 1]) plant(g, k ? 'tree' : 'bamboo', mid + k * 105 * s, HORIZON + y + 2, 230 * s, 1, k < 0)
+      plant(g, 'fern', mid + 40 * s, HORIZON + y + 4, 130 * s, 1, false)
+      plant(g, 'fern', mid - 60 * s, HORIZON + y + 4, 130 * s, 1, true)
+    }
     for (const side of [-1, 1]) {
+      if (cross && off > -6 && off < DEEP + 3 && (side < 0 ? cross.left : cross.right)) continue
       const pick = chance(n, side + 7)
       const out = (1.72 + 0.75 + chance(n, side + 20) * 0.9) * 62 * s
       const name = pick < 0.34 ? 'tree' : pick < 0.72 ? 'bamboo' : 'banana'

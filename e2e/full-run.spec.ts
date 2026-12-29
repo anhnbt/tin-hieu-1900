@@ -43,8 +43,7 @@ test('ten real seconds in the tunnel are ten seconds on the track', async ({ pag
   page.on('pageerror', (e) => errors.push(String(e)))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   await open(page, 'test=live')
-  await page.locator('#call').click()
-  await advance(page, 9510)
+  await toRide(page)
   const spent = await page.evaluate(async () => {
     const r = window.__game.flow.ride!
     const [track, ride, wall] = [r.trackMs, r.timeMs, performance.now()]

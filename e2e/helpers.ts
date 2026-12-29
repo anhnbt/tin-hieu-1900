@@ -18,7 +18,9 @@ export const root = (page: Page) => page.locator('#app')
 
 export async function toRide(page: Page): Promise<void> {
   await page.locator('#call').click()
-  await advance(page, 9510)
+  await advance(page, 2510)
+  await page.keyboard.press('1')
+  await advance(page, 7010)
   await expect(root(page)).toHaveAttribute('data-scene', 'RIDING')
 }
 

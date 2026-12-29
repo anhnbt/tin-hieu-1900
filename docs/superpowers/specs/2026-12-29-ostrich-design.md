@@ -98,3 +98,11 @@ Ngọc 50, đi đúng ngã rẽ 100, tới đích 500, mỗi mạng còn lại 3
 Dùng chung phần độ trễ, mạng, bóng mờ, chỗ tập và màn hình của xe goòng; viết mới phần hai làn, bản đồ mê cung và sức. Màn xe goòng giữ nguyên cách chơi, kỷ lục cũ là của nó.
 
 Thứ tự: hình mẫu; dáng chạy; tách phần chung; chơi được với hình tạm; chủ dự án chơi thử luật; vẽ cảnh và các đoạn phim; tiếng và lời. Sau đoạn thử, ước tính 8-10 ảnh, khoảng 0,5 USD, cần chủ dự án nâng `MAX_IMAGES`. Khi xong, cân nhắc nâng chuyển động màn xe goòng theo cùng cách.
+
+## Ghi chú khi làm bản chơi thử (2026-12-30)
+
+- Chủ dự án duyệt hình và dáng chạy ngày 2026-12-30. Bản này để thử luật; vật cản, dưa hấu, cốc nước mía và cảnh tới đích là hình tạm vẽ bằng code.
+- Chưa có: cảnh chuồng, phim riêng cho bụi tre, tổ ong, ngõ cụt và kiệt sức, tiếng riêng của Tám Cổ. Cảnh thua dùng chung cảnh gõ kính.
+- Phím bấm trong nửa giây đầu ở ngã rẽ bị bỏ qua, vì đó thường là lệnh đổi làn bấm muộn.
+- Không ngõ cụt nào bắt đầu bằng một đoạn chỉa vào nơi nó không dẫn tới, để bản đồ không đánh lừa.
+- Vật ở xa được vẽ to và tách làn hơn thật, để kịp chọn làn khi đường truyền trễ.

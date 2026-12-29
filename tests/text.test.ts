@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import { DELAYS } from '../src/sim/config'
 import { makeRng } from '../src/sim/rng'
-import { DELAY_NAMES, KEY_LABELS, LINES, makeSpeaker, UI, type LineKey } from '../src/text'
+import { DELAY_NAMES, KEY_LABELS, LINES, makeSpeaker, RANKS, RUN_RANKS, UI, type LineKey } from '../src/text'
 
 const keys = Object.keys(LINES) as LineKey[]
-const all = [...Object.values(UI), ...Object.values(DELAY_NAMES), ...Object.values(KEY_LABELS), ...Object.values(LINES).flat()]
+const all = [...Object.values(UI), ...Object.values(DELAY_NAMES), ...Object.values(KEY_LABELS), ...Object.values(RANKS), ...Object.values(RUN_RANKS), ...Object.values(LINES).flat()]
 
 describe('text', () => {
   test('every moment has a line and every delay a name', () => {
