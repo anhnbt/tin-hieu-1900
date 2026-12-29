@@ -31,6 +31,6 @@ Mỗi lần đẩy lên `main`, GitHub tự chạy `npm test`, build rồi đưa
 
 ## Hình và ghi công
 
-- Hình pixel tạo bằng AI (Nano Banana 3 và Codex), rồi `tools/build_ride_art.py` cắt và thu nhỏ vào `src/art/`. Âm thanh tạo bằng code.
+- Hình pixel tạo bằng AI (Nano Banana 3 và Codex), rồi `tools/build_ride_art.py` cắt và thu nhỏ vào `src/art/`. Tiếng động trộn từ bản thu của [Kenney](https://www.kenney.nl) (CC0) bằng `tools/build_sounds.py`; tiếng phím và giọng nói tạo bằng code.
 - Nhân vật, hình, tiếng và lời thoại làm mới. Game không liên quan tới chương trình truyền hình hay hãng game nào.
 - Skill trong `.claude/skills/` và `.agents/skills/` là của tác giả khác, giấy phép nằm trong từng thư mục. Nguồn ở `docs/skills.md`.

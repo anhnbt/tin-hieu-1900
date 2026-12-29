@@ -18,7 +18,7 @@ Brief giao việc nằm ở `docs/briefs/`. Không sửa vùng file của bên k
 - Trang vừa màn hình, không cuộn. Hình trong tivi là 320×240, phóng to không làm mờ. Chữ là HTML đặt trên hình.
 - Độ trễ 0, 400 hoặc 750 ms, mặc định 400. 3 mạng.
 - `src/sim/` và `src/flow.ts` chạy theo nhịp 10 ms, không đọc đồng hồ hay số ngẫu nhiên bên ngoài.
-- Âm thanh tạo bằng code, chỉ mở sau lần bấm đầu tiên. Tiếng hỏng thì game vẫn chạy.
+- Tiếng va đập, vàng, kính, tàu trộn từ bản thu CC0 trong `assets/sounds/raw/` bằng `tools/build_sounds.py`, không sửa tay `src/sounds/`. Tiếng phím, chuông và giọng "ư a" tạo bằng code. Âm thanh chỉ mở sau lần bấm đầu tiên. Tiếng hỏng thì game vẫn chạy.
 - Máy bật giảm chuyển động: không rung hình, không nhấp nháy.
 - Đỏ cam chỉ cho mép vật cản. Vàng tươi chỉ cho vàng và viên ngọc.
 - Tư Lò theo đúng mẫu `assets/tulo_ref/tulo_ref_a.png`.

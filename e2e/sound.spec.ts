@@ -1,29 +1,40 @@
 import { expect, test } from '@playwright/test'
 import { open, toRide } from './helpers'
 
-test('every sound plays in a real browser without breaking the studio', async ({ page }) => {
+test('every sound is heard, on time and without crackling', async ({ page }) => {
   await open(page)
   test.skip(!(await page.evaluate(() => 'AudioContext' in window)), 'WebKit for Windows has no Web Audio: check on a real iPhone')
-  const result = await page.evaluate(async () => {
-    const { createSound } = (await import('/src/audio.ts' as string)) as typeof import('../src/audio')
-    const ctx = new AudioContext()
-    let made = 0
-    const real = ctx.createOscillator.bind(ctx)
-    ctx.createOscillator = () => { made++; return real() }
-    const s = createSound(() => ctx)
-    s.unlock()
-    const counts: Record<string, number> = {}
-    const count = (name: string, work: () => void) => { const before = made; work(); counts[name] = made - before }
-    s.wheels(true, 3)
-    s.setMuted(true)
-    s.setMuted(false)
-    for (const name of ['ring', 'hit', 'gold', 'fall', 'knock', 'smash', 'forkRight', 'win', 'babble'] as const) count(name, () => s.play(name))
-    count('key', () => s.key('5'))
-    await ctx.close()
-    return counts
+  const heard = await page.evaluate(async () => {
+    const { createSound, loadRecordings, SOUND_NAMES } = (await import('/src/audio.ts' as string)) as typeof import('../src/audio')
+    const recordings = await loadRecordings()
+    /** Loudness of one second and a half, played by the real program into a tape instead of a speaker. */
+    const listen = async (work: (s: import('../src/audio').Sound) => void) => {
+      const tape = new OfflineAudioContext(1, 66150, 44100)
+      const s = createSound(recordings, () => Object.assign(tape, { resume: async () => {} }) as unknown as AudioContext)
+      s.unlock()
+      work(s)
+      const x = (await tape.startRendering()).getChannelData(0)
+      const first = x.findIndex((v) => Math.abs(v) > 0.01)
+      return { peak: x.reduce((a, v) => Math.max(a, Math.abs(v)), 0), first: first / 44.1 }
+    }
+    const out: Record<string, { peak: number; first: number }> = {}
+    for (const name of SOUND_NAMES) out[name] = await listen((s) => s.play(name))
+    out.key = await listen((s) => s.key('5'))
+    out.wheels = await listen((s) => s.wheels(true, 3))
+    out.nothing = await listen(() => {})
+    out.muted = await listen((s) => { s.setMuted(true); s.wheels(true, 3) })
+    return out
   })
-  for (const [name, n] of Object.entries(result)) expect(n, name).toBeGreaterThan(0)
-  expect(result.key).toBe(2)
+  console.log(Object.entries(heard).map(([k, v]) => `${k} ${v.peak.toFixed(2)}@${v.first.toFixed(0)}ms`).join('  '))
+  const { nothing, muted, ...rest } = heard
+  expect(nothing.peak).toBe(0)
+  expect(muted.peak).toBeLessThan(0.05)
+  for (const [name, { peak, first }] of Object.entries(rest)) {
+    expect(peak, `${name} is heard`).toBeGreaterThan(0.05)
+    expect(peak, `${name} does not crackle`).toBeLessThanOrEqual(1)
+    // The voice waits for the blow before it; everything else answers at once.
+    if (name !== 'wheels') expect(first, `${name} is on time`).toBeLessThan(name === 'babble' ? 260 : 40)
+  }
 })
 
 test('the wheels fall silent as soon as the page is hidden', async ({ page }) => {
@@ -53,8 +64,8 @@ test('the glass is heard breaking with the last knock, once', async ({ page }) =
   await page.addInitScript(() => {
     Object.assign(window, { __notes: 0 })
     if (!('AudioContext' in window)) return
-    const real = BaseAudioContext.prototype.createOscillator
-    BaseAudioContext.prototype.createOscillator = function () {
+    const real = BaseAudioContext.prototype.createBufferSource
+    BaseAudioContext.prototype.createBufferSource = function () {
       ;(window as unknown as { __notes: number }).__notes++
       return real.call(this)
     }
@@ -73,5 +84,5 @@ test('the glass is heard breaking with the last knock, once', async ({ page }) =
     g.advance(1000)
     return [smashed - before, count() - smashed]
   })
-  expect(notes).toEqual([12, 0])
+  expect(notes).toEqual([1, 0])
 })

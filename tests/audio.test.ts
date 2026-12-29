@@ -1,12 +1,12 @@
 import { describe, expect, test, vi } from 'vitest'
-import { createSound, DTMF, type Sound } from '../src/audio'
+import { createSound, DTMF, SOUND_NAMES, type Sound } from '../src/audio'
 import { dialCue } from '../src/dial'
 import { PHONE_KEYS } from '../src/input'
 
 function useAll(s: Sound): void {
   s.unlock()
   for (const k of PHONE_KEYS) s.key(k)
-  for (const name of ['ring', 'hit', 'gold', 'fall', 'knock', 'smash', 'forkRight', 'win', 'babble'] as const) s.play(name)
+  for (const name of SOUND_NAMES) s.play(name)
   s.wheels(true, 0)
   s.wheels(true, 4)
   s.wheels(false, 4)
@@ -27,7 +27,7 @@ describe('phone tones', () => {
 describe('sound', () => {
   test('opens nothing before the first press', () => {
     const make = vi.fn()
-    const s = createSound(make)
+    const s = createSound({}, make)
     s.key('4')
     s.play('hit')
     s.wheels(true, 1)
@@ -37,13 +37,18 @@ describe('sound', () => {
 
   test('a browser that refuses sound stays silent without errors', () => {
     const make = vi.fn(() => { throw new Error('no sound here') })
-    const s = createSound(make)
+    const s = createSound({}, make)
     expect(() => useAll(s)).not.toThrow()
     expect(make).toHaveBeenCalledTimes(1)
   })
 
+  test('every recording the game asks for is there', () => {
+    const files = Object.keys(import.meta.glob('../src/sounds/*.mp3')).map((f) => f.replace(/.*\/|\.mp3/g, ''))
+    for (const name of [...SOUND_NAMES, 'wheels']) if (name !== 'ring' && name !== 'babble') expect(files).toContain(name)
+  })
+
   test('a context that breaks later does not stop the game', () => {
-    const s = createSound(() => ({}) as AudioContext)
+    const s = createSound({}, () => ({}) as AudioContext)
     expect(() => useAll(s)).not.toThrow()
   })
 })

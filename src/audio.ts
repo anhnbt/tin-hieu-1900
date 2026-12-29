@@ -8,7 +8,36 @@ export const DTMF = Object.fromEntries(
   PHONE_KEYS.map((k, i) => [k, [ROWS[Math.floor(i / 3)], COLUMNS[i % 3]]]),
 ) as Record<PhoneKey, [number, number]>
 
-export type SoundName = 'ring' | 'hit' | 'gold' | 'fall' | 'knock' | 'smash' | 'forkRight' | 'win' | 'babble'
+/** Mixed from recordings by tools/build_sounds.py. They travel inside the program, like the pictures. */
+const FILES = import.meta.glob<string>('./sounds/*.mp3', { query: '?inline', import: 'default', eager: true })
+const RECORDED = [
+  'hit', 'bonk', 'gold', 'fall', 'knock', 'smash', 'forkSeen', 'forkRight', 'win', 'lean', 'tvOn', 'pickUp',
+] as const
+export type RecordedName = (typeof RECORDED)[number]
+export type SoundName = RecordedName | 'ring' | 'babble'
+export const SOUND_NAMES: readonly SoundName[] = [...RECORDED, 'ring', 'babble']
+export type Recordings = Partial<Record<RecordedName | 'wheels', AudioBuffer>>
+
+/** Unpacks the recordings. Needs no press: nothing plays yet. One that fails is left out. */
+export async function loadRecordings(): Promise<Recordings> {
+  const out: Recordings = {}
+  await Promise.all(([...RECORDED, 'wheels'] as const).map(async (name) => {
+    try {
+      const bytes = await (await fetch(FILES[`./sounds/${name}.mp3`])).arrayBuffer()
+      out[name] = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(bytes)
+    } catch {
+      // Silence for this one.
+    }
+  }))
+  return out
+}
+
+/** Mp3 starts with a moment of nothing, which would make every sound late. */
+function silenceBefore(buffer: AudioBuffer): number {
+  const x = buffer.getChannelData(0)
+  const i = x.findIndex((v) => Math.abs(v) > 0.01)
+  return Math.max(0, i) / buffer.sampleRate
+}
 
 export interface Sound {
   /** Call from every press: browsers open sound only then, and iPhones close it again. */
@@ -22,122 +51,111 @@ export interface Sound {
 interface Studio {
   ctx: AudioContext
   out: GainNode
-  noise: AudioBuffer
-  wheels: AudioBufferSourceNode
+  wheels: AudioBufferSourceNode | null
   wheelsGain: GainNode
 }
 
-const VOLUME = 0.7
-const WHEELS_VOLUME = 0.16
+const VOLUME = 0.8
+const WHEELS_VOLUME = 0.24
 
 function openStudio(ctx: AudioContext, muted: boolean): Studio {
   const out = ctx.createGain()
   out.gain.value = muted ? 0 : VOLUME
+  // Only catches peaks. The browser's own setting squeezes everything and makes it pump.
   const limiter = ctx.createDynamicsCompressor()
+  limiter.threshold.value = -6
+  limiter.knee.value = 4
+  limiter.ratio.value = 12
+  limiter.attack.value = 0.002
+  limiter.release.value = 0.12
   out.connect(limiter).connect(ctx.destination)
-
-  const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
-  const n = noise.getChannelData(0)
-  for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1
-
-  // Two knocks and a pause: wheels over a rail joint, looped.
-  const clack = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate)
-  const c = clack.getChannelData(0)
-  for (const at of [0, 0.12]) {
-    const from = Math.floor(at * ctx.sampleRate)
-    for (let i = 0; i < 0.06 * ctx.sampleRate; i++) {
-      const t = i / ctx.sampleRate
-      c[from + i] += (Math.sin(2 * Math.PI * 190 * t) * 0.6 + n[i] * 0.4) * Math.exp(-t * 70)
-    }
-  }
-  const wheels = ctx.createBufferSource()
-  wheels.buffer = clack
-  wheels.loop = true
   const wheelsGain = ctx.createGain()
   wheelsGain.gain.value = 0
-  wheels.connect(wheelsGain).connect(out)
-  wheels.start()
-  return { ctx, out, noise, wheels, wheelsGain }
+  wheelsGain.connect(out)
+  return { ctx, out, wheels: null, wheelsGain }
 }
 
-/** One note that may slide from `from` to `to` hertz. */
-function tone(s: Studio, type: OscillatorType, from: number, to: number, after: number, length: number, volume: number): void {
+/** The wheels turn all the time; only their volume changes. */
+function startWheels(s: Studio, buffer: AudioBuffer | undefined): void {
+  if (s.wheels || !buffer) return
+  const wheels = s.ctx.createBufferSource()
+  wheels.buffer = buffer
+  wheels.loop = true
+  // The recording goes one and a half times round a track of two seconds: any two seconds of it join up.
+  wheels.loopStart = 0.4
+  wheels.loopEnd = 2.4
+  wheels.connect(s.wheelsGain)
+  wheels.start(0, 0.4)
+  s.wheels = wheels
+}
+
+/** `spread` changes the speed a little each time, so that no two are the same. */
+function playBuffer(s: Studio, buffer: AudioBuffer | undefined, after = 0, spread = 0, volume = 1): void {
+  if (!buffer) return
+  const source = s.ctx.createBufferSource()
+  source.buffer = buffer
+  source.playbackRate.value = 1 + (Math.random() * 2 - 1) * spread
+  const gain = s.ctx.createGain()
+  gain.gain.value = volume
+  source.connect(gain).connect(s.out)
+  source.start(s.ctx.currentTime + after, silenceBefore(buffer))
+}
+
+function tone(s: Studio, f: number, after: number, length: number, volume: number): void {
   const t = s.ctx.currentTime + after
   const osc = s.ctx.createOscillator()
-  osc.type = type
-  osc.frequency.setValueAtTime(from, t)
-  osc.frequency.exponentialRampToValueAtTime(to, t + length)
+  osc.frequency.value = f
   const gain = s.ctx.createGain()
   gain.gain.setValueAtTime(0, t)
-  gain.gain.linearRampToValueAtTime(volume, t + 0.008)
-  gain.gain.setValueAtTime(volume, t + length * 0.6)
+  gain.gain.linearRampToValueAtTime(volume, t + 0.01)
+  gain.gain.setValueAtTime(volume, t + length - 0.03)
   gain.gain.linearRampToValueAtTime(0, t + length)
   osc.connect(gain).connect(s.out)
   osc.start(t)
   osc.stop(t + length + 0.02)
 }
 
-function thud(s: Studio, cutoff: number, after: number, length: number, volume: number, type: BiquadFilterType = 'lowpass'): void {
-  const t = s.ctx.currentTime + after
-  const source = s.ctx.createBufferSource()
-  source.buffer = s.noise
-  const filter = s.ctx.createBiquadFilter()
-  filter.type = type
-  filter.frequency.value = cutoff
-  const gain = s.ctx.createGain()
-  gain.gain.setValueAtTime(volume, t)
-  gain.gain.exponentialRampToValueAtTime(0.001, t + length)
-  source.connect(filter).connect(gain).connect(s.out)
-  source.start(t, Math.random() * 0.5, length)
+/** Where the mouth resonates for a, ơ, ô, e, ư, in hertz. */
+const VOWELS = [[750, 1150, 2500], [520, 1250, 2450], [430, 820, 2400], [560, 1800, 2550], [330, 1350, 2300]]
+
+/** An old man mumbling: one buzzing throat, a mouth that moves from vowel to vowel, a breath between syllables. */
+function mumble(s: Studio, after: number): void {
+  const start = s.ctx.currentTime + after
+  const syllables = 4 + Math.floor(Math.random() * 3)
+  const throat = s.ctx.createOscillator()
+  throat.type = 'sawtooth'
+  const breath = s.ctx.createGain()
+  breath.gain.setValueAtTime(0, start)
+  const mouth = [1, 0.55, 0.2].map((loudness, i) => {
+    const filter = s.ctx.createBiquadFilter()
+    filter.type = 'bandpass'
+    filter.Q.value = 5 + i * 3
+    const gain = s.ctx.createGain()
+    gain.gain.value = loudness
+    throat.connect(filter).connect(gain).connect(breath)
+    return filter
+  })
+  breath.connect(s.out)
+  let t = start
+  for (let i = 0; i < syllables; i++) {
+    const length = 0.1 + Math.random() * 0.07
+    const vowel = VOWELS[Math.floor(Math.random() * VOWELS.length)]
+    // The voice falls towards the end of what he says.
+    const pitch = 138 - (i / syllables) * 28 + Math.random() * 26
+    throat.frequency.setValueAtTime(pitch * (0.92 + Math.random() * 0.1), t)
+    throat.frequency.linearRampToValueAtTime(pitch, t + length)
+    mouth.forEach((f, k) => f.frequency.setTargetAtTime(vowel[k], t, 0.018))
+    breath.gain.linearRampToValueAtTime(0.5, t + 0.025)
+    breath.gain.setValueAtTime(0.5, t + length * 0.6)
+    breath.gain.linearRampToValueAtTime(0.03, t + length)
+    t += length + 0.015
+  }
+  breath.gain.linearRampToValueAtTime(0, t + 0.03)
+  throat.start(start)
+  throat.stop(t + 0.05)
 }
 
-const EFFECTS: Record<SoundName, (s: Studio) => void> = {
-  ring(s) {
-    // The old exchange: 425 Hz, chopped by the bell.
-    for (let i = 0; i < 10; i++) tone(s, 'sine', i % 2 ? 480 : 425, i % 2 ? 480 : 425, i * 0.045, 0.05, 0.22)
-  },
-  hit(s) {
-    thud(s, 900, 0, 0.25, 0.9)
-    tone(s, 'triangle', 170, 60, 0, 0.22, 0.6)
-  },
-  gold(s) {
-    tone(s, 'triangle', 988, 988, 0, 0.08, 0.3)
-    tone(s, 'triangle', 1319, 1319, 0.08, 0.22, 0.3)
-  },
-  fall(s) {
-    tone(s, 'sine', 900, 90, 0, 1.6, 0.35)
-    thud(s, 400, 1.7, 0.4, 0.9)
-  },
-  knock(s) {
-    for (const at of KNOCKS_MS.map((ms) => ms / 1000)) {
-      thud(s, 1800, at, 0.07, 0.9)
-      tone(s, 'sine', 320, 240, at, 0.06, 0.4)
-      thud(s, 5000, at, 0.05, 0.25, 'highpass')
-    }
-  },
-  smash(s) {
-    thud(s, 3200, 0, 0.45, 0.7, 'highpass')
-    // Splinters ringing on the floor, ever fewer.
-    for (let i = 0; i < 12; i++) {
-      const f = 2200 + Math.random() * 3600
-      tone(s, 'sine', f, f * 0.97, 0.03 + (i / 12) ** 1.6 * 0.9 + Math.random() * 0.04, 0.09, 0.13 * (1 - i / 14))
-    }
-  },
-  forkRight(s) {
-    ;[659, 784, 1047].forEach((f, i) => tone(s, 'triangle', f, f, i * 0.09, 0.14, 0.28))
-  },
-  win(s) {
-    ;[523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(s, 'triangle', f, f, i * 0.14, i === 5 ? 0.6 : 0.16, 0.3))
-  },
-  babble(s) {
-    for (let i = 0; i < 5; i++) {
-      const f = 150 + Math.random() * 90
-      tone(s, 'sawtooth', f, f * (0.8 + Math.random() * 0.5), i * 0.11, 0.09, 0.09)
-    }
-  },
-}
-
-export function createSound(makeContext: () => AudioContext = () => new AudioContext()): Sound {
+export function createSound(recordings: Recordings, makeContext: () => AudioContext = () => new AudioContext()): Sound {
   let studio: Studio | null = null
   let broken = false
   let muted = false
@@ -167,18 +185,28 @@ export function createSound(makeContext: () => AudioContext = () => new AudioCon
       }
       safely((s) => {
         if (s.ctx.state !== 'running') s.ctx.resume().catch(() => {})
+        startWheels(s, recordings.wheels)
       })
     },
     key(k) {
-      safely((s) => DTMF[k].forEach((f) => tone(s, 'sine', f, f, 0, 0.14, 0.16)))
+      safely((s) => DTMF[k].forEach((f) => tone(s, f, 0, 0.12, 0.09)))
     },
     play(name) {
-      safely(EFFECTS[name])
+      safely((s) => {
+        if (name === 'babble') return mumble(s, 0.16)
+        // What a caller hears while it rings at the other end.
+        if (name === 'ring') return tone(s, 425, 0, 0.42, 0.16)
+        const buffer = recordings[name]
+        if (name === 'knock') for (const at of KNOCKS_MS) playBuffer(s, buffer, at / 1000, 0.05)
+        else if (name === 'lean') playBuffer(s, buffer, 0, 0.12, 0.7)
+        else playBuffer(s, buffer, 0, name === 'hit' || name === 'bonk' || name === 'gold' ? 0.04 : 0)
+      })
     },
     wheels(on, segment) {
       safely((s) => {
         const t = s.ctx.currentTime
-        s.wheels.playbackRate.setTargetAtTime(1 + segment * 0.16, t, 0.2)
+        startWheels(s, recordings.wheels)
+        s.wheels?.playbackRate.setTargetAtTime(0.9 + segment * 0.11, t, 0.2)
         s.wheelsGain.gain.setTargetAtTime(on ? WHEELS_VOLUME : 0, t, 0.05)
       })
     },

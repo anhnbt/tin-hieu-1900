@@ -161,7 +161,7 @@ Toàn bộ chữ nằm trong một file `src/text.ts`.
 - Góc nhìn từ sau xe, nhìn sâu vào hầm. [Đề xuất]
 - Trong tivi: 3 đèn, điểm, độ trễ (ví dụ "TRỄ 400"), đèn TX.
 - Va chạm rung hình ngắn; máy bật giảm chuyển động thì không rung, không nhấp nháy, sọc đứng yên.
-- Âm thanh tạo bằng code: tiếng phím DTMF chuẩn, chuông, bánh xe lạch cạch nhanh dần, va chạm, vàng, rơi, gõ kính, kính vỡ. Chỉ mở sau lần bấm đầu tiên. Có nút tắt tiếng, trình duyệt nhớ lựa chọn.
+- Âm thanh: tiếng phím DTMF chuẩn, chuông và giọng "ư a" tạo bằng code. Bánh xe lạch cạch nhanh dần, va chạm, nghiêng người, ghi đường ray, vàng, rơi, gõ kính, kính vỡ, nhấc máy, bật tivi trộn từ bản thu CC0 của Kenney, có tiếng vọng hầm (sửa ngày 2026-12-29 sau khi chủ dự án thấy tiếng cũ không ổn). Chỉ mở sau lần bấm đầu tiên. Có nút tắt tiếng, trình duyệt nhớ lựa chọn.
 
 ### 8.1 Chuyển động và phản hồi tức thì
 

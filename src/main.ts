@@ -1,5 +1,5 @@
 import './style.css'
-import { createSound, type SoundName } from './audio'
+import { createSound, loadRecordings, type Recordings, type SoundName } from './audio'
 import { dialCue } from './dial'
 import { call, createFlow, pause, press, release, setDelay, stepFlow, type FlowEvent } from './flow'
 import { createHud } from './hud'
@@ -32,7 +32,9 @@ const testMode = import.meta.env.DEV ? new URLSearchParams(location.search).get(
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32)
 const flow = createFlow(loadSave(), testMode === null ? randomSeed : () => 1)
 
-const sound = createSound()
+const recordings: Recordings = {}
+const recorded = loadRecordings().then((r) => Object.assign(recordings, r))
+const sound = createSound(recordings)
 sound.setMuted(flow.save.muted)
 const director = createDirector(makeRng(testMode === null ? randomSeed() : 1))
 const hud = createHud($('#screen'))
@@ -134,6 +136,7 @@ bindInput(keypad, tv, {
 })
 callButton.addEventListener('click', () => {
   callButton.blur()
+  sound.play('pickUp')
   call(flow)
   syncPage()
 })
@@ -173,7 +176,7 @@ document.addEventListener('visibilitychange', () => {
 /* ---------- the clock ---------- */
 
 const EVENT_SOUNDS: Partial<Record<FlowEvent['type'], SoundName>> = {
-  hit: 'hit', gold: 'gold', fall: 'fall', forkRight: 'forkRight',
+  gold: 'gold', fall: 'fall', forkSeen: 'forkSeen', forkRight: 'forkRight',
 }
 
 function onEvent(e: FlowEvent): void {
@@ -183,7 +186,9 @@ function onEvent(e: FlowEvent): void {
   if (director.bubble && director.bubble !== before && !operator) sound.play('babble')
   const name = EVENT_SOUNDS[e.type]
   if (name) sound.play(name)
+  if (e.type === 'hit') sound.play(e.kind === 'top' ? 'bonk' : 'hit')
   if (e.type !== 'scene') return
+  if (e.scene === 'ON_AIR') sound.play('tvOn')
   if (e.scene === 'TREASURE') sound.play('win')
   if (e.scene === 'KNOCK_SCREEN') sound.play('knock')
   if (e.scene !== 'DIALING') for (const el of keypad.querySelectorAll('.dialled')) el.classList.remove('dialled')
@@ -206,6 +211,14 @@ function dial(): void {
   if (cue?.ring) sound.play('ring')
 }
 
+/** Cloth and air when the line delivers a new pose. */
+let posed = 'sit'
+function syncPose(): void {
+  const pose = flow.scene === 'RIDING' && flow.ride ? flow.ride.pose : 'sit'
+  if (pose !== posed && pose !== 'sit') sound.play('lean')
+  posed = pose
+}
+
 let wheels = ''
 function syncWheels(): void {
   const { scene, paused, ride } = flow
@@ -221,6 +234,7 @@ function advance(ms: number): void {
     stepFlow(flow).forEach(onEvent)
     dial()
     smash()
+    syncPose()
     if (!flow.paused) director.tick(STEP_MS)
   }
   syncWheels()
@@ -242,7 +256,7 @@ function frame(now: number): void {
 }
 syncPage()
 // The phone is there at once and the call button works; the picture follows as soon as it is unpacked.
-await loadArt()
+await Promise.all([loadArt(), testMode === null ? null : recorded])
 last = performance.now()
 requestAnimationFrame(frame)
 
