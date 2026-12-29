@@ -1,15 +1,18 @@
 import { describe, expect, test } from 'vitest'
 import { createDirector } from '../src/render/director'
 import { createFlow, type Flow, type FlowEvent } from '../src/flow'
+import { TIMING } from '../src/sim/config'
 import { makeRng } from '../src/sim/rng'
 import { DEFAULT_SAVE } from '../src/storage'
 import { LINES, type LineKey } from '../src/text'
 
 const flowAt = (delay: 'cable' | 'phone' = 'phone') => createFlow({ ...DEFAULT_SAVE(), delay }, () => 1)
 const lines = (k: LineKey): readonly string[] => LINES[k]
-function said(events: FlowEvent[], f: Flow = flowAt()): string | null {
+/** What is said `after` so many ms: some jokes have more than one beat. */
+function said(events: FlowEvent[], f: Flow = flowAt(), after = 0): string | null {
   const d = createDirector(makeRng(1))
   for (const e of events) d.onEvent(e, f)
+  for (let t = 0; t < after; t += 10) d.tick(10)
   return d.bubble
 }
 const hit = (kind: 'left' | 'right' | 'top', lives: number, practice = false): FlowEvent => ({ type: 'hit', kind, lives, practice })
@@ -28,7 +31,7 @@ describe('who says what', () => {
     ['the last lamp', hit('left', 1), 'lastLife'],
     ['a fork', { type: 'forkSeen', index: 0 }, 'forkSeen'],
     ['the right way', { type: 'forkRight', index: 0 }, 'forkRight'],
-    ['a fall', { type: 'fall', index: 0, lives: 2 }, 'fall'],
+    ['the edge', { type: 'fall', index: 0, lives: 2 }, 'fallHang'],
     ['gold', { type: 'gold' }, 'gold'],
   ])('%s', (_, event, key) => {
     expect(lines(key)).toContain(said([event]))
@@ -38,8 +41,8 @@ describe('who says what', () => {
     const f = flowAt('cable')
     expect(lines('hitSide')).toContain(said([hit('left', 3, true)], f))
     expect(lines('hitTop')).toContain(said([hit('top', 3, true)], f))
-    expect(lines('knockCable')).toContain(said([{ type: 'scene', scene: 'KNOCK_SCREEN' }], f))
-    expect(lines('knockDelay')).toContain(said([{ type: 'scene', scene: 'KNOCK_SCREEN' }]))
+    expect(lines('knockCable')).toContain(said([{ type: 'scene', scene: 'KNOCK_SCREEN' }], f, TIMING.taunt))
+    expect(lines('knockDelay')).toContain(said([{ type: 'scene', scene: 'KNOCK_SCREEN' }], flowAt(), TIMING.taunt))
   })
 
   test('gold is praised once per segment', () => {
@@ -80,6 +83,6 @@ describe('who says what', () => {
 })
 
 test('a fall that leaves one lamp says so', () => {
-  expect(LINES.lastLife).toContain(said([{ type: 'fall', index: 0, lives: 1 }]))
-  expect(LINES.fall).toContain(said([{ type: 'fall', index: 0, lives: 2 }]))
+  expect(LINES.lastLife).toContain(said([{ type: 'fall', index: 0, lives: 1 }], flowAt(), TIMING.hang))
+  expect(LINES.fall).toContain(said([{ type: 'fall', index: 0, lives: 2 }], flowAt(), TIMING.hang))
 })

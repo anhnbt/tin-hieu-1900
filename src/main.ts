@@ -9,7 +9,7 @@ import { loadArt } from './render/art'
 import { createDirector } from './render/director'
 import { hintKey } from './render/hint'
 import { render } from './render/scenes'
-import { DELAYS, KNOCKS_MS, STEP_MS, type DelayId } from './sim/config'
+import { DELAYS, KNOCKS_MS, STEP_MS, TIMING, type DelayId } from './sim/config'
 import { pendingAction } from './sim/ride'
 import { makeRng } from './sim/rng'
 import { loadSave, writeSave } from './storage'
@@ -121,6 +121,7 @@ bindInput(keypad, tv, {
     blinkTx()
     navigator.vibrate?.(25)
     press(flow, actionOf(key))
+    if (!flow.paused) director.poke(key, flow)
   },
   up(key) {
     keyButton(key).classList.remove('down')
@@ -180,10 +181,7 @@ const EVENT_SOUNDS: Partial<Record<FlowEvent['type'], SoundName>> = {
 }
 
 function onEvent(e: FlowEvent): void {
-  const before = director.bubble
   director.onEvent(e, flow)
-  const operator = flow.scene === 'DIALING' || flow.scene === 'RESULT'
-  if (director.bubble && director.bubble !== before && !operator) sound.play('babble')
   const name = EVENT_SOUNDS[e.type]
   if (name) sound.play(name)
   if (e.type === 'hit') sound.play(e.kind === 'top' ? 'bonk' : 'hit')
@@ -195,8 +193,17 @@ function onEvent(e: FlowEvent): void {
   writeSave(flow.save)
 }
 
-/** Sounds with the last knock, when the glass gives way. */
+let said: string | null = null
+/** He mumbles whenever there is a new line; the operator does not. */
+function syncVoice(): void {
+  if (director.bubble === said) return
+  said = director.bubble
+  if (said && flow.scene !== 'DIALING' && flow.scene !== 'RESULT') sound.play('babble')
+}
+
+/** Sounds with the last knock, when the glass gives way, and when the stone lands on his foot. */
 function smash(): void {
+  if (flow.scene === 'TREASURE' && flow.sceneMs === TIMING.drop) sound.play('bonk')
   if (flow.scene === 'KNOCK_SCREEN' && flow.sceneMs === KNOCKS_MS[KNOCKS_MS.length - 1]) sound.play('smash')
 }
 
@@ -236,6 +243,7 @@ function advance(ms: number): void {
     smash()
     syncPose()
     if (!flow.paused) director.tick(STEP_MS)
+    syncVoice()
   }
   syncWheels()
   syncPage()

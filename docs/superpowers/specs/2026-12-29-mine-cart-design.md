@@ -154,6 +154,18 @@ Hiện trong bong bóng, kèm tiếng "ư a" tạo bằng code; không có giọ
 
 Toàn bộ chữ nằm trong một file `src/text.ts`.
 
+### 7.1 Hài hước
+
+Ngày 2026-12-29 chủ dự án thấy game còn thiếu chất hài của trò chơi truyền hình ngày xưa. [Chủ] Các trò dưới đây tự nghĩ ra, không lấy của Hugo. Bảng trên là bộ câu đầu tiên; `src/text.ts` là danh sách đầy đủ hiện nay.
+
+- **Màn mở đầu:** bác ngủ gật ở góc tivi, cứ 3,5 giây im lặng lại giục gọi điện. Bấm phím nào bác cũng giật mình rồi cười, mỗi phím một câu trả lời riêng.
+- **Trong hầm:** 6 giây không có gì để nói thì bác tán gẫu. Đâm cùng một loại hai lần, hoặc né 5 lần liền thì có câu riêng. Đâm xong thấy sao quay quanh đầu.
+- **Rơi vực, 3,3 giây:** xe đứng yên giữa không trung, bác nhún vai, giơ cái ô tí hon, 1,1 giây sau mới rơi.
+- **Hết mạng, 5,4 giây:** gõ kính, kính vỡ thì hốt hoảng "Đừng mách mẹ nhé!", rồi lè lưỡi trêu.
+- **Tới đích, 5,4 giây:** giơ ngọc, rồi ngọc rơi trúng chân.
+- **Kết quả:** mỗi mức có một danh hiệu. Thua thì bác quấn băng, trán sưng cục u, ôm điện thoại dỗi.
+- Bấm phím bất kỳ sau 0,5 giây vẫn bỏ qua được các cảnh, trừ lúc rơi vực.
+
 ## 8. Bố cục và cảm giác
 
 - Khung dọc 9:16 dùng `100dvh`, không cuộn. Trên: tivi CRT có viền nhựa, sọc ngang, kính lồi nhẹ. Dưới: bàn phím 12 phím, phím 4, 6, 8 nổi bật. Máy tính: cùng khung, đặt giữa màn hình.

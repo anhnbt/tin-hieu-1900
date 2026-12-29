@@ -104,6 +104,19 @@ def main() -> None:
         p = cell(knock, 2, 2, i % 2, i // 2)
         jobs[f"knock{i}"] = (p, round(p.width * 0.24), 1, 0)
         faces.append(f"knock{i}")
+    faces_raw, gags = raw("faces"), raw("gags")
+    for i, n in enumerate(["taunt", "oops", "laugh", "doze"]):
+        p = cell(faces_raw, 2, 2, i % 2, i // 2)
+        if i < 2:
+            jobs[n] = (p, round(p.width * 0.24), 1, 0)
+            faces.append(n)
+        if i > 0:
+            # Small ones for the corner of the title screen.
+            jobs[f"{n}Small"] = (p, round(p.width * 0.125), 1, 0)
+            faces.append(f"{n}Small")
+    for i, (n, size, sizes) in enumerate([("hang", 0.2, 1), ("umbrella", 0.2, 1), ("foot", 0.18, 1), ("sulk", 0.115, 1)]):
+        p = cell(gags, 2, 2, i % 2, i // 2)
+        jobs[n] = (p, round(p.width * size), sizes, 0)
     for i in range(2):
         jobs[f"fall{i}"] = (cell(fall, 2, 2, i, 0), 118, 6, 0.5)
     jobs["gem"] = (cell(fall, 2, 2, 0, 1), 26, 1, 0)

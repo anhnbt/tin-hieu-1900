@@ -31,6 +31,20 @@ export function drawBursts(g: G, fx: Fx): void {
   }
 }
 
+/** What he sees after a blow. */
+export function drawStars(g: G, fx: Fx): void {
+  if (!fx.hit || fx.hit.age < 120 || fx.hit.age > 1700) return
+  const t = fx.hit.age
+  for (let i = 0; i < 4; i++) {
+    const a = t / 190 + (i * Math.PI) / 2
+    const [x, y] = [Math.round(160 + Math.cos(a) * 34), Math.round(112 + Math.sin(a) * 9)]
+    g.fillStyle = Math.sin(a) > 0 ? '#fff6e0' : '#a9a294'
+    g.fillRect(x - 3, y, 7, 1)
+    g.fillRect(x, y - 3, 1, 7)
+    g.fillRect(x - 1, y - 1, 3, 3)
+  }
+}
+
 /** The lamp that was just lost drops out of the row. */
 export function drawLostLamp(g: G, fx: Fx): void {
   if (!fx.lost || fx.lost.age > 700) return

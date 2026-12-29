@@ -22,9 +22,23 @@ export const PRACTICE_HOLD_MS = 1000
 export const RESUME_GRACE_MS = 1000
 export const STALL_MS = 600
 export const INVULN_MS = 1500
-export const FALL_MS = 2500
+export const FALL_MS = 3300
 export const LIVES = 3
 /** When his fist meets the glass: twice, a pause, twice. The last one breaks it. */
 export const KNOCKS_MS = [0, 180, 750, 930]
+/** The beats of his jokes, from the start of each scene or moment. */
+export const TIMING = {
+  /** He hangs in the air before he falls; the last part of it with an umbrella. */
+  hang: 1100,
+  umbrella: 650,
+  /** After the glass: first the fright, then the tongue. */
+  oops: 1000,
+  taunt: 2800,
+  /** The stone lands on his foot. */
+  drop: 2600,
+  /** Silence before he nags for a call, and before he chats in the tunnel. */
+  nag: 3500,
+  chat: 6000,
+}
 
 export const POINTS = { dodge: 20, gold: 50, fork: 200, finish: 500, perLife: 300 }

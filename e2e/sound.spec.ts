@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { TIMING } from '../src/sim/config'
 import { open, toRide } from './helpers'
 
 test('every sound is heard, on time and without crackling', async ({ page }) => {
@@ -33,7 +34,11 @@ test('every sound is heard, on time and without crackling', async ({ page }) => 
     expect(peak, `${name} is heard`).toBeGreaterThan(0.05)
     expect(peak, `${name} does not crackle`).toBeLessThanOrEqual(1)
     // The voice waits for the blow before it; everything else answers at once.
-    if (name !== 'wheels') expect(first, `${name} is on time`).toBeLessThan(name === 'babble' ? 260 : 40)
+    // The fall waits until he has noticed that there is no track.
+    const due = name === 'fall' ? TIMING.hang : name === 'babble' ? 160 : 0
+    if (name === 'wheels') continue
+    expect(first, `${name} is not early`).toBeGreaterThanOrEqual(due)
+    expect(first, `${name} is on time`).toBeLessThan(due + (name === 'babble' ? 100 : 40))
   }
 })
 

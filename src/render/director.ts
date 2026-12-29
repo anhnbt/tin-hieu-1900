@@ -1,5 +1,7 @@
 import type { Flow, FlowEvent, Scene } from '../flow'
-import { DELAYS } from '../sim/config'
+import type { PhoneKey } from '../input'
+import { DELAYS, TIMING } from '../sim/config'
+import type { ObstacleKind } from '../sim/track'
 import { makeSpeaker, type LineKey } from '../text'
 
 const BUBBLE_MS = 1500
@@ -19,7 +21,14 @@ export interface Trace {
   /** -1 left, 0 middle, 1 right; for a lost lamp, which one. */
   side: number
 }
-export type Fx = Partial<Record<'gold' | 'hit' | 'lost', Trace>>
+export type Fx = Partial<Record<'gold' | 'hit' | 'lost' | 'poke', Trace>>
+
+const KEY_LINES: Record<PhoneKey, LineKey> = {
+  '1': 'key1', '2': 'key2', '3': 'key3', '4': 'idleSteer', '5': 'key5', '6': 'idleSteer',
+  '7': 'key7', '8': 'idleSteer', '9': 'key9', '0': 'key0', '*': 'keyStar', '#': 'keyHash',
+}
+/** After so many good dodges in a row he is proud. */
+const PROUD = 5
 
 export interface Director {
   readonly fx: Fx
@@ -29,6 +38,8 @@ export interface Director {
   /** 1 at the moment of a blow, 0 when the picture is still. */
   readonly shake: number
   onEvent(e: FlowEvent, f: Flow): void
+  /** A phone key was pressed that may mean nothing right now. */
+  poke(key: PhoneKey, f: Flow): void
   tick(ms: number): void
 }
 
@@ -40,10 +51,17 @@ export function createDirector(rng: () => number): Director {
   let shakeLeft = 0
   let goldPraised = false
   let fx: Fx = {}
+  let scene: Scene = 'IDLE'
+  let quiet = 0
+  let dodges = 0
+  let lastHit: ObstacleKind | null = null
+  /** The next beats of a joke. */
+  let later: { wait: number; key: LineKey; ms: number }[] = []
 
   const say = (key: LineKey, ms = BUBBLE_MS) => {
     bubble = line(key)
     bubbleLeft = ms
+    quiet = 0
   }
 
   return {
@@ -62,11 +80,19 @@ export function createDirector(rng: () => number): Director {
         case 'scene': {
           bubble = null
           fx = {}
+          later = []
+          scene = e.scene
+          quiet = dodges = 0
+          lastHit = null
           goldPraised = false
           const key = SCENE_LINES[e.scene]
           if (key) say(key, Infinity)
           if (e.scene === 'RIDING') say('enter')
-          if (e.scene === 'KNOCK_SCREEN') say(delayed ? 'knockDelay' : 'knockCable', Infinity)
+          if (e.scene === 'KNOCK_SCREEN') {
+            say('knock', Infinity)
+            later = [{ wait: TIMING.oops, key: 'smash', ms: Infinity }, { wait: TIMING.taunt, key: delayed ? 'knockDelay' : 'knockCable', ms: Infinity }]
+          }
+          if (e.scene === 'TREASURE') later = [{ wait: TIMING.drop, key: 'treasureOops', ms: Infinity }]
           break
         }
         case 'hit':
@@ -75,17 +101,25 @@ export function createDirector(rng: () => number): Director {
           shakeLeft = SHAKE_MS
           if (e.practice && delayed) say('practice')
           else if (!e.practice && e.lives === 1) say('lastLife')
+          else if (!e.practice && e.kind === lastHit) say('again')
           else say(e.kind === 'top' ? 'hitTop' : 'hitSide')
+          if (!e.practice) lastHit = e.kind
+          dodges = 0
           break
         case 'fall':
           fx.lost = { age: 0, side: e.lives }
           shakeLeft = SHAKE_MS
-          say(e.lives === 1 ? 'lastLife' : 'fall')
+          say('fallHang', Infinity)
+          later = [{ wait: TIMING.hang, key: e.lives === 1 ? 'lastLife' : 'fall', ms: 2000 }]
+          dodges = 0
           break
         case 'gold':
           fx.gold = { age: 0, side: f.ride?.pose === 'left' ? -1 : 1 }
           if (!goldPraised) say('gold')
           goldPraised = true
+          break
+        case 'dodge':
+          if (++dodges % PROUD === 0) say('proud')
           break
         case 'segment':
           goldPraised = false
@@ -96,11 +130,27 @@ export function createDirector(rng: () => number): Director {
           break
       }
     },
+    poke(key, f) {
+      const steers = KEY_LINES[key] === 'idleSteer'
+      if (scene === 'IDLE') {
+        fx.poke = { age: 0, side: 0 }
+        say(KEY_LINES[key], 2600)
+      } else if (scene === 'RIDING' && f.ride?.status === 'riding' && !steers && !bubble) say(KEY_LINES[key])
+    },
     tick(ms) {
       shakeLeft = Math.max(0, shakeLeft - ms)
       bubbleLeft -= ms
       for (const trace of Object.values(fx)) trace.age += ms
       if (bubbleLeft <= 0) bubble = null
+      for (const beat of later) beat.wait -= ms
+      if (later.length && later[0].wait <= 0) {
+        const { key, ms: length } = later.shift()!
+        say(key, length)
+      }
+      if (bubble) return
+      quiet += ms
+      if (scene === 'IDLE' && quiet >= TIMING.nag) say('idle', 3000)
+      if (scene === 'RIDING' && quiet >= TIMING.chat) say('chat', 2000)
     },
   }
 }

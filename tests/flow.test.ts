@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { call, createFlow, pause, press, release, setDelay, stepFlow, type Flow, type FlowEvent } from '../src/flow'
+import { call, createFlow, pause, press, release, setDelay, stepFlow, type Flow, type FlowEvent, SCENE_MS } from '../src/flow'
 import { STEP_MS } from '../src/sim/config'
 import { DEFAULT_SAVE } from '../src/storage'
 import { perfectPlan } from './helpers'
@@ -63,7 +63,7 @@ describe('scenes', () => {
   test('a perfect ride ends at the treasure, then the result', () => {
     const f = toRide(start())
     expect(scenes(playPerfectly(f))).toEqual(['TREASURE'])
-    expect(scenes(wait(f, 4010))).toEqual(['RESULT'])
+    expect(scenes(wait(f, SCENE_MS.TREASURE + 10))).toEqual(['RESULT'])
   })
 
   test('calling again goes straight to a new map', () => {
@@ -154,7 +154,7 @@ describe('records', () => {
     const best = f.ride!.score
     expect(f.save.best).toEqual({ cable: 0, phone: best, busy: 0 })
     expect(f.newBest).toBe(true)
-    wait(f, 4010)
+    wait(f, SCENE_MS.TREASURE + 10)
     call(f)
     wait(f, 90000)
     expect(f.scene).toBe('RESULT')

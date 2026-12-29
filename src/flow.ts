@@ -10,8 +10,8 @@ export const SCENE_MS: Record<TimedScene, number> = {
   DIALING: 2500,
   ON_AIR: 2000,
   MAP: 5000,
-  TREASURE: 4000,
-  KNOCK_SCREEN: 3000,
+  TREASURE: 5400,
+  KNOCK_SCREEN: 5400,
 }
 const NEXT: Record<TimedScene, Scene> = {
   DIALING: 'ON_AIR',

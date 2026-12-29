@@ -1,11 +1,11 @@
 import type { Flow } from '../flow'
-import { FALL_MS, KNOCKS_MS, LEAD_MS, LIVES } from '../sim/config'
+import { FALL_MS, KNOCKS_MS, LEAD_MS, LIVES, TIMING } from '../sim/config'
 import type { Ride } from '../sim/ride'
 import type { Track } from '../sim/track'
 import { drawArt, drawBackdrop, type ArtId } from './art'
 import type { Fx } from './director'
 import { back, easeOut, span } from './ease'
-import { drawBursts, drawConfetti, drawGlitter, drawLostLamp, drawRays, drawRush } from './effects'
+import { drawBursts, drawConfetti, drawGlitter, drawLostLamp, drawRays, drawRush, drawStars } from './effects'
 import { drawGlass } from './glass'
 import { drawCart, drawMine, drawRide, halo } from './mine'
 import { MAP_START, MAP_STEP, MAP_DRAW_MS, mapNodes, routeUpTo } from './way'
@@ -36,6 +36,7 @@ export function render(g: G, { flow, shake, fx, reducedMotion }: View): void {
       // The mine is already there, behind the snow of a tv without a signal.
       drawMine(g, reducedMotion ? 0 : performance.now() * 0.25, LEAD_MS[0])
       snow(g, reducedMotion ? 0 : performance.now())
+      if (scene === 'IDLE') sleeper(g, show, fx, reducedMotion)
       break
     case 'ON_AIR':
       drawMine(g, 0, LEAD_MS[0])
@@ -50,10 +51,20 @@ export function render(g: G, { flow, shake, fx, reducedMotion }: View): void {
       else riding(g, ride!, reducedMotion)
       if (!reducedMotion) {
         drawBursts(g, fx)
+        if (ride!.status !== 'falling') drawStars(g, fx)
         drawLostLamp(g, fx)
       }
       break
     case 'TREASURE':
+      if (sceneMs >= TIMING.drop) {
+        const since = sceneMs - TIMING.drop
+        if (!reducedMotion && since < 200) g.translate(0, Math.round(4 * (1 - since / 200)))
+        drawBackdrop(g, 'treasure')
+        halo(g, 206, 150, 40, 0.3)
+        // Hop, hop, hop.
+        drawArt(g, 'foot', W / 2, 166 - (reducedMotion ? 0 : Math.abs(Math.sin(since / 130)) * 11), 1, 'bottom')
+        break
+      }
       drawBackdrop(g, 'treasure')
       if (!reducedMotion) drawRays(g, W / 2, 34, sceneMs)
       halo(g, W / 2, 34, 74 + (beat(250) % 2) * 4, 1)
@@ -65,13 +76,16 @@ export function render(g: G, { flow, shake, fx, reducedMotion }: View): void {
     case 'KNOCK_SCREEN':
       if (!reducedMotion) jolt(g, sceneMs)
       drawMine(g, ride!.trackMs, LEAD_MS[0])
-      drawArt(g, `knock${knockFrame(sceneMs, reducedMotion)}` as ArtId, W / 2 + 6, 22)
+      if (sceneMs < TIMING.oops) drawArt(g, `knock${knockFrame(sceneMs, reducedMotion)}` as ArtId, W / 2 + 6, 22)
+      else if (sceneMs < TIMING.taunt) drawArt(g, 'oops', W / 2 + 6 + (reducedMotion ? 0 : beat(60) % 2), 22)
+      else drawArt(g, 'taunt', W / 2 + 6 + [0, -5, 0, 5][beat(110) % 4], 22 + (beat(110) % 2) * 3)
       drawGlass(g, sceneMs, reducedMotion)
       break
     case 'RESULT':
       drawBackdrop(g, ride!.status === 'finished' ? 'treasure' : 'abyss', reducedMotion ? 0 : Math.sin(sceneMs / 2600) * 7, reducedMotion ? 0 : Math.cos(sceneMs / 3100) * 5)
       g.fillStyle = 'rgb(12 12 20 / 0.72)'
       g.fillRect(0, 0, W, H)
+      if (ride!.status === 'dead') drawArt(g, 'sulk', 48, 234 + 110 * (1 - back(span(show, 500, 450))) - (beat(700) % 2), 1, 'bottom')
       if (reducedMotion) break
       if (flow.newBest) drawConfetti(g, sceneMs)
       else drawGlitter(g, sceneMs, ['#7fb9bb', '#8d8f9c'], 14)
@@ -91,10 +105,19 @@ function jolt(g: G, ms: number): void {
   if (force) g.translate(Math.round(-3 * hard * force), Math.round(2 * hard * force))
 }
 
+/** He dozes in a corner of the picture until somebody touches the phone. */
+function sleeper(g: G, ms: number, fx: Fx, still: boolean): void {
+  const poked = fx.poke && fx.poke.age < 2600 ? fx.poke.age : null
+  const up = poked === null ? back(span(ms, 1200, 500)) : 1
+  const breath = still ? 0 : Math.sin(ms / 520) * 2
+  const jump = poked === null || still ? 0 : 14 * Math.max(0, Math.sin(span(poked, 0, 260) * Math.PI))
+  const id = poked === null ? 'dozeSmall' : poked < 900 ? 'oopsSmall' : 'laughSmall'
+  drawArt(g, id, 278, 144 + 100 * (1 - up) + breath - jump)
+}
+
 function knockFrame(ms: number, still: boolean): number {
-  if (still) return 3
-  if (ms < 1100) return KNOCKS_MS.some((t) => ms >= t && ms < t + 90) ? 1 : 0
-  return Math.floor(ms / 160) % 2 ? 3 : 2
+  if (still) return 1
+  return KNOCKS_MS.some((t) => ms >= t && ms < t + 90) ? 1 : 0
 }
 
 const FLICK_MS = 220
@@ -145,13 +168,20 @@ function path(g: G, points: number[][]): void {
 }
 
 function fall(g: G, ride: Ride, still: boolean): void {
-  const t = 1 - (ride.resumeAt - ride.timeMs) / FALL_MS
+  const since = FALL_MS - (ride.resumeAt - ride.timeMs)
   drawBackdrop(g, 'abyss')
+  if (since < TIMING.hang) {
+    // Nothing falls before it has noticed.
+    const bob = still ? 0 : Math.sin(since / 90) * 2
+    drawArt(g, since < TIMING.umbrella ? 'hang' : 'umbrella', W / 2, 234 + bob, 1, 'bottom')
+    return
+  }
   if (still) {
     drawArt(g, 'fall0', 168, 80)
     return
   }
-  drawRush(g, t * FALL_MS)
+  const t = (since - TIMING.hang) / (FALL_MS - TIMING.hang)
+  drawRush(g, since)
   g.save()
   g.imageSmoothingEnabled = false
   g.translate(132 + 40 * t, 84 + 190 * t * t)

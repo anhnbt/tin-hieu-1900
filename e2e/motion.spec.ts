@@ -60,7 +60,7 @@ async function tour(page: Page, look: (scene: string) => Promise<void>): Promise
     g.advance(1200)
   })
   await look('KNOCK_SCREEN')
-  await advance(page, 2200)
+  await advance(page, 4400)
   await expect(root(page)).toHaveAttribute('data-scene', 'RESULT')
   await look('RESULT')
 }

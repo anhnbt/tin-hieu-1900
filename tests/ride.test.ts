@@ -1,3 +1,4 @@
+import { FALL_MS } from '../src/sim/config'
 import { describe, expect, test } from 'vitest'
 import { clearInputs, createRide, stepRide, type Ride } from '../src/sim/ride'
 import type { Side } from '../src/sim/track'
@@ -143,7 +144,7 @@ describe('forks', () => {
     expect(events).toEqual([{ type: 'forkSeen', index: 0 }, { type: 'fall', index: 0, lives: 2 }])
     expect(r.status).toBe('falling')
     expect(r.trackMs).toBe(14000)
-    expect(run(r, [], 5700)).toEqual([{ type: 'segment', index: 1 }])
+    expect(run(r, [], 3200 + FALL_MS)).toEqual([{ type: 'segment', index: 1 }])
     expect(r.status).toBe('riding')
     expect(r.pose).toBe('sit')
     expect(r.trackMs).toBeGreaterThan(14000)

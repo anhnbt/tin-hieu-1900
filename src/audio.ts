@@ -1,5 +1,5 @@
 import { PHONE_KEYS, type PhoneKey } from './input'
-import { KNOCKS_MS } from './sim/config'
+import { KNOCKS_MS, TIMING } from './sim/config'
 
 const ROWS = [697, 770, 852, 941]
 const COLUMNS = [1209, 1336, 1477]
@@ -198,6 +198,8 @@ export function createSound(recordings: Recordings, makeContext: () => AudioCont
         if (name === 'ring') return tone(s, 425, 0, 0.42, 0.16)
         const buffer = recordings[name]
         if (name === 'knock') for (const at of KNOCKS_MS) playBuffer(s, buffer, at / 1000, 0.05)
+        // The cart hangs in the air first.
+        else if (name === 'fall') playBuffer(s, buffer, TIMING.hang / 1000)
         else if (name === 'lean') playBuffer(s, buffer, 0, 0.12, 0.7)
         else playBuffer(s, buffer, 0, name === 'hit' || name === 'bonk' || name === 'gold' ? 0.04 : 0)
       })

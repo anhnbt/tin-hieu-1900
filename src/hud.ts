@@ -1,5 +1,6 @@
 import type { Flow } from './flow'
 import type { Track } from './sim/track'
+import { rankOf } from './rank'
 import { bump, counter, isCalm, play, pop } from './motion'
 import { hintKey } from './render/hint'
 import { MAP_DRAW_MS, MAP_START, mapNodes } from './render/way'
@@ -51,7 +52,9 @@ export function createHud(screen: HTMLElement): Hud {
   const total = document.createElement('span')
   const record = document.createElement('span')
   record.className = 'record'
-  result.append(total, record)
+  const rank = document.createElement('span')
+  rank.className = 'rank'
+  result.append(total, record, rank)
   const writeTotal = (n: number) => { total.textContent = `${UI.score}: ${n}` }
   writeTotal(0)
   const countTotal = counter(writeTotal, 900)
@@ -119,6 +122,7 @@ export function createHud(screen: HTMLElement): Hud {
           if (!result.hidden) play(record, [{ transform: 'translateY(-60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260)
         }
         record.classList.toggle('new', flow.newBest)
+        rank.textContent = `“${rankOf(ride!)}”`
       }
       result.hidden = !over
       countTotal(over ? ride!.score : 0)

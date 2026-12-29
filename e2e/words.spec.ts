@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { LINES } from '../src/text'
 import { advance, open, toRide } from './helpers'
 
-const IN_THE_TUNNEL = ['enter', 'hitSide', 'hitTop', 'practice', 'gold', 'forkSeen', 'forkRight', 'fall', 'lastLife'] as const
+const IN_THE_TUNNEL = ['enter', 'hitSide', 'hitTop', 'practice', 'gold', 'forkSeen', 'forkRight', 'fallHang', 'fall', 'lastLife', 'chat', 'proud', 'again', 'key1', 'key2', 'key3', 'key5', 'key7', 'key9', 'key0', 'keyStar', 'keyHash'] as const
 
 for (const width of [360, 430]) {
   test(`every line fits the tv at ${width} px`, async ({ page }) => {
