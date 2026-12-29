@@ -1,0 +1,28 @@
+# Tín Hiệu 1900
+
+Game web gợi lại trò chơi truyền hình gọi điện thập niên 2000: gọi tổng đài, nhớ bản đồ, rồi lái xe goòng qua hầm mỏ bằng bàn phím điện thoại, với độ trễ của đường dây.
+
+## Cách chơi
+
+| Phím điện thoại | Bàn phím máy tính | Vuốt trên tivi | Tác dụng |
+|---|---|---|---|
+| 4 | ← hoặc 4 | sang trái | Nghiêng trái, chọn nhánh trái ở ngã rẽ |
+| 6 | → hoặc 6 | sang phải | Nghiêng phải, chọn nhánh phải ở ngã rẽ |
+| 8 | ↓ hoặc 8 | xuống | Cúi |
+
+- Giữ phím để giữ tư thế, hoặc bật "Bấm một lần".
+- Bản đồ chỉ hiện một lần trước khi vào hầm. Rẽ nhầm là rơi vực, mất 1 trong 3 mạng.
+- Lệnh tới trễ 0, 400 hoặc 750 ms tùy đường truyền, nên phải bấm sớm.
+
+## Lệnh
+
+| Lệnh | Việc |
+|---|---|
+| `npm install` | Cài công cụ |
+| `npm run dev` | Chơi trên máy này, cổng 5280 |
+| `npm run phone` | Build rồi mở cho điện thoại cùng Wi-Fi, cổng 5290. Sửa code xong phải chạy lại |
+| `npm test` | Kiểm tra luật chơi, chữ, lưu dữ liệu |
+| `npm run e2e` | Kiểm tra trên trình duyệt, cổng 5281. Cần Google Chrome và `npx playwright install webkit` |
+| `npm run build` | Kiểm tra kiểu và tạo bản phát hành trong `dist/` |
+
+Hình hiện tại là hình khối tạm. Hình thật thay vào `src/render/sprites.ts`.
