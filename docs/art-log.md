@@ -41,3 +41,12 @@ Lấy mẫu theo từng vùng để căn mũ rộng 48 px và tay chạm miệng
 > One original pixel art sprite isolated on transparent background with clear margins, straight orthographic rear elevation centered symmetrical, zero perspective. Match reference sprite's chunky pixel grid, near-black stepped outline, flat shading, earthen browns and midnight blue shadows, crisp large square pixel clusters. No letters, ground, shadows outside object, vivid yellow, red or orange. Landscape 3:2. Use reference for pixel art style ONLY. Draw ONLY one empty old iron mine cart from directly behind, NO person or contents, NO rails. A broad squat trapezoid rear panel with sloped sides tapering to narrower bottom. Single thick horizontal rolled steel lip straight across very top, bright silvery blue gray highlight. Solid medium slate blue-gray iron plates with chunky rivets, two vertical corner braces, sparse dark umber rust stains. At bottom two short visible dark steel wheels seen edge-on from rear, with blue-gray tread highlights, centered at 18% and 82% of width. Full cart proportions 92 pixels wide by 60 tall including wheels. No visible interior, no side view, no symbols.
 
 Dùng màu nâu và viền của mẫu A, bổ sung sắc xám thép. Căn hai tâm bánh cách trục giữa khoảng 30 px. Khung thứ hai chỉ dịch bánh lên 1 px. Hai bộ hình dùng chung 39 màu kể cả trong suốt.
+
+## Hai ảnh phác phong cách — 2026-12-29
+
+Claude tạo bằng Nano Banana 3 của Google (`gemini-nano-banana-3`, 2K, 4:3) qua `tools/nano_banana.py`, mỗi ảnh một lần. Ảnh đầu vào: `assets/tulo_ref/tulo_ref_a.png`. Dùng theo điều khoản Gemini API của tài khoản chủ dự án. Đây là ảnh để chọn phong cách, không dùng thẳng trong game.
+
+- A, pixel retro: `assets/concept/a-pixel-view.jpg`, prompt `assets/concept/prompts/a-pixel.txt`
+- B, vẽ tay: `assets/concept/b-painted-view.jpg`, prompt `assets/concept/prompts/b-painted.txt`
+
+Ảnh gốc PNG 2336×1752 chỉ giữ trên máy, không đưa vào git.

@@ -1,0 +1,13 @@
+A single in-game screenshot of an original arcade mine cart ride, 4:3 landscape, seen from directly behind the cart, third person, camera a little above the driver's head.
+
+The driver is the man in the reference picture: same ochre hard hat, silver beard, black and white checkered scarf, blue work jacket, stout build. Here we see him only from behind, sitting in a riveted, slightly rusty iron mine cart, both hands gripping its rim. Cart and driver stand at the bottom centre and take about 30 percent of the picture width.
+
+A single railway track with wooden sleepers runs from the cart straight ahead to a vanishing point at the exact horizontal centre, 42 percent from the top. The tunnel is cut through rough brown rock: chunky boulders, cracks, damp highlights, small crystals of pale blue, roots, forgotten tools. Heavy timber frames hold the roof and repeat into the distance. Hanging oil lamps give pools of warm pale light on the rock and on the rails; between them deep midnight-blue shadow, dust in the lamp beams, light haze that makes the far tunnel lighter and gives strong depth.
+
+One obstacle ahead: a broken timber beam sticking out from the left wall into the way at chest height, its splintered edge marked with hazard red-orange paint. One floating nugget of bright yellow gold further on the right. Red-orange appears only on the obstacle, bright yellow only on the gold.
+
+The middle of the tunnel stays clear and easy to read at a glance. Exciting, cosy, a little spooky, a children's adventure show of the late 1990s in mood, but an entirely original design.
+
+No text, no letters, no numbers, no interface, no border, no television frame, no other people or creatures.
+
+Style: true 16-bit era pixel art at a low resolution of about 320 by 240 pixels, enlarged with crisp square pixels all of one size. Limited palette of about 64 colours, hand-placed clusters, dithering only in the light pools, dark outlines on driver and cart, painterly parallax-quality backgrounds like the best late 16-bit adventure games. No blur, no smooth gradients.
