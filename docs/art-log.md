@@ -67,4 +67,6 @@ Nano Banana 3 qua `tools/nano_banana.py`, 2 ảnh, tổng đã dùng 20 trên 20
 
 ## Hình mẫu đà điểu, 2026-12-30
 
-Nano Banana 3, chủ dự án nâng hạn mức lên 30. `key-side`: đúng nhân vật, sai góc, giữ làm chuẩn. `key-back`: vẽ lại từ phía sau theo `key-side`, chờ duyệt. Bộ đếm 23 trên 30, trong đó một lượt tính cho lệnh hỏng, không ra ảnh.
+Nano Banana 3, chủ dự án nâng hạn mức lên 30. `key-side`: đúng nhân vật, sai góc, giữ làm chuẩn. `key-back`: vẽ lại từ phía sau theo `key-side`, chủ dự án duyệt ngày 2026-12-30. Bộ đếm 23 trên 30, trong đó một lượt tính cho lệnh hỏng, không ra ảnh.
+
+Sau khi duyệt: `run` (8 hình dáng chạy, mẫu `key-back`), `trees` (6 loại cây), `forest` (nền rừng). Bộ đếm 26 trên 30. Thân trên lấy từ một hình, chân lấy từ từng hình; `parts` không dùng nữa.

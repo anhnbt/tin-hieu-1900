@@ -1,6 +1,6 @@
 import { drawArt } from '../render/art'
 import { back, chance, easeOut, span } from '../render/ease'
-import { drawDesert } from './desert'
+import { drawForest } from './forest'
 import { part, type G, type PartId } from './parts'
 
 const [W, H] = [320, 240]
@@ -66,7 +66,7 @@ export function drawCamel(g: G, ms: number, way: number): void {
   const shake = ms < 260 ? 7 * (1 - ms / 260) : ms > BEATS.hit && ms < BEATS.hit + 260 ? 9 * (1 - (ms - BEATS.hit) / 260) : 0
   g.save()
   g.translate(Math.round(Math.sin(ms / 13) * shake), Math.round(Math.cos(ms / 17) * shake))
-  drawDesert(g, way, 0)
+  drawForest(g, way, 0)
 
   let id: PartId = 'camelSleep'
   let [x, y, sx, sy, tilt] = [160, 250, 1, 1, 0]

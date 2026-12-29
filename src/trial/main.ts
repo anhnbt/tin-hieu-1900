@@ -1,7 +1,7 @@
 import { createSound, loadRecordings, type Sound, type SoundName } from '../audio'
 import { loadArt } from '../render/art'
 import { BEATS, drawCamel } from './camel'
-import { drawDesert } from './desert'
+import { drawForest, loadForest } from './forest'
 import { createOstrich } from './ostrich'
 import { loadParts } from './parts'
 
@@ -34,7 +34,7 @@ function step(ms: number): void {
 function draw(): void {
   g.setTransform(1, 0, 0, 1, 0, 0)
   if (film !== null) return drawCamel(g, film, way)
-  drawDesert(g, way, view)
+  drawForest(g, way, view)
   g.save()
   g.translate(160 - Math.round(view * 0.5), 0)
   bird.draw(g)
@@ -48,7 +48,7 @@ const act = {
   slow: () => { slow = !slow; $('slow').setAttribute('aria-pressed', String(slow)) },
 }
 
-const [recordings] = await Promise.all([loadRecordings(), loadArt(), loadParts()])
+const [recordings] = await Promise.all([loadRecordings(), loadArt(), loadParts(), loadForest()])
 sound = createSound(recordings)
 addEventListener('pointerdown', () => sound?.unlock(), true)
 addEventListener('pointerup', () => sound?.unlock(), true)

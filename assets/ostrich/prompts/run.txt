@@ -1,0 +1,10 @@
+An animation sheet on a fully transparent background: exactly eight pictures in a strict grid of four columns and two rows, the eight consecutive frames of ONE run cycle of the very same figure as in the first reference picture: the ostrich ridden by the old miner, seen from behind, both faces glancing back at the camera. Same design, same colours, same camera, same scale in every frame, the hips always at the same place in the cell, each figure complete with empty space around it, never touching a neighbour.
+Read left to right, top row then bottom row. L is the bird's left leg (left in the picture), R its right leg:
+1: R foot just landing flat, leg nearly straight; L leg kicked up behind towards the camera, sole visible.
+2: R leg bent, carrying the weight, whole body at its lowest, squashed; L foot passing under the body, tucked up.
+3: R leg pushing off, heel high, body rising; L knee swinging forward and up, partly hidden behind the body.
+4: both feet off the ground, body at its highest, stretched; R foot trailing towards the camera, L leg reaching away from us.
+5, 6, 7, 8: exactly the same four moments mirrored between the legs: 5 L landing with R kicked up behind; 6 L bent with the weight, lowest; 7 L pushing off, R knee forward; 8 both in the air, highest.
+Everything loose follows late: the tail plumes flick up when the body drops and down when it rises, the scarf ripples, the miner is thrown up off the bird's back in frames 4 and 8 with his boots flying outward and squashed down on it in frames 2 and 6, the ostrich's neck sways a little while its scornful head stays almost still. The miner's right hand is clearly seen clutching the bird's neck.
+No ground, no shadow, no dust, no frame lines.
+Match the reference exactly in style: 16-bit era pixel art, crisp square pixels all of one size, hand-placed colour clusters, limited palette, deep brown-black outlines. No blur, no smooth gradients. No text, no letters, no numbers.
