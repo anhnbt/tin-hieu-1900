@@ -50,3 +50,12 @@ Claude tạo bằng Nano Banana 3 của Google (`gemini-nano-banana-3`, 2K, 4:3)
 - B, vẽ tay: `assets/concept/b-painted-view.jpg`, prompt `assets/concept/prompts/b-painted.txt`
 
 Ảnh gốc PNG 2336×1752 chỉ giữ trên máy, không đưa vào git.
+
+## Bộ hình trong game, phong cách A — 2026-12-29
+
+Claude tạo bằng Nano Banana 3 của Google (`gemini-nano-banana-3`, 2K) qua `tools/nano_banana.py`, 14 ảnh, mỗi ảnh một lần. Dùng theo điều khoản Gemini API của tài khoản chủ dự án. Ảnh mẫu đầu vào: `assets/concept/a-pixel.png`; hình có Tư Lò thêm `assets/tulo_ref/tulo_ref_a.png`. Prompt của từng ảnh: `assets/ride/prompts/<tên>.txt`.
+
+- Trong hầm: `wall`, `floor`, `poses`, `obstacles`, `cart`, `frame`, `fork`, `props`
+- Các cảnh khác: `front`, `knock`, `fall`, `abyss`, `treasure`, `map`
+
+`tools/build_ride_art.py` làm từ ảnh gốc ra `src/art/`. Hình tay vẫy thứ hai do script xoay cẳng tay của hình thứ nhất. Ảnh gốc ở `assets/ride/raw/`, chỉ giữ trên máy, không đưa vào git.

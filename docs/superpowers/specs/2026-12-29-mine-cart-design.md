@@ -163,41 +163,22 @@ Toàn bộ chữ nằm trong một file `src/text.ts`.
 - Va chạm rung hình ngắn; máy bật giảm chuyển động thì không rung, không nhấp nháy, sọc đứng yên.
 - Âm thanh tạo bằng code: tiếng phím DTMF chuẩn, chuông, bánh xe lạch cạch nhanh dần, va chạm, vàng, rơi, gõ kính. Chỉ mở sau lần bấm đầu tiên. Có nút tắt tiếng, trình duyệt nhớ lựa chọn.
 
-## 9. Đồ họa: Codex làm
+## 9. Đồ họa: pixel retro
 
-Chủ dự án giao Codex, dùng skill [`nb3-pixel-character-craft`](https://github.com/cayden970207/nb3-pixel-character-craft) (code MIT; mannequin CC0). [Chủ]
+Ngày 2026-12-29 chủ dự án chọn phong cách A (`assets/concept/a-pixel-view.jpg`) và cấp key Google để vẽ. [Chủ] Mục này thay kế hoạch cũ để code vẽ vách hầm và Codex vẽ từng hình rời.
 
-**Điều cần biết về skill:** nó dựng sẵn cho nhân vật đi bộ nhìn từ trên hoặc từ bên, không có tư thế ngồi xe nhìn từ sau. Vì vậy dùng phần nhân vật để chốt tạo hình và cách tách pixel, phần `skills/nb3-pixel-prop-craft` cho đồ vật. Skill viết cho Nano Banana 3, tính khoảng 0,025 USD một ảnh theo tài liệu của nó, và bắt buộc báo số ảnh, chi phí rồi chờ đồng ý trước khi tạo.
+**Cách làm:** ảnh gốc 2K tạo bằng `tools/nano_banana.py` theo prompt trong `assets/ride/prompts/`. `tools/build_ride_art.py` cắt, thu về đúng cỡ pixel, giới hạn màu rồi ghi vào `src/art/`. Mọi hình nằm ngay trong file chương trình, nên game không bao giờ thiếu hình giữa chừng. Không đưa ảnh Hugo làm mẫu.
 
-Yêu cầu chung: PNG nền trong suốt, pixel thật theo đúng kích thước dưới, tối đa 48 màu chung, tông đất nâu, xanh đêm, ánh đèn vàng. Không có chữ trong hình. Không đưa ảnh Hugo làm mẫu.
+| Phần | Cách vẽ |
+|---|---|
+| Vách, trần, nền, đường ray | Hai ảnh đá và ray phủ lên hộp hầm theo từng điểm ảnh (`src/render/tunnel.ts`), sáng quanh đèn, tối dần về xa |
+| Khung gỗ, đèn, đá, tinh thể, thùng, vật cản, vàng, ngã rẽ | Mỗi hình có 16 cỡ làm sẵn, để pixel không rỗ khi ở xa |
+| Tư Lò trên xe | Ngồi, nghiêng, cúi, bị đâm, thêm nửa nghiêng và nửa cúi trong 0,12 giây |
+| Vẫy tay, gõ kính, rơi, giơ ngọc | 2 hình mỗi cảnh, cảnh gõ kính 4 hình |
+| Vực, buồng ngọc, giấy bản đồ | Ảnh cả màn hình |
+| Đường trên bản đồ, mũi tên, khung tivi, bàn phím | Code |
 
-Màu có nghĩa cố định: đỏ cam chỉ cho mép vật cản nguy hiểm, vàng tươi chỉ cho vàng và viên ngọc (ánh đèn dùng vàng nhạt hơn). Vật cản và vàng phải khác nhau cả về hình dáng, tương phản với vách hầm ít nhất 3:1, nhận ra được khi còn nhỏ ở xa. Codex dùng `gamedev-craft-visual-readability` để tự kiểm tra trên ảnh chụp trong game.
-
-| ID | Nội dung | Kích thước | Khung |
-|---|---|---|---|
-| `tulo_ref` | Tư Lò đứng, chính diện, để duyệt tạo hình | 128×128 | 1 |
-| `tulo_sit` | Ngồi xe, nhìn từ sau | 96×96 | 2 |
-| `tulo_lean` | Nghiêng trái (nghiêng phải lật hình) | 96×96 | 2 |
-| `tulo_duck` | Cúi | 96×96 | 2 |
-| `tulo_hit` | Bị đâm | 96×96 | 2 |
-| `tulo_wave` | Chính diện, vẫy tay | 128×128 | 2 |
-| `tulo_knock` | Cận mặt, gõ kính | 160×160 | 2 gõ, 2 nói |
-| `tulo_win` | Giơ viên ngọc | 128×128 | 2 |
-| `cart` | Xe goòng nhìn từ sau | 96×64 | 2 |
-| `cart_fall` | Xe và bác rơi, nhìn từ bên | 96×96 | 2 |
-| `obs_side_beam`, `obs_side_rock` | Vật cản vách trái (vách phải lật hình) | 128×128 | 1 mỗi loại |
-| `obs_top_beam`, `obs_top_rock` | Vật cản trần | 192×96 | 1 mỗi loại |
-| `gold` | Cục vàng lấp lánh | 32×32 | 4 |
-| `frame_timber` | Khung gỗ chống hầm, rỗng giữa | 256×192 | 1 |
-| `sign_fork` | Biển ngã rẽ, để trống phần chữ | 64×64 | 1 |
-| `lamp_life` | Đèn mũ sáng và tắt | 16×16 | 2 |
-| `bg_abyss`, `bg_treasure`, `bg_map` | Vực, buồng ngọc, giấy bản đồ trống | 320×240 | 1 mỗi loại |
-
-Mỗi hình ghi kèm: công cụ và model, prompt, ngày, giấy phép.
-
-Vách hầm, đường ray, đường trên bản đồ, khung tivi và bàn phím vẽ bằng code, không cần Codex.
-
-**Thứ tự:** `tulo_ref` trước, chủ dự án duyệt; rồi `tulo_sit` và `cart` để thử trong game; đạt mới làm phần còn lại. `tulo_sit` chỉ đặt sau khi bản hình khối đã chơi được. Trong lúc chờ, game dùng hình khối thay thế có cùng ID và kích thước, nên thay hình không phải sửa code.
+Màu có nghĩa cố định: đỏ cam chỉ cho mép vật cản, vàng tươi chỉ cho vàng và viên ngọc (ánh đèn dùng vàng nhạt hơn). Vật cản và vàng phải khác nhau cả về hình dáng và nhận ra được khi còn nhỏ ở xa. Không có chữ trong hình.
 
 ## 10. Thứ tự làm và nghiệm thu
 

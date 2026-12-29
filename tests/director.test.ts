@@ -28,7 +28,7 @@ describe('who says what', () => {
     ['the last lamp', hit('left', 1), 'lastLife'],
     ['a fork', { type: 'forkSeen', index: 0 }, 'forkSeen'],
     ['the right way', { type: 'forkRight', index: 0 }, 'forkRight'],
-    ['a fall', { type: 'fall', index: 0, lives: 1 }, 'fall'],
+    ['a fall', { type: 'fall', index: 0, lives: 2 }, 'fall'],
     ['gold', { type: 'gold' }, 'gold'],
   ])('%s', (_, event, key) => {
     expect(lines(key)).toContain(said([event]))
@@ -77,4 +77,9 @@ describe('who says what', () => {
     d.tick(125)
     expect(d.shake).toBe(0)
   })
+})
+
+test('a fall that leaves one lamp says so', () => {
+  expect(LINES.lastLife).toContain(said([{ type: 'fall', index: 0, lives: 1 }]))
+  expect(LINES.fall).toContain(said([{ type: 'fall', index: 0, lives: 2 }]))
 })

@@ -62,7 +62,7 @@ export function createDirector(rng: () => number): Director {
           break
         case 'fall':
           shakeLeft = SHAKE_MS
-          say('fall')
+          say(e.lives === 1 ? 'lastLife' : 'fall')
           break
         case 'gold':
           if (!goldPraised) say('gold')

@@ -1,0 +1,7 @@
+A sprite sheet on a fully transparent background with exactly four separate pictures in a strict grid of two columns and two rows, each centred in its cell with empty space around, not touching each other.
+Top left: a riveted rusty iron mine cart tipping forward in mid-air, seen from the side, with the man in the reference pictures: stout old miner, ochre hard hat with a round pale headlamp, silver beard and moustache, bushy eyebrows, small round human ears, black and white checkered scarf, blue work jacket with two pockets, brown boots falling out of it, arms and legs flung out, eyes wide, mouth open, comical and not gruesome.
+Top right: the same cart upside down in mid-air with the same man clinging to its rim, scarf flying straight up.
+Bottom left: one single large faceted bright yellow gem shaped like a small star lantern, with white sparkles.
+Bottom right: the ochre hard hat alone, seen from the front, its round headlamp shining pale.
+No ground, no shadow, no speed lines.
+Match the reference game screenshot exactly in style, palette and light: 16-bit era pixel art, crisp square pixels all of one size, hand-placed colour clusters, limited palette of earth browns, muted blue, warm pale lamp light, deep brown-black outlines. No blur, no smooth gradients. No text, no letters, no numbers.

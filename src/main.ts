@@ -4,6 +4,7 @@ import { dialCue } from './dial'
 import { call, createFlow, pause, press, release, setDelay, stepFlow, type FlowEvent } from './flow'
 import { createHud } from './hud'
 import { actionOf, bindInput, PHONE_KEYS, type PhoneKey } from './input'
+import { loadArt } from './render/art'
 import { createDirector } from './render/director'
 import { hintKey } from './render/hint'
 import { render } from './render/scenes'
@@ -21,6 +22,8 @@ const callButton = $<HTMLButtonElement>('#call')
 const delaySelect = $<HTMLSelectElement>('#delay')
 const muteButton = $<HTMLButtonElement>('#mute')
 const pressOnceButton = $<HTMLButtonElement>('#press-once')
+
+await loadArt()
 
 const testMode = import.meta.env.DEV ? new URLSearchParams(location.search).get('test') : null
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32)

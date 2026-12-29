@@ -1,0 +1,8 @@
+A sprite sheet on a fully transparent background with exactly six figures in a strict grid of three columns and two rows, all at exactly the same scale, each centred in its cell with wide empty space around, not touching each other. Every figure is the same man: the driver in the reference pictures, ochre hard hat with black band, silver beard edge, small human ears, black and white checkered scarf tied at the nape, blue work jacket. Always seen exactly from behind, only the upper body from the hips up, as if sitting low in a cart that is NOT drawn. No cart, no ground, no shadow.
+Top row left: sitting upright, both arms out to the sides, hands gripping an invisible rim at hip height.
+Top row middle: leaning a little to the left, the hips stay in place, about 15 degrees.
+Top row right: leaning far out to the left, about 40 degrees, head and shoulders clearly left of the hips, right arm stretched.
+Bottom row left: half ducked, shoulders pulled up, head lower.
+Bottom row middle: ducked very low, back rounded, only the hat, the scarf and the top of the back visible, hands on the hat.
+Bottom row right: just been hit, jolted, arms thrown up, hat flying a little off the head showing thin silver hair.
+Match the reference game screenshot exactly in style, palette and light: 16-bit era pixel art, crisp square pixels all of one size, hand-placed colour clusters, limited palette of earth browns, muted blue, warm pale lamp light, deep brown-black outlines. No blur, no smooth gradients. No text, no letters, no numbers.

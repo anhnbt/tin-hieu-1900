@@ -83,7 +83,9 @@ export function call(f: Flow): void {
 }
 
 export function setDelay(f: Flow, delay: DelayId): void {
-  if (f.scene === 'IDLE' || f.scene === 'RESULT') f.save.delay = delay
+  if (f.scene !== 'IDLE' && f.scene !== 'RESULT') return
+  if (f.save.delay !== delay) f.newBest = false
+  f.save.delay = delay
 }
 
 /** `null` is a phone key that means nothing in the tunnel. */
@@ -117,6 +119,7 @@ export function stepFlow(f: Flow): FlowEvent[] {
     f.sceneMs += STEP_MS
     if (f.scene === 'RIDING') {
       const ride = f.ride!
+      ride.opts.pressOnce = f.save.pressOnce
       const inputs = f.inputs
       f.inputs = []
       for (const e of stepRide(ride, inputs)) {

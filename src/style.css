@@ -199,6 +199,9 @@ button, select { font: inherit; color: inherit; }
   background: #4d1f1f;
 }
 #tx.on::after { background: #ff5a4d; box-shadow: 0 0 6px #ff5a4d; }
+@media (prefers-reduced-motion: reduce) {
+  #tx.on::after { background: #4d1f1f; box-shadow: none; }
+}
 
 /* ---------- settings ---------- */
 

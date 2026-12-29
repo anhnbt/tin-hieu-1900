@@ -1,0 +1,7 @@
+A sprite sheet on a fully transparent background with exactly four separate mine obstacles in a strict grid of two columns and two rows, each centred in its cell with empty space around, not touching each other. No tunnel, no ground, no shadow.
+Top left: a thick broken timber beam sticking out horizontally from the left, its left end cut straight, its splintered right end painted hazard red-orange.
+Top right: a big jagged boulder outcrop growing out from the left side, flat on its left side, its rough right-hand edge streaked with hazard red-orange paint.
+Bottom left: a very wide low horizontal timber beam hanging from two short iron chains, cracked in the middle, its whole lower edge painted hazard red-orange, much wider than high.
+Bottom right: a very wide row of hanging rock stalactites, flat on top, pointed teeth below, the tips painted hazard red-orange, much wider than high.
+Each silhouette must be instantly recognisable when very small.
+Match the reference game screenshot exactly in style, palette and light: 16-bit era pixel art, crisp square pixels all of one size, hand-placed colour clusters, limited palette of earth browns, muted blue, warm pale lamp light, deep brown-black outlines. No blur, no smooth gradients. No text, no letters, no numbers.
