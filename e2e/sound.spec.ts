@@ -17,7 +17,7 @@ test('every sound plays in a real browser without breaking the studio', async ({
     s.wheels(true, 3)
     s.setMuted(true)
     s.setMuted(false)
-    for (const name of ['ring', 'hit', 'gold', 'fall', 'knock', 'forkRight', 'win', 'babble'] as const) count(name, () => s.play(name))
+    for (const name of ['ring', 'hit', 'gold', 'fall', 'knock', 'smash', 'forkRight', 'win', 'babble'] as const) count(name, () => s.play(name))
     count('key', () => s.key('5'))
     await ctx.close()
     return counts
@@ -47,4 +47,31 @@ test('the wheels fall silent as soon as the page is hidden', async ({ page }) =>
     document.dispatchEvent(new Event('visibilitychange'))
   })
   expect(await last()).toBe(0)
+})
+
+test('the glass is heard breaking with the last knock, once', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(window, { __notes: 0 })
+    if (!('AudioContext' in window)) return
+    const real = BaseAudioContext.prototype.createOscillator
+    BaseAudioContext.prototype.createOscillator = function () {
+      ;(window as unknown as { __notes: number }).__notes++
+      return real.call(this)
+    }
+  })
+  await open(page)
+  test.skip(!(await page.evaluate(() => 'AudioContext' in window)), 'WebKit for Windows has no Web Audio: check on a real iPhone')
+  await toRide(page)
+  const notes = await page.evaluate(() => {
+    const g = window.__game
+    const count = () => (window as unknown as { __notes: number }).__notes
+    for (let i = 0; i < 12000 && g.flow.scene === 'RIDING'; i++) g.advance(10)
+    while (g.flow.sceneMs < 920) g.advance(10)
+    const before = count()
+    g.advance(10)
+    const smashed = count()
+    g.advance(1000)
+    return [smashed - before, count() - smashed]
+  })
+  expect(notes).toEqual([12, 0])
 })

@@ -51,7 +51,7 @@ Một lượt đi hết hầm dài khoảng 80 giây, chưa tính mở đầu.
 | 4 | Xem bản đồ | 5 giây | Bản đồ giấy, 4 ngã rẽ, đường đúng tô đỏ, có mũi tên trái/phải ở từng ngã | "Nhìn kỹ đường đỏ nhé, bác không mở lại đâu!" |
 | 5 | Trong hầm | Khoảng 70 giây | 5 đoạn hầm, xen giữa là 4 ngã rẽ | Xem mục 7 |
 | 6a | Tới đích | 4 giây | Buồng ngọc sáng rực, bác giơ ngọc lên | "Đèn Trời đây rồi! Cháu giỏi quá!" |
-| 6b | Hết mạng | 3 giây | Bác dí sát mặt vào kính tivi, gõ cộc cộc | Một câu ngẫu nhiên ở mục 7 |
+| 6b | Hết mạng | 3 giây | Bác dí sát mặt vào kính tivi, gõ cộc cộc. Kính nứt thêm sau mỗi cú gõ, cú thứ tư thì vỡ, mảnh văng xuống | Một câu ngẫu nhiên ở mục 7 |
 | 7 | Kết quả | Tới khi bấm | Điểm, kỷ lục, nút "GỌI LẠI" | Cô Tổng Đài: "Cảm ơn bạn đã gọi. Hẹn gặp lại!" |
 
 Cảnh 2, 3, 4 và 6 bỏ qua được bằng một lần bấm phím bất kỳ, tính từ 0,5 giây sau khi cảnh bắt đầu. Phím dùng để bỏ qua không trở thành lệnh trong hầm. Khi "GỌI LẠI", bỏ cảnh 2 và 3, vào thẳng bản đồ mới.
@@ -161,7 +161,7 @@ Toàn bộ chữ nằm trong một file `src/text.ts`.
 - Góc nhìn từ sau xe, nhìn sâu vào hầm. [Đề xuất]
 - Trong tivi: 3 đèn, điểm, độ trễ (ví dụ "TRỄ 400"), đèn TX.
 - Va chạm rung hình ngắn; máy bật giảm chuyển động thì không rung, không nhấp nháy, sọc đứng yên.
-- Âm thanh tạo bằng code: tiếng phím DTMF chuẩn, chuông, bánh xe lạch cạch nhanh dần, va chạm, vàng, rơi, gõ kính. Chỉ mở sau lần bấm đầu tiên. Có nút tắt tiếng, trình duyệt nhớ lựa chọn.
+- Âm thanh tạo bằng code: tiếng phím DTMF chuẩn, chuông, bánh xe lạch cạch nhanh dần, va chạm, vàng, rơi, gõ kính, kính vỡ. Chỉ mở sau lần bấm đầu tiên. Có nút tắt tiếng, trình duyệt nhớ lựa chọn.
 
 ## 9. Đồ họa: pixel retro
 

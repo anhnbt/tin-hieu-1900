@@ -24,5 +24,7 @@ export const STALL_MS = 600
 export const INVULN_MS = 1500
 export const FALL_MS = 2500
 export const LIVES = 3
+/** When his fist meets the glass: twice, a pause, twice. The last one breaks it. */
+export const KNOCKS_MS = [0, 180, 750, 930]
 
 export const POINTS = { dodge: 20, gold: 50, fork: 200, finish: 500, perLife: 300 }

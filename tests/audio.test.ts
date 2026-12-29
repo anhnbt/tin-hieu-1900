@@ -6,7 +6,7 @@ import { PHONE_KEYS } from '../src/input'
 function useAll(s: Sound): void {
   s.unlock()
   for (const k of PHONE_KEYS) s.key(k)
-  for (const name of ['ring', 'hit', 'gold', 'fall', 'knock', 'forkRight', 'win', 'babble'] as const) s.play(name)
+  for (const name of ['ring', 'hit', 'gold', 'fall', 'knock', 'smash', 'forkRight', 'win', 'babble'] as const) s.play(name)
   s.wheels(true, 0)
   s.wheels(true, 4)
   s.wheels(false, 4)

@@ -1,8 +1,9 @@
 import type { Flow } from '../flow'
-import { FALL_MS, LEAD_MS, LIVES } from '../sim/config'
+import { FALL_MS, KNOCKS_MS, LEAD_MS, LIVES } from '../sim/config'
 import type { Ride } from '../sim/ride'
 import type { Track } from '../sim/track'
 import { drawArt, drawBackdrop, type ArtId } from './art'
+import { drawGlass } from './glass'
 import { drawCart, drawMine, drawRide, halo } from './mine'
 import { MAP_START, MAP_STEP, mapNodes } from './way'
 
@@ -51,8 +52,8 @@ export function render(g: G, { flow, shake, reducedMotion }: View): void {
       break
     case 'KNOCK_SCREEN':
       drawMine(g, ride!.trackMs, LEAD_MS[0])
-      // Knocks at the times the sound does: twice, a pause, twice.
       drawArt(g, `knock${knockFrame(sceneMs, reducedMotion)}` as ArtId, W / 2 + 6, 22)
+      drawGlass(g, sceneMs, reducedMotion)
       break
     case 'RESULT':
       drawBackdrop(g, ride!.status === 'finished' ? 'treasure' : 'abyss')
@@ -65,7 +66,7 @@ export function render(g: G, { flow, shake, reducedMotion }: View): void {
 
 function knockFrame(ms: number, still: boolean): number {
   if (still) return 3
-  if (ms < 1100) return [0, 180, 750, 930].some((t) => ms >= t && ms < t + 90) ? 1 : 0
+  if (ms < 1100) return KNOCKS_MS.some((t) => ms >= t && ms < t + 90) ? 1 : 0
   return Math.floor(ms / 160) % 2 ? 3 : 2
 }
 

@@ -8,7 +8,7 @@ import { loadArt } from './render/art'
 import { createDirector } from './render/director'
 import { hintKey } from './render/hint'
 import { render } from './render/scenes'
-import { DELAYS, STEP_MS, type DelayId } from './sim/config'
+import { DELAYS, KNOCKS_MS, STEP_MS, type DelayId } from './sim/config'
 import { makeRng } from './sim/rng'
 import { loadSave, writeSave } from './storage'
 import { DELAY_NAMES, KEY_LABELS, UI } from './text'
@@ -172,6 +172,11 @@ function onEvent(e: FlowEvent): void {
   writeSave(flow.save)
 }
 
+/** Sounds with the last knock, when the glass gives way. */
+function smash(): void {
+  if (flow.scene === 'KNOCK_SCREEN' && flow.sceneMs === KNOCKS_MS[KNOCKS_MS.length - 1]) sound.play('smash')
+}
+
 /** The phone dials 1-9-0-0 by itself. */
 function dial(): void {
   const cue = flow.scene === 'DIALING' ? dialCue(flow.sceneMs) : undefined
@@ -197,6 +202,7 @@ function advance(ms: number): void {
   for (let t = 0; t < ms; t += STEP_MS) {
     stepFlow(flow).forEach(onEvent)
     dial()
+    smash()
     if (!flow.paused) director.tick(STEP_MS)
   }
   syncWheels()
