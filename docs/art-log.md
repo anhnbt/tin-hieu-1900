@@ -21,3 +21,23 @@ Dùng Pillow trong .venv-art để lấy mẫu pixel, hạ độ bão hòa và g
 > Square transparent PNG. Original hand-crafted pixel art sprite, single full-body Vietnamese male coal miner aged 65, short and stout, roughly three heads high. Straight front view at eye level standing still, both empty hands down, both brown work boots planted slightly apart on same baseline. Warm tanned skin, small round human ears, thick expressive eyebrows, full silver beard and moustache, grumbling but kind grandfather. Muted ochre yellow hard hat with prominent centered round pale butter-yellow headlamp, blue workwear, black and white checkered Vietnamese khan ran scarf around neck. Earth browns, midnight blue shadows, no vivid yellow, no red-orange. Big crisp stepped square pixels like a 110 pixel tall sprite enlarged nearest neighbor, strong dark outline, bold flat color clusters, minimal details readable at 48px. Centered with clear margin. No text, props, background, shadow on ground, glow halo, hair tuft, pointed ears, visible teeth or tail. Sturdy square shoulders, long tapered snowy beard, smiling squint under furrowed bushy brows, broad brim ridged helmet, dark indigo bib overalls with two brass fasteners over lighter blue shirt, leather gloves, long checkered scarf end draping over left shoulder.
 
 **Chủ dự án duyệt mẫu A ngày 2026-12-29.** Mẫu A là chuẩn tạo hình cho mọi hình Tư Lò sau này; mẫu B chỉ giữ để tham khảo.
+
+## Tư Lò ngồi xe và xe goòng — 2026-12-29
+
+Cả hai hình dùng công cụ tạo ảnh tích hợp trong Codex của OpenAI (`image_gen.imagegen`, transparent_background=true). Công cụ không trả tên phiên bản model. Mỗi hình dùng một lần tạo với [mẫu A đã duyệt](../assets/tulo_ref/tulo_ref_a.png) làm ảnh đầu vào. Cả hai áp dụng thỏa thuận sử dụng OpenAI của tài khoản tạo ảnh ([điều khoản sử dụng](https://openai.com/policies/terms-of-use/)).
+
+### tulo_sit — 2026-12-29
+
+[Ảnh gốc](../assets/tulo_sit/raw/source.png) · [Hai khung 96×96](../assets/tulo_sit/tulo_sit.png)
+
+> One original pixel art sprite isolated on transparent background with clear margins, straight orthographic rear elevation centered symmetrical, zero perspective. Match reference sprite's chunky pixel grid, near-black stepped outline, flat shading, earthen browns and midnight blue shadows, crisp large square pixel clusters. No letters, ground, shadows outside object, vivid yellow, red or orange. Square. Rotate the exact same stocky elderly Vietnamese miner in reference to face directly AWAY, sitting with back to viewer. Show only back of head, back and arms and bottom of seated trousers. NO face, eyes, helmet lamp (on far side), feet or cart. Muted ochre yellow hardhat dome with dark strap across back, small round human ears, silver hair and silver beard peeking out on both sides. Distinct black and white checkered scarf tied in a knot at nape, short tails, broad denim blue jacket back with rolled sleeves. Both arms extend out to sides with bare hands in a gripping pose resting on an invisible horizontal rim at two thirds of image height, one at each extreme side. Helmet half width of overall sprite. Continue solid blue torso and seated bottom well below hands.
+
+Lấy mẫu theo từng vùng để căn mũ rộng 48 px và tay chạm miệng xe. Dùng màu của mẫu A. Khung thứ hai dịch xuống 1 px, cắt phần khuất ở đáy.
+
+### cart — 2026-12-29
+
+[Ảnh gốc](../assets/cart/raw/source.png) · [Hai khung 96×64](../assets/cart/cart.png) · [Ghép thử hai khung](../assets/cart/preview.png)
+
+> One original pixel art sprite isolated on transparent background with clear margins, straight orthographic rear elevation centered symmetrical, zero perspective. Match reference sprite's chunky pixel grid, near-black stepped outline, flat shading, earthen browns and midnight blue shadows, crisp large square pixel clusters. No letters, ground, shadows outside object, vivid yellow, red or orange. Landscape 3:2. Use reference for pixel art style ONLY. Draw ONLY one empty old iron mine cart from directly behind, NO person or contents, NO rails. A broad squat trapezoid rear panel with sloped sides tapering to narrower bottom. Single thick horizontal rolled steel lip straight across very top, bright silvery blue gray highlight. Solid medium slate blue-gray iron plates with chunky rivets, two vertical corner braces, sparse dark umber rust stains. At bottom two short visible dark steel wheels seen edge-on from rear, with blue-gray tread highlights, centered at 18% and 82% of width. Full cart proportions 92 pixels wide by 60 tall including wheels. No visible interior, no side view, no symbols.
+
+Dùng màu nâu và viền của mẫu A, bổ sung sắc xám thép. Căn hai tâm bánh cách trục giữa khoảng 30 px. Khung thứ hai chỉ dịch bánh lên 1 px. Hai bộ hình dùng chung 39 màu kể cả trong suốt.
