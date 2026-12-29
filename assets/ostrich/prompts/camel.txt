@@ -1,0 +1,7 @@
+A sprite sheet on a fully transparent background with exactly four pictures in a strict grid of two columns and two rows, all at exactly the same scale and position in their cell, not touching each other. Every picture is a close-up of the head and the upper neck of the same sleepy shaggy sandy-brown camel, seen straight from the front, with a small worn red-brown rope halter, tousled hair between the ears, big droopy lips and heavy eyelids. Broad slapstick cartoon acting, very funny.
+Top left: fast asleep, both eyes shut, lower lip hanging loose.
+Top right: just woken, one eye wide open staring coldly at the viewer, the other eye still shut, jaw pushed far to the left in the middle of slow chewing.
+Bottom left: both eyes narrowed at the viewer, both cheeks blown up enormously like balloons, lips pressed tight together.
+Bottom right: the spit itself, head thrust forward, lips stretched out into a round trumpet, eyes squeezed shut, ears blown back, a few small pale drops at the lips.
+No ground, no shadow, no background.
+Match the reference game screenshot exactly in style, palette and light: 16-bit era pixel art, crisp square pixels all of one size, hand-placed colour clusters, limited palette of earth browns, muted blue, warm pale lamp light, deep brown-black outlines. No blur, no smooth gradients. No text, no letters, no numbers.

@@ -60,3 +60,7 @@ Claude tạo bằng Nano Banana 3 của Google (`gemini-nano-banana-3`, 2K) qua 
 - Trò hề, ảnh mẫu thêm `knock` và `fall`: `faces`, `gags`
 
 `tools/build_ride_art.py` làm từ ảnh gốc ra `src/art/`. Hình tay vẫy thứ hai do script xoay cẳng tay của hình thứ nhất. Ảnh gốc ở `assets/ride/raw/`, chỉ giữ trên máy, không đưa vào git.
+
+## Thử chuyển động đà điểu, 2026-12-29
+
+Nano Banana 3 qua `tools/nano_banana.py`, 2 ảnh, tổng đã dùng 20 trên 20. Ảnh mẫu: `a-pixel`, `tulo_ref_a`. Lời nhắc ở `assets/ostrich/prompts/`: `parts` (bộ phận con rối), `camel` (4 nét mặt lạc đà). `tools/build_ostrich_art.py` cắt thành `src/art/ostrich.webp`.

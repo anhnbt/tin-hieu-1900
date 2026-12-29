@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>Thử chuyển động đà điểu</title>
+    <style>
+      body { margin: 0; min-height: 100dvh; background: #1c1712; color: #f4e3a8; font: 600 17px system-ui, sans-serif; display: grid; place-content: center; justify-items: center; gap: 12px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+      canvas { width: min(96vw, 106dvh); image-rendering: pixelated; border: 8px solid #6b4a2f; border-radius: 18px; box-sizing: border-box; }
+      div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(96vw, 520px); }
+      button { font: inherit; padding: 15px 8px; border: 0; border-radius: 14px; background: #f4e3a8; color: #2a1c12; }
+      button:active { transform: translateY(2px); }
+      #film { grid-column: 1 / -1; background: #2e8b57; color: #fff; }
+      #slow { grid-column: 1 / -1; background: #3a2d22; color: #f4e3a8; }
+      #brake { grid-column: 1 / -1; }
+      #slow[aria-pressed='true'] { background: #6b4a2f; }
+    </style>
+  </head>
+  <body>
+    <canvas width="320" height="240"></canvas>
+    <div>
+      <button id="left" type="button">◀ Trái (4)</button>
+      <button id="right" type="button">Phải (6) ▶</button>
+      <button id="brake" type="button">Phanh gấp (8)</button>
+      <button id="film" type="button">Đâm phải lạc đà (5)</button>
+      <button id="slow" type="button" aria-pressed="false">Quay chậm (0)</button>
+    </div>
+    <script type="module" src="/src/trial/main.ts"></script>
+  </body>
+</html>
