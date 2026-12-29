@@ -109,6 +109,12 @@ bindInput(keypad, tv, {
     const action = actionOf(key)
     if (action) release(flow, action)
   },
+  other() {
+    press(flow, null)
+  },
+  touchTv() {
+    if (flow.paused) press(flow, null)
+  },
 })
 callButton.addEventListener('click', () => {
   callButton.blur()
@@ -129,8 +135,18 @@ pressOnceButton.addEventListener('click', () => {
   writeSave(flow.save)
   syncPage()
 })
+// A clicked button must not keep the keyboard: Space would press it again in the tunnel.
+for (const button of [muteButton, pressOnceButton]) {
+  button.addEventListener('click', (e) => {
+    if (e.detail > 0) button.blur()
+  })
+}
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pause(flow)
+  if (!document.hidden) return
+  pause(flow)
+  // A hidden page draws no more frames, so the noise has to stop right here.
+  syncWheels()
+  syncPage()
 })
 
 /* ---------- the clock ---------- */

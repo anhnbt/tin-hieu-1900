@@ -15,6 +15,11 @@ export type DelayId = keyof typeof DELAYS
 
 export const MIN_HOLD_MS = 600
 export const PRESS_ONCE_MS = 900
+/** Practice: how long the key is shown, and a pose that lasts until the obstacle however fast the tap. */
+export const HINT_MS = 900
+export const PRACTICE_HOLD_MS = 1000
+/** After a pause nothing hurts for the delay of the line plus this. */
+export const RESUME_GRACE_MS = 1000
 export const STALL_MS = 600
 export const INVULN_MS = 1500
 export const FALL_MS = 2500

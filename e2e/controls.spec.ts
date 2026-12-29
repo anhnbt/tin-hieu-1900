@@ -145,3 +145,63 @@ test('choosing a line with the arrow keys does not steer the cart', async ({ pag
   expect(await page.evaluate(() => window.__game.flow.scene)).toBe('IDLE')
   await expect(page.locator('#delay')).toBeFocused()
 })
+
+test('two drifting thumbs neither zoom the page nor drop the keys', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'needs the Chrome touch protocol')
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 664 }, baseURL: 'http://127.0.0.1:5281' })
+  const page = await context.newPage()
+  await open(page)
+  await toRide(page)
+  const middle = async (k: string) => {
+    const b = (await key(page, k).boundingBox())!
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+  }
+  const [a, b] = [await middle('4'), await middle('6')]
+  const cdp = await context.newCDPSession(page)
+  const touch = (type: 'touchStart' | 'touchMove', dx: number) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: a.x - dx, y: a.y, id: 1 }, { x: b.x + dx, y: b.y, id: 2 }] })
+  await touch('touchStart', 0)
+  for (let dx = 5; dx <= 40; dx += 5) await touch('touchMove', dx)
+  await advance(page, 1500)
+  expect(await pose(page)).toBe('right')
+  expect(await page.evaluate(() => visualViewport!.scale)).toBe(1)
+  await context.close()
+})
+
+test.describe('paused', () => {
+  test.beforeEach(async ({ page }) => {
+    await open(page)
+    await toRide(page)
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await expect(root(page)).toHaveAttribute('data-paused', 'true')
+  })
+  const paused = (page: import('@playwright/test').Page) => page.evaluate(() => window.__game.flow.paused)
+
+  for (const k of ['Space', 'Enter', 'a', 'ArrowUp']) {
+    test(`${k} goes on`, async ({ page }) => {
+      await page.keyboard.press(k)
+      expect(await paused(page)).toBe(false)
+    })
+  }
+
+  test('Tab and Shift do not', async ({ page }) => {
+    await page.keyboard.press('Shift')
+    await page.keyboard.press('Tab')
+    expect(await paused(page)).toBe(true)
+  })
+
+  test('touching the tv goes on', async ({ page }) => {
+    await page.locator('#notice').click()
+    expect(await paused(page)).toBe(false)
+  })
+
+  test('Space goes on even after a click on a setting', async ({ page }) => {
+    await page.locator('#mute').click()
+    await page.keyboard.press('Space')
+    expect(await paused(page)).toBe(false)
+    expect(await page.evaluate(() => window.__game.flow.save.muted)).toBe(true)
+  })
+})

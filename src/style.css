@@ -239,7 +239,7 @@ button, select { font: inherit; color: inherit; }
   border-radius: 18px;
   background: linear-gradient(var(--phone), var(--phone-dark));
   box-shadow: inset 0 2px 0 #fff8, 0 3px 8px #0008;
-  touch-action: manipulation;
+  touch-action: none;
 }
 #keypad button {
   display: flex;
@@ -251,7 +251,7 @@ button, select { font: inherit; color: inherit; }
   border-radius: 12px;
   background: var(--key);
   box-shadow: inset 0 2px 0 #fff, 0 4px 0 #8d7f63;
-  touch-action: manipulation;
+  touch-action: none;
   cursor: pointer;
 }
 #keypad b { font-size: 26px; line-height: 1; }

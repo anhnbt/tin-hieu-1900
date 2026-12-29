@@ -1,5 +1,5 @@
 import { DELAYS, STEP_MS, type DelayId } from './sim/config'
-import { clearInputs, createRide, stepRide, type Action, type RawInput, type Ride, type RideEvent } from './sim/ride'
+import { clearInputs, createRide, resumeRide, stepRide, type Action, type RawInput, type Ride, type RideEvent } from './sim/ride'
 import type { ObstacleKind } from './sim/track'
 import type { Save } from './storage'
 
@@ -90,6 +90,7 @@ export function setDelay(f: Flow, delay: DelayId): void {
 export function press(f: Flow, action: Action | null): void {
   if (f.paused) {
     f.paused = false
+    resumeRide(f.ride!)
     f.pending.push({ type: 'resumed' })
   } else if (f.scene === 'RIDING') {
     if (action) f.inputs.push({ type: 'down', action })

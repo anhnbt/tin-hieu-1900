@@ -1,4 +1,6 @@
-import { FALL_MS, INVULN_MS, LIVES, MIN_HOLD_MS, POINTS, PRESS_ONCE_MS, STALL_MS, STEP_MS } from './config'
+import {
+  FALL_MS, HINT_MS, INVULN_MS, LIVES, MIN_HOLD_MS, POINTS, PRACTICE_HOLD_MS, PRESS_ONCE_MS, RESUME_GRACE_MS, STALL_MS, STEP_MS,
+} from './config'
 import { makeTrack, type Item, type ItemKind, type ObstacleKind, type Side, type Track } from './track'
 
 export type Action = 'left' | 'right' | 'duck'
@@ -46,6 +48,8 @@ export interface Ride {
   /** @internal */
   poseUntil: number
   /** @internal */
+  minHold: number
+  /** @internal */
   resumeAt: number
   /** @internal */
   safeUntil: number
@@ -77,6 +81,7 @@ export function createRide(opts: RideOptions): Ride {
     line: [],
     poseSince: 0,
     poseUntil: 0,
+    minHold: MIN_HOLD_MS,
     resumeAt: 0,
     safeUntil: 0,
     nextItem: 0,
@@ -87,6 +92,12 @@ export function createRide(opts: RideOptions): Ride {
 export function clearInputs(r: Ride): void {
   r.line = []
   r.pose = 'sit'
+}
+
+/** After a pause: time to press again what the pause took off the line. */
+export function resumeRide(r: Ride): void {
+  r.safeUntil = Math.max(r.safeUntil, r.timeMs + r.opts.delayMs + RESUME_GRACE_MS)
+  if (r.switchDir) r.trackMs = r.track.forks[r.nextFork].windowAt
 }
 
 /** Moves the ride on by exactly one STEP_MS. */
@@ -132,10 +143,13 @@ function receive(r: Ride, input: RawInput, at: number): void {
   if (input.type === 'down') {
     r.pose = input.action
     r.poseSince = at
-    r.poseUntil = r.opts.pressOnce ? at + PRESS_ONCE_MS : Infinity
+    const next: Item | undefined = r.track.items[r.nextItem]
+    const hinted = next?.practice && next.at - r.trackMs <= HINT_MS + STEP_MS
+    r.minHold = hinted ? PRACTICE_HOLD_MS : MIN_HOLD_MS
+    r.poseUntil = r.opts.pressOnce ? at + Math.max(PRESS_ONCE_MS, r.minHold) : Infinity
     if (r.switchDir && input.action !== 'duck') r.switchDir = input.action
   } else if (!r.opts.pressOnce && input.action === r.pose) {
-    r.poseUntil = Math.max(at, r.poseSince + MIN_HOLD_MS)
+    r.poseUntil = Math.max(at, r.poseSince + r.minHold)
   }
 }
 
@@ -164,7 +178,8 @@ function passFork(r: Ride, events: RideEvent[]): void {
   const fork = r.track.forks[r.nextFork]
   if (!fork || r.trackMs < fork.windowAt) return
   if (r.switchDir === null) {
-    r.switchDir = fork.initial
+    // Whoever leans already has chosen.
+    r.switchDir = r.pose === 'left' || r.pose === 'right' ? r.pose : fork.initial
     events.push({ type: 'forkSeen', index: r.nextFork })
   }
   if (r.trackMs < fork.at) return

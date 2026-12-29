@@ -1,8 +1,8 @@
 import type { Flow } from '../flow'
 import type { PhoneKey } from '../input'
+import { HINT_MS } from '../sim/config'
 import type { ObstacleKind } from '../sim/track'
 
-const HINT_MS = 900
 const KEY: Record<ObstacleKind, PhoneKey> = { left: '6', right: '4', top: '8' }
 
 /** The key to press now for a practice obstacle, early enough for the line's delay. */

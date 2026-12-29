@@ -9,11 +9,16 @@ export const actionOf = (key: PhoneKey): Action | null => ACTIONS[key] ?? null
 export interface InputSink {
   down(key: PhoneKey): void
   up(key: PhoneKey): void
+  /** A computer key that is no phone key: enough for "press any key". */
+  other(): void
+  /** A touch on the tv that was no swipe. */
+  touchTv(): void
 }
 
 const ARROWS: Record<string, PhoneKey> = { ArrowLeft: '4', ArrowRight: '6', ArrowDown: '8' }
 const SWIPE_PX = 24
 
+const isAnyKey = (k: string) => k.length === 1 || ['Enter', 'Escape', 'Backspace', 'ArrowUp'].includes(k)
 const isPhoneKey = (k: string): k is PhoneKey => (PHONE_KEYS as readonly string[]).includes(k)
 
 /** Fingers, swipes and computer keys all end up as phone keys going down and up. */
@@ -67,14 +72,20 @@ export function bindInput(keypad: HTMLElement, tv: HTMLElement, sink: InputSink)
     if (Math.abs(dx) > Math.abs(dy)) tap(dx < 0 ? '4' : '6')
     else if (dy > 0) tap('8')
   })
-  for (const type of ['pointerup', 'pointercancel'] as const) {
-    window.addEventListener(type, (e) => swipes.delete(e.pointerId))
-  }
+  window.addEventListener('pointerup', (e) => {
+    if (swipes.delete(e.pointerId)) sink.touchTv()
+  })
+  window.addEventListener('pointercancel', (e) => swipes.delete(e.pointerId))
 
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest?.('select')) return
     const key = ARROWS[e.key] ?? (isPhoneKey(e.key) ? e.key : undefined)
-    if (!key) return
+    if (!key) {
+      // Enter and Space on a button press that button.
+      const onButton = (e.target as Element).closest?.('button') && (e.key === 'Enter' || e.key === ' ')
+      if (isAnyKey(e.key) && !onButton && !e.repeat) sink.other()
+      return
+    }
     e.preventDefault()
     if (!e.repeat) down(e.code, key)
   })

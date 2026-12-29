@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { open } from './helpers'
+import { open, toRide } from './helpers'
 
 test('every sound plays in a real browser without breaking the studio', async ({ page }) => {
   await open(page)
@@ -24,4 +24,27 @@ test('every sound plays in a real browser without breaking the studio', async ({
   })
   for (const [name, n] of Object.entries(result)) expect(n, name).toBeGreaterThan(0)
   expect(result.key).toBe(2)
+})
+
+test('the wheels fall silent as soon as the page is hidden', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen: number[] = []
+    Object.assign(window, { __targets: seen })
+    if (!('AudioParam' in window)) return
+    const real = AudioParam.prototype.setTargetAtTime
+    AudioParam.prototype.setTargetAtTime = function (value, ...rest) {
+      seen.push(value)
+      return real.call(this, value, ...rest)
+    }
+  })
+  await open(page)
+  test.skip(!(await page.evaluate(() => 'AudioContext' in window)), 'WebKit for Windows has no Web Audio: check on a real iPhone')
+  await toRide(page)
+  const last = () => page.evaluate(() => (window as unknown as { __targets: number[] }).__targets.at(-1))
+  expect(await last()).toBeGreaterThan(0)
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  expect(await last()).toBe(0)
 })

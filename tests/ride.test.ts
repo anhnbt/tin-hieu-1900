@@ -222,3 +222,15 @@ describe('whole rides', () => {
     }
   })
 })
+
+describe('holding a way before the fork shows', () => {
+  test.each([0, 400, 750])('counts at %i ms delay, whatever the switch says', (delayMs) => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const r = createRide({ seed, delayMs, pressOnce: false })
+      r.track.items = []
+      const fork = r.track.forks[0]
+      run(r, [down(fork.windowAt - 1000, fork.correct)], fork.at + 50)
+      expect([seed, r.lives]).toEqual([seed, 3])
+    }
+  })
+})

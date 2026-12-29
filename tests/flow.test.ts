@@ -188,3 +188,45 @@ describe('records', () => {
     expect(f.save.delay).toBe('busy')
   })
 })
+
+describe('going on after a pause is fair', () => {
+  const lines = ['cable', 'phone', 'busy'] as const
+  for (const delay of lines) {
+    test.each([100, 300, 600, 900])(`${delay}: paused %i ms before an obstacle, pressing again saves the life`, (before) => {
+      const f = toRide(start({ ...DEFAULT_SAVE(), delay }))
+      const ride = f.ride!
+      ride.track.items = [{ at: 5000, lead: 2600, kind: 'top', practice: false, segment: 0 }]
+      while (ride.trackMs < 5000 - before) stepFlow(f)
+      pause(f)
+      press(f, null)
+      wait(f, 250)
+      press(f, 'duck')
+      wait(f, 3000)
+      expect(ride.lives).toBe(3)
+    })
+
+    test(`${delay}: paused at the end of a fork, the whole choice comes back`, () => {
+      const f = toRide(start({ ...DEFAULT_SAVE(), delay }))
+      const ride = f.ride!
+      ride.track.items = []
+      const fork = ride.track.forks[0]
+      while (ride.trackMs < fork.at - 100) stepFlow(f)
+      ride.switchDir = fork.correct === 'left' ? 'right' : 'left'
+      pause(f)
+      press(f, null)
+      wait(f, 400)
+      press(f, fork.correct)
+      wait(f, 3500)
+      expect([ride.nextFork, ride.lives]).toEqual([1, 3])
+    })
+  }
+
+  test('a pause away from forks does not move the cart back', () => {
+    const f = toRide(start())
+    wait(f, 1000)
+    const at = f.ride!.trackMs
+    pause(f)
+    press(f, null)
+    expect(f.ride!.trackMs).toBe(at)
+  })
+})
