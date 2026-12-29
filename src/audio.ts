@@ -153,8 +153,8 @@ function mumble(s: Studio, after: number): void {
     throat.frequency.setValueAtTime(pitch * (0.92 + Math.random() * 0.1), t)
     throat.frequency.linearRampToValueAtTime(pitch, t + length)
     mouth.forEach((f, k) => f.frequency.setTargetAtTime(vowel[k], t, 0.018))
-    breath.gain.linearRampToValueAtTime(0.5, t + 0.025)
-    breath.gain.setValueAtTime(0.5, t + length * 0.6)
+    breath.gain.linearRampToValueAtTime(0.95, t + 0.025)
+    breath.gain.setValueAtTime(0.95, t + length * 0.6)
     breath.gain.linearRampToValueAtTime(0.03, t + length)
     t += length + 0.015
   }
@@ -218,10 +218,10 @@ function puff(s: Studio, f: number, length: number, volume: number, after = 0): 
 }
 
 const MAKE: Record<Exclude<SynthName, 'ring' | 'babble'>, (s: Studio) => void> = {
-  step(s) { sing(s, 'sine', [135, 52], 0.085, 0.34, []) },
+  step(s) { sing(s, 'sine', [135, 52], 0.085, 0.17, []) },
   stepFast(s) {
-    sing(s, 'sine', [165, 60], 0.07, 0.4, [])
-    puff(s, 3200, 0.04, 0.14)
+    sing(s, 'sine', [165, 60], 0.07, 0.21, [])
+    puff(s, 3200, 0.04, 0.08)
   },
   squawk(s) {
     sing(s, 'sawtooth', [430, 720, 610], 0.17, 0.5, [1150, 2500], 34)
