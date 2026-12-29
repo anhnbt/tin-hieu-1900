@@ -2,6 +2,8 @@
 
 Game web gợi lại trò chơi truyền hình gọi điện thập niên 2000: gọi tổng đài, nhớ bản đồ, rồi lái xe goòng qua hầm mỏ bằng bàn phím điện thoại, với độ trễ của đường dây.
 
+**Chơi ngay: https://anhnbt.github.io/tin-hieu-1900/**
+
 ## Cách chơi
 
 | Phím điện thoại | Bàn phím máy tính | Vuốt trên tivi | Tác dụng |
@@ -24,6 +26,8 @@ Game web gợi lại trò chơi truyền hình gọi điện thập niên 2000: 
 | `npm test` | Kiểm tra luật chơi, chữ, lưu dữ liệu |
 | `npm run e2e` | Kiểm tra trên trình duyệt, cổng 5281. Cần Google Chrome và `npx playwright install webkit` |
 | `npm run build` | Kiểm tra kiểu và tạo bản phát hành trong `dist/` |
+
+Mỗi lần đẩy lên `main`, GitHub tự chạy `npm test`, build rồi đưa game lên GitHub Pages. `npm run e2e` không nằm trong đó, phải chạy trên máy trước khi đẩy.
 
 ## Hình và ghi công
 
