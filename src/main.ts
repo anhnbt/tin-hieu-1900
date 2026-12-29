@@ -1,4 +1,6 @@
 import './style.css'
+import { createSound, type SoundName } from './audio'
+import { dialCue } from './dial'
 import { call, createFlow, pause, press, release, setDelay, stepFlow, type FlowEvent } from './flow'
 import { actionOf, bindInput, PHONE_KEYS, type PhoneKey } from './input'
 import { DELAYS, STEP_MS, type DelayId } from './sim/config'
@@ -18,6 +20,9 @@ const pressOnceButton = $<HTMLButtonElement>('#press-once')
 const testMode = import.meta.env.DEV ? new URLSearchParams(location.search).get('test') : null
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32)
 const flow = createFlow(loadSave(), testMode === null ? randomSeed : () => 1)
+
+const sound = createSound()
+sound.setMuted(flow.save.muted)
 
 /* ---------- the page around the picture ---------- */
 
@@ -67,9 +72,15 @@ function syncPage(): void {
 
 /* ---------- what the player does ---------- */
 
+for (const type of ['pointerdown', 'pointerup', 'click', 'keydown']) {
+  window.addEventListener(type, () => sound.unlock(), { capture: true })
+}
+
 bindInput(keypad, tv, {
   down(key) {
     keyButton(key).classList.add('down')
+    sound.key(key)
+    navigator.vibrate?.(25)
     press(flow, actionOf(key))
   },
   up(key) {
@@ -88,6 +99,7 @@ delaySelect.addEventListener('change', () => {
 })
 muteButton.addEventListener('click', () => {
   flow.save.muted = !flow.save.muted
+  sound.setMuted(flow.save.muted)
   writeSave(flow.save)
   syncPage()
 })
@@ -102,12 +114,47 @@ document.addEventListener('visibilitychange', () => {
 
 /* ---------- the clock ---------- */
 
+const EVENT_SOUNDS: Partial<Record<FlowEvent['type'], SoundName>> = {
+  hit: 'hit', gold: 'gold', fall: 'fall', forkRight: 'forkRight',
+}
+
 function onEvent(e: FlowEvent): void {
-  if (e.type === 'scene') writeSave(flow.save)
+  const name = EVENT_SOUNDS[e.type]
+  if (name) sound.play(name)
+  if (e.type !== 'scene') return
+  if (e.scene === 'TREASURE') sound.play('win')
+  if (e.scene === 'KNOCK_SCREEN') sound.play('knock')
+  if (e.scene !== 'DIALING') for (const el of keypad.querySelectorAll('.dialled')) el.classList.remove('dialled')
+  writeSave(flow.save)
+}
+
+/** The phone dials 1-9-0-0 by itself. */
+function dial(): void {
+  const cue = flow.scene === 'DIALING' ? dialCue(flow.sceneMs) : undefined
+  if (cue?.down) {
+    keyButton(cue.down).classList.add('dialled')
+    sound.key(cue.down)
+  }
+  if (cue?.up) keyButton(cue.up).classList.remove('dialled')
+  if (cue?.ring) sound.play('ring')
+}
+
+let wheels = ''
+function syncWheels(): void {
+  const { scene, paused, ride } = flow
+  const on = scene === 'RIDING' && !paused && ride?.status === 'riding'
+  const segment = ride?.nextFork ?? 0
+  if (wheels === `${on}${segment}`) return
+  wheels = `${on}${segment}`
+  sound.wheels(on, segment)
 }
 
 function advance(ms: number): void {
-  for (let t = 0; t < ms; t += STEP_MS) stepFlow(flow).forEach(onEvent)
+  for (let t = 0; t < ms; t += STEP_MS) {
+    stepFlow(flow).forEach(onEvent)
+    dial()
+  }
+  syncWheels()
   syncPage()
 }
 
