@@ -106,7 +106,8 @@ Mọi lần bấm và thả đều có tác dụng sau một khoảng trễ. Ph�
 
 - Mỗi lượt sinh 4 ngã rẽ, mỗi ngã rẽ trái hoặc phải, không cả 4 giống nhau.
 - Biển "NGÃ RẼ" hiện trước 3 giây. Từ lúc đó tới lúc rẽ không có vật cản nào. Ghi đang chỉ về một phía ngẫu nhiên và nhìn thấy được.
-- Lệnh 4 hoặc 6 cuối cùng **có tác dụng** trong 3 giây đó quyết định hướng. Không bấm thì xe theo ghi đang chỉ.
+- Lệnh 4 hoặc 6 cuối cùng **đã bấm** trước khi tới chỗ rẽ quyết định hướng, kể cả khi lệnh còn trên đường dây. Bấm trước khi biển hiện cũng tính, nếu đã qua vật cản cuối của đoạn. Không bấm thì xe theo ghi đang chỉ. (Sửa sau khi chủ dự án chơi thử: luật cũ tính theo lúc lệnh tới nơi, nên bấm đúng vẫn rơi vực.)
+- Bản đồ ghi "BẮT ĐẦU" và số 1 đến 4 ở từng ngã rẽ. Biển trong hầm ghi cùng số, ví dụ "NGÃ RẼ 2/4".
 - Rẽ đúng: cộng điểm, đi tiếp.
 - Rẽ nhầm: ray cụt, xe rơi xuống vực, cảnh 2,5 giây, mất 1 mạng. [Chủ: rơi vực] Còn mạng thì xe trở lại ngay sau ngã rẽ đó, trên đường đúng.
 
