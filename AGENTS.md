@@ -22,7 +22,8 @@ Brief giao việc nằm ở `docs/briefs/`. Không sửa vùng file của bên k
 - Tư Lò theo đúng mẫu `assets/tulo_ref/tulo_ref_a.png`.
 
 ## Phải hỏi chủ dự án
-- Dùng dịch vụ tạo ảnh trả tiền hoặc khóa API, thêm thư viện chạy trong game, đưa game lên mạng.
+- Tạo ảnh trả tiền: chỉ dùng `tools/nano_banana.py`, theo số ảnh brief cho phép. Không đọc, in hay chép key trong `~/.tin-hieu-1900/gemini.env`, không tự tăng `MAX_IMAGES`.
+- Thêm thư viện chạy trong game, đưa game lên mạng.
 
 ## Kiểm tra trước khi báo xong
 `npm test`, `npm run build`, `npm run e2e`. Cổng: chơi 5280, kiểm thử 5281, điện thoại 5290.
