@@ -270,6 +270,21 @@ describe('the ostrich', () => {
     return f
   }
 
+  test('the page for friends has no menu and stops after one junction', () => {
+    const f = createFlow(DEFAULT_SAVE(), () => 1, { games: ['ostrich'], short: true })
+    call(f)
+    expect(scenes(wait(f, 2600))).toEqual(['DIALING', 'RUNNING'])
+    f.run!.legs[0].length = 0
+    while (f.run!.status !== 'junction') stepFlow(f)
+    wait(f, 600)
+    const { exits, correct } = f.run!.maze.junctions[0]
+    press(f, null, exits.find((d) => d !== correct)!)
+    expect(scenes(wait(f, 4000))).toEqual(['RESULT'])
+    expect(f.newBest).toBe(false)
+    call(f)
+    expect(scenes(wait(f, 10))).toEqual(['RUNNING'])
+  })
+
   test('is only chosen in the menu', () => {
     const f = start()
     choose(f, 'ostrich')

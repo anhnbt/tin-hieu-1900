@@ -22,6 +22,7 @@ async function toRun(page: Page, bare = true): Promise<void> {
   await tap(page, '2')
   await advance(page, 10)
   await expect(root(page)).toHaveAttribute('data-scene', 'RUNNING')
+  if (bare) await until(page, 'running')
   if (bare) await page.evaluate(() => window.__game.flow.run!.legs.forEach((l) => { l.length = 0 }))
 }
 

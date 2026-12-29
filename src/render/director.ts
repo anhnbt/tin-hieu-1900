@@ -1,8 +1,13 @@
 import type { Flow, FlowEvent, Scene } from '../flow'
 import type { PhoneKey } from '../input'
 import { DELAYS, TIMING } from '../sim/config'
+import type { Beat, Obstacle } from '../sim/run'
 import type { ObstacleKind } from '../sim/track'
 import { makeSpeaker, type LineKey } from '../text'
+
+const BEAT_LINES: Partial<Record<Beat, LineKey>> = {
+  flatter: 'runFlatter', snatch: 'runSnatch', giveBack: 'runGiveBack', quarrel: 'runQuarrel', quiet: 'runQuiet', boar: 'runBoar', rush: 'runRush', scream: 'runScream',
+}
 
 const BUBBLE_MS = 1500
 const SHAKE_MS = 250
@@ -25,6 +30,9 @@ export interface Trace {
 }
 export type Fx = Partial<Record<'gold' | 'hit' | 'lost' | 'poke', Trace>>
 
+const FILM_LINES: Record<Obstacle, [LineKey, LineKey]> = {
+  bamboo: ['runBump', 'runTrousers'], hive: ['runHive', 'runHoney'], camel: ['runCamel', 'runCamel'], boar: ['runBoarHit', 'runFaint'],
+}
 const KEY_LINES: Record<PhoneKey, LineKey> = {
   '1': 'key1', '2': 'key2', '3': 'key3', '4': 'idleSteer', '5': 'key5', '6': 'idleSteer',
   '7': 'key7', '8': 'idleSteer', '9': 'key9', '0': 'key0', '*': 'keyStar', '#': 'keyHash',
@@ -56,6 +64,7 @@ export function createDirector(rng: () => number): Director {
   let scene: Scene = 'IDLE'
   let quiet = 0
   let dodges = 0
+  let blows = 0
   let lastHit: ObstacleKind | null = null
   /** The next beats of a joke. */
   let later: { wait: number; key: LineKey; ms: number }[] = []
@@ -87,10 +96,10 @@ export function createDirector(rng: () => number): Director {
           quiet = dodges = 0
           lastHit = null
           goldPraised = false
-          const key = SCENE_LINES[e.scene]
+          const key = e.scene === 'RESULT' && f.game === 'ostrich' ? 'runBye' : SCENE_LINES[e.scene]
           if (key) say(key, Infinity)
           if (e.scene === 'RIDING') say('enter')
-          if (e.scene === 'RUNNING') say('runEnter')
+          if (e.scene === 'GOAL') later = [{ wait: TIMING.sip, key: 'goalOops', ms: Infinity }]
           if (e.scene === 'KNOCK_SCREEN') {
             say('knock', Infinity)
             later = [{ wait: TIMING.oops, key: 'smash', ms: Infinity }, { wait: TIMING.taunt, key: delayed ? 'knockDelay' : 'knockCable', ms: Infinity }]
@@ -120,9 +129,23 @@ export function createDirector(rng: () => number): Director {
           fx.hit = { age: 0, side: 0 }
           if (!e.practice) fx.lost = { age: 0, side: e.lives }
           shakeLeft = SHAKE_MS
-          if (e.practice) say('runPractice')
-          else if (e.kind === 'camel') say('runCamel', 900)
-          else say(e.lives === 1 ? 'lastLife' : e.kind === 'hive' ? 'runHive' : 'runBump')
+          {
+            const run = f.run!
+            say(FILM_LINES[e.kind][run.ending], e.kind === 'camel' ? 1100 : 1400)
+            // Then the one on the phone gets his share.
+            const should: LineKey = run.lane > 0 ? 'runShouldLeft' : 'runShouldRight'
+            const scolds: LineKey[] = e.kind === 'boar' ? ['runBlame'] : [should, 'runTease', 'runBlame']
+            const next = e.practice ? 'runPractice' : e.lives === 1 ? 'lastLife' : scolds[blows++ % scolds.length]
+            later = [{ wait: e.kind === 'camel' ? 2900 : 1450, key: next, ms: 1500 }]
+          }
+          break
+        case 'beat': {
+          const key = BEAT_LINES[e.beat]
+          if (key) say(key, e.beat === 'scream' ? 2200 : 1600)
+          break
+        }
+        case 'leg':
+          goldPraised = false
           break
         case 'deadEnd':
           fx.lost = { age: 0, side: e.lives }
@@ -130,7 +153,7 @@ export function createDirector(rng: () => number): Director {
           break
         case 'gem':
           fx.gold = { age: 0, side: f.run?.lane ?? 1 }
-          if (!goldPraised) say('runGem')
+          if (!goldPraised && !bubble) say('runGem')
           goldPraised = true
           break
         case 'melon':

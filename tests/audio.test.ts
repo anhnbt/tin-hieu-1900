@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { createSound, DTMF, SOUND_NAMES, type Sound } from '../src/audio'
+import { createSound, DTMF, SOUND_NAMES, SYNTHS, type Sound } from '../src/audio'
 import { dialCue } from '../src/dial'
 import { PHONE_KEYS } from '../src/input'
 
@@ -7,6 +7,7 @@ function useAll(s: Sound): void {
   s.unlock()
   for (const k of PHONE_KEYS) s.key(k)
   for (const name of SOUND_NAMES) s.play(name)
+  s.speak('Cháu bấm bằng chân à?')
   s.wheels(true, 0)
   s.wheels(true, 4)
   s.wheels(false, 4)
@@ -44,7 +45,7 @@ describe('sound', () => {
 
   test('every recording the game asks for is there', () => {
     const files = Object.keys(import.meta.glob('../src/sounds/*.mp3')).map((f) => f.replace(/.*\/|\.mp3/g, ''))
-    for (const name of [...SOUND_NAMES, 'wheels']) if (name !== 'ring' && name !== 'babble') expect(files).toContain(name)
+    for (const name of [...SOUND_NAMES, 'wheels']) if (!(SYNTHS as readonly string[]).includes(name)) expect(files).toContain(name)
   })
 
   test('a context that breaks later does not stop the game', () => {

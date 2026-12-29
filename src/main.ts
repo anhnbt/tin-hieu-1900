@@ -14,6 +14,7 @@ import { createRunView } from './render/run'
 import { render } from './render/scenes'
 import { DELAYS, KNOCKS_MS, STEP_MS, TIMING, type DelayId } from './sim/config'
 import { pendingAction } from './sim/ride'
+import type { RunEvent } from './sim/run'
 import { makeRng } from './sim/rng'
 import { loadSave, writeSave } from './storage'
 import { DELAY_NAMES, KEY_LABELS, UI } from './text'
@@ -33,7 +34,9 @@ const pressOnceButton = $<HTMLButtonElement>('#press-once')
 
 const testMode = import.meta.env.DEV ? new URLSearchParams(location.search).get('test') : null
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32)
-const flow = createFlow(loadSave(), testMode === null ? randomSeed : () => 1)
+/** The page for friends: only the ostrich, only the first junction. */
+const demo = 'demo' in document.documentElement.dataset
+const flow = createFlow(loadSave(), testMode === null ? randomSeed : () => 1, demo ? { games: ['ostrich'], short: true } : undefined)
 
 const recordings: Recordings = {}
 const recorded = loadRecordings().then((r) => Object.assign(recordings, r))
@@ -201,6 +204,7 @@ const EVENT_SOUNDS: Partial<Record<FlowEvent['type'], SoundName>> = {
 
 function onEvent(e: FlowEvent): void {
   director.onEvent(e, flow)
+  if (flow.scene === 'RUNNING' && flow.run && e.type !== 'scene') runView.onEvent(e as RunEvent, flow.run)
   const name = EVENT_SOUNDS[e.type]
   if (name) sound.play(name)
   if (e.type === 'bump') sound.play('hit')
@@ -218,11 +222,12 @@ let said: string | null = null
 function syncVoice(): void {
   if (director.bubble === said) return
   said = director.bubble
-  if (said && flow.scene !== 'DIALING' && flow.scene !== 'RESULT') sound.play('babble')
+  if (said && flow.scene !== 'DIALING' && (flow.scene !== 'RESULT' || flow.game === 'ostrich')) sound.speak(said)
 }
 
 /** Sounds with the last knock, when the glass gives way, and when the stone lands on his foot. */
 function smash(): void {
+  if (flow.scene === 'GOAL' && flow.sceneMs === TIMING.sip) sound.play('gulp')
   if (flow.scene === 'TREASURE' && flow.sceneMs === TIMING.drop) sound.play('bonk')
   if (flow.scene === 'KNOCK_SCREEN' && flow.sceneMs === KNOCKS_MS[KNOCKS_MS.length - 1]) sound.play('smash')
 }

@@ -89,21 +89,38 @@ export const LINES = {
   treasure: ['Đèn Trời đây rồi! Cháu giỏi quá!'],
   treasureOops: ['Úi da! Rơi trúng ngón chân cái!', 'Á á á! Ngọc gì mà nặng thế!'],
   menu: ['Mời bạn chọn xe! Xe nào cũng hỏng phanh cả.', 'Bấm 1 hay 2? Cước tính từ lúc nãy rồi!'],
-  runEnter: ['Tám Cổ, đi! Bám chắc nhé cháu!', 'Nó tên Tám Cổ. Gọi sai tên là nó dỗi!'],
-  runBump: ['Bụi tre! Nó né, sao bác không né?', 'Ui da! Lưng bác!'],
-  runHive: ['Ong! Ong! Chạy điiii!', 'Tổ ong đấy, không phải mũ bác!'],
-  runCamel: ['Suỵt... đừng đánh thức nó!'],
+  runFlatter: ['Tám Cổ đẹp trai, cho bác đi nhờ tí!', 'Tám Cổ ơi, hôm nay lông mượt thế!', 'Nó không cắn đâu cháu. Thường thì không!'],
+  runSnatch: ['Ơ! Trả mũ đây!'],
+  runGiveBack: ['Mũ dính toàn nước dãi! Eo ôi!', 'Lần thứ ba trong ngày rồi đấy!'],
+  runQuarrel: ['Nhìn đường kìa, đừng nhìn bác!', 'Ừ thì bác nặng! Mày nhẹ lắm chắc?', 'Đau! Bác trả tiền thuê rồi mà!'],
+  runQuiet: ['Sao... im ắng thế nhỉ?', 'Cháu có nghe gì không?'],
+  runBoar: ['Lợn! Lợn! Lợnnnn!'],
+  runRush: ['Từ từ thôi, bác chưa đóng bảo hiểm!', 'Ai cho nó uống cà phê thế?'],
+  runScream: ['Á á á á á!'],
+  runBump: ['Bay! Bác bay kìaaaa!', 'Ui da! Lưng bác!'],
+  runTrousers: ['Quần! Quần của bác!'],
+  runHive: ['Ong! Ong! Chạy điiii!', 'Ai tắt đèn thế?'],
+  runHoney: ['Đừng liếm! Bác không phải kẹo!'],
+  runBoarHit: ['Nó chở bác đi đâu thế nàyyyy!'],
+  runFaint: ['Ơ kìa, nó đã đâm đâu mà ngất?'],
+  runTease: ['Cháu bấm bằng chân à?', 'Phím to thế kia mà trượt!', 'Hay để hàng xóm bấm hộ cho?'],
+  runBlame: ['Nhìn gì mà nhìn? Tại nó đấy!'],
+  runShouldLeft: ['Trái! Bác bảo trái cơ mà!'],
+  runShouldRight: ['Phải! Bác bảo phải cơ mà!'],
+  runCamel: ['Suỵt... đừng đánh thức nó!', 'Ơ, ai để cái gối giữa đường?'],
   runPractice: ['Đổi làn đi cháu, bấm sớm lên!'],
   runGem: ['Ngọc kìa! Tám Cổ, không được nuốt!'],
   runMelon: ['Dưa hấu! Nó ăn cả vỏ kìa!', 'Ăn no rồi thì chạy đi chứ!'],
   runJunction: ['Rẽ đâu đây cháu? Bấm 0 xem bản đồ!', 'Tám Cổ hỏi đường kìa cháu!', 'Bác nhớ mang máng là... quên rồi!'],
   runMap: ['Góc kia nó gặm mất, đừng để ý!', 'Tìm cốc nước mía ấy, đích đấy!'],
   runRight: ['Đúng đường rồi! Bác ngửi thấy nước mía!', 'Giỏi! Hơn hẳn con đà điểu này!'],
-  runDeadEnd: ['Ngõ cụt! Quay lại, quay lại!', 'Hết đường! Tám Cổ nhìn bác kìa...'],
+  runDeadEnd: ['Ngõ cụt! Cháu học địa lý ở đâu thế?'],
   runNoWay: ['Hướng đó toàn cây thôi cháu!'],
   runTired: ['Ơ kìa, dậy đi Tám Cổ! Còn mỗi tí nữa!', 'Nó nằm lăn ra rồi! Ai cõng ai đây?'],
   runChat: ['Nó thuê theo giờ, cháu lái nhanh lên!', 'Đom đóm đấy, không phải mắt cọp đâu!', 'Tám Cổ chê bác nặng. Tại cái mũ!'],
-  goal: ['Tới quán nước mía rồi! Cho hai cốc!', 'Ơ, Tám Cổ uống mất cốc của bác rồi!'],
+  goal: ['Tới quán nước mía rồi! Cho bác một cốc!'],
+  goalOops: ['Ơ! Cốc của bác! Nó hút sạch rồi!'],
+  runBye: ['Gọi lại đi, bác chưa thua đâu nhé!'],
   bye: ['Cảm ơn bạn đã gọi. Hẹn gặp lại!', 'Cước cuộc gọi đã tính cho hàng xóm!', 'Cả tổng đài vừa cười xong. Gọi lại nhé!'],
 } satisfies Record<string, string[]>
 
@@ -127,6 +144,12 @@ export const RUN_RANKS = {
 }
 
 export type LineKey = keyof typeof LINES
+
+/** Lines the owner records in his own voice: the number is the file, sounds/voice-NN.mp3. */
+export const VOICES: Record<string, string> = Object.fromEntries([
+  LINES.runFlatter[0], LINES.runSnatch[0], LINES.runTease[0], LINES.runShouldLeft[0], LINES.runRush[0], LINES.runQuiet[0], LINES.runBoar[0],
+  LINES.runScream[0], LINES.runTrousers[0], LINES.runBlame[0], LINES.runDeadEnd[0], LINES.runBye[0], LINES.runShouldRight[0],
+].map((line, i) => [line, String(i + 1).padStart(2, '0')]))
 
 /** Picks a line for a moment, never the one it picked last time for that moment. */
 export function makeSpeaker(rng: () => number): (key: LineKey) => string {

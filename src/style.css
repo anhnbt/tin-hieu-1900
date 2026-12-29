@@ -186,6 +186,7 @@ button, select { font: inherit; color: inherit; }
 }
 #bubble[data-scene='MAP'] { font-size: 4cqw; }
 #bubble:is([data-scene='RIDING'], [data-scene='RUNNING']) { top: 11%; bottom: auto; }
+#bubble[data-scene='RUNNING'] { top: 8.5%; max-width: 78%; padding-block: 0.15em; font-size: 4.2cqw; }
 #bubble[data-scene='RESULT'] { top: 6%; bottom: auto; }
 #bubble[data-scene='IDLE'] { top: 5%; bottom: auto; }
 #tx {

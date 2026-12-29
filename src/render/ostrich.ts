@@ -11,6 +11,10 @@ class Spring {
   }
 }
 
+/** Small scenes between the two of them, played while everything else goes on. */
+export type Act = 'glare' | 'snatch' | 'giveBack' | 'peck'
+const ACT_MS: Record<Act, number> = { glare: 1150, snatch: 1100, giveBack: 1000, peck: 1250 }
+
 export type Mood = 'run' | 'brake' | 'stare' | 'windup'
 interface Puff { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; feather: boolean }
 
@@ -33,6 +37,12 @@ export interface Ostrich {
   lane: -1 | 1
   /** After braking he stands and stares until this is false. */
   waiting: boolean
+  /** 1 is his usual pace. */
+  rush: number
+  readonly hatless: boolean
+  act(name: Act): void
+  /** Stands there from the start, without having braked. */
+  stand(): void
   steer(to: -1 | 1): void
   brake(): void
   /** Ends the staring now. */
@@ -54,6 +64,10 @@ export function createOstrich(): Ostrich {
   let turn = Infinity
   let puffs: Puff[] = []
   let made = 0
+  let acting: { name: Act; ms: number } | null = null
+  let hatAt: 'head' | 'beak' | 'air' = 'head'
+  let hatAir = 0
+  let cross = false
   let wasDown = [false, false]
   let y = 0
   let lean = 0
@@ -77,6 +91,20 @@ export function createOstrich(): Ostrich {
     get mood() { return mood },
     lane: 1,
     waiting: false,
+    rush: 1,
+    get hatless() { return hatAt !== 'head' },
+    act(name) {
+      if (name === 'snatch' && hatAt !== 'head') return
+      if (name === 'giveBack' && hatAt !== 'beak') return
+      acting = { name, ms: 0 }
+    },
+    stand() {
+      mood = 'stare'
+      since = 0
+      speed = 0
+      cross = false
+      self.waiting = true
+    },
     onStep: () => {},
     steer(to) {
       if (to === self.lane || mood === 'brake' || mood === 'stare') return
@@ -87,6 +115,7 @@ export function createOstrich(): Ostrich {
     brake() {
       if (mood !== 'run') return
       mood = 'brake'
+      cross = true
       since = 0
       puff(x, GROUND, 14, 1.3)
       riderY.v += 330
@@ -100,6 +129,29 @@ export function createOstrich(): Ostrich {
       const dt = ms / 1000
       clock += ms
       since += ms
+      if (acting) {
+        const before = acting.ms
+        acting.ms += ms
+        const at = (t: number) => before < t && acting!.ms >= t
+        if (acting.name === 'snatch' && at(430)) {
+          hatAt = 'beak'
+          riderY.v += 120
+        }
+        if (acting.name === 'giveBack' && at(320)) [hatAt, hatAir] = ['air', 0]
+        if (acting.name === 'peck' && (at(260) || at(560) || at(860))) {
+          riderLean.v -= 3.2
+          hat.v += 90
+        }
+        if (acting.ms >= ACT_MS[acting.name]) acting = null
+      }
+      if (hatAt === 'air') {
+        hatAir += ms
+        if (hatAir >= 420) {
+          hatAt = 'head'
+          hat.v -= 170
+          riderY.v -= 90
+        }
+      }
       if (mood === 'brake' && since > BRAKE_MS) [mood, since] = ['stare', 0]
       else if (mood === 'stare' && !self.waiting && since > STARE_MS) [mood, since] = ['windup', 0]
       else if (mood === 'windup' && since > WINDUP_MS) {
@@ -128,7 +180,7 @@ export function createOstrich(): Ostrich {
       } else x += (self.lane * LANE - x) * Math.min(1, dt * 10)
 
       // In the wind-up the legs already race while the road stands still.
-      const pace = mood === 'windup' ? 3.6 : mood === 'run' ? 0.6 + 1.55 * speed : 0
+      const pace = mood === 'windup' ? 3.6 : mood === 'run' ? (0.6 + 1.55 * speed) * self.rush : 0
       phase = (phase + pace * dt) % 1
       for (const side of [0, 1]) {
         const p = (phase + side * 0.5) % 1
@@ -189,17 +241,65 @@ export function createOstrich(): Ostrich {
       const lift = (d: number) => d + lag * Math.min(1, Math.max(0, (d - 22) / 26))
       const neckUp = headY.x - y * 0.4
       const staring = mood === 'stare'
-      const nod = staring ? Math.sin(since / 210) * 0.07 : 0
+      const angry = staring && cross
+      const nod = angry ? Math.sin(since / 210) * 0.07 : 0
       const tilt = Math.max(-0.35, Math.min(0.35, headX.v * 0.0022)) + (headX.x - x) * 0.006 + nod
-      const grow = staring ? 1 + 0.16 * easeOut(span(since, 80, 160)) : 1
-      part(g, 'birdHead', 96 - MIDDLE + side(60), -lift(56) - Math.max(-5, Math.min(9, neckUp)), 96 / 162, 58 / 115, tilt, grow)
-      for (let row = 40; row < SEAM; row += 2) {
+      // How far the head has turned round to him, and what it does there.
+      const t = acting?.ms ?? 0
+      const turned = acting ? Math.min(span(t, 0, 170), 1 - span(t, ACT_MS[acting.name] - 190, 170)) : 0
+      const dips = acting?.name === 'peck' ? [200, 500, 800] : acting?.name === 'snatch' ? [330] : []
+      const dip = dips.reduce((d, at) => d + Math.sin(span(t, at, 190) * Math.PI), 0)
+      const glare = acting?.name === 'glare' ? 0.18 * Math.min(1, turned * 1.5) : 0
+      const grow = (angry ? 1 + 0.16 * easeOut(span(since, 80, 160)) : 1) + glare
+      const face = turned > 0.5 ? -1 : 1
+      const thin = 0.35 + 0.65 * Math.abs(1 - 2 * turned)
+      const [neck, hold] = [91, 58]
+      g.save()
+      g.translate(neck - MIDDLE + side(60) - dip * 7, -lift(56) - Math.max(-5, Math.min(9, neckUp)) + dip * 11)
+      g.rotate(tilt - dip * 0.35 + (acting?.name === 'glare' ? Math.sin(t / 90) * 0.05 : 0))
+      g.scale(face * thin * grow, grow)
+      band(g, 'birdHead', 0, 66, -neck, -hold, 66)
+      if (hatAt === 'beak') {
+        g.translate(112 - neck, 30 - hold)
+        g.rotate(0.5 + Math.sin(clock / 90) * 0.12)
+        band(g, 'minerHead', 22, 20, -66, -8, 20)
+      }
+      g.restore()
+      const bald = hatAt !== 'head'
+      for (let row = bald ? 44 : 40; row < SEAM; row += 2) {
         const d = SEAM - row
         const top = -lift(d)
         band(g, 'torso', row, 2, Math.round(-MIDDLE + side(d)), top, -lift(d - 2) - top + 0.8)
       }
       const hatUp = Math.max(-3, Math.min(9, (hat.x - riderY.x) * 0.5))
-      part(g, 'minerHead', 64 - MIDDLE + side(62), -lift(60) - hatUp, 64 / 162, 54 / 115, riderLean.x * 0.9)
+      if (!bald) part(g, 'minerHead', 64 - MIDDLE + side(62), -lift(60) - hatUp, 64 / 162, 54 / 115, riderLean.x * 0.9)
+      else {
+        g.save()
+        g.translate(64 - MIDDLE + side(62), -lift(60))
+        g.rotate(riderLean.x * 0.9)
+        // Now everybody knows why he never takes it off.
+        for (const [r, colour] of [[14, '#4a2416'], [12.5, '#d98d5c']] as const) {
+          g.fillStyle = colour
+          g.beginPath()
+          g.ellipse(2, -13, r, r * 0.86, 0, Math.PI, Math.PI * 2)
+          g.rect(2 - r, -13.5, r * 2, 5)
+          g.fill()
+        }
+        g.fillStyle = '#f3bd92'
+        g.fillRect(-4, -22, 5, 2)
+        g.fillStyle = '#cfcac0'
+        for (const [hx, high] of [[0, 5], [3, 7], [6, 4]]) g.fillRect(hx, -24 - high + Math.round(Math.sin(clock / 70 + hx)), 1, high)
+        band(g, 'minerHead', 41, 24, -64, -13, 24)
+        g.restore()
+        if (hatAt === 'air') {
+          const u = Math.min(1, hatAir / 420)
+          g.save()
+          g.translate(72 - MIDDLE - 8 * u, -SEAM + 28 + 6 * u - Math.sin(u * Math.PI) * 34)
+          g.rotate(u * Math.PI * 2)
+          band(g, 'minerHead', 22, 20, -66, -10, 20)
+          g.restore()
+        }
+      }
       g.restore()
 
       for (const p of puffs) {

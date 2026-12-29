@@ -5,7 +5,7 @@ import { part, type G, type PartId } from './parts'
 
 const [W, H] = [320, 240]
 /** The beats, in ms: asleep, one eye, cheeks, spit, wiper, asleep again. */
-export const BEATS = { slam: 0, wake: 1000, puff: 2500, spit: 3550, hit: 3700, wipe: 4900, end: 7600 }
+export const BEATS = { slam: 0, wake: 450, puff: 1150, spit: 1850, hit: 2000, wipe: 2650, end: 4300 }
 
 const goo = document.createElement('canvas')
 goo.width = W
@@ -50,6 +50,29 @@ function splash(ms: number): void {
   }
 }
 
+/** A kiss on the glass. */
+function lips(ms: number): void {
+  const s = back(span(ms, BEATS.hit, 160))
+  gg.globalCompositeOperation = 'source-over'
+  gg.clearRect(0, 0, W, H)
+  gg.save()
+  gg.translate(160, 116)
+  gg.rotate(-0.16)
+  gg.scale(s * 1.5, s * 1.5)
+  for (const [colour, more] of [['#7a2440', 3], ['#d4577c', 0]] as const) {
+    gg.fillStyle = colour
+    for (const [x, y, rx, ry, turn] of [[-20, -10, 27, 12, -0.35], [20, -10, 27, 12, 0.35], [0, 15, 34, 13, 0]]) {
+      gg.beginPath()
+      gg.ellipse(x, y, rx + more, ry + more, turn, 0, 7)
+      gg.fill()
+    }
+  }
+  gg.globalCompositeOperation = 'destination-out'
+  gg.fillRect(-40, 0, 80, 4)
+  for (let i = -5; i < 6; i++) gg.fillRect(i * 8 + (i % 2), i % 2 ? -18 : 8, 1.5, 12)
+  gg.restore()
+}
+
 function wipe(ms: number): void {
   // Everything the rubber has passed stays clean.
   let [lo, hi] = [0, -9]
@@ -62,7 +85,7 @@ function wipe(ms: number): void {
   gg.fill()
 }
 
-export function drawCamel(g: G, ms: number, way: number): void {
+export function drawCamel(g: G, ms: number, way: number, kiss = false): void {
   const shake = ms < 260 ? 7 * (1 - ms / 260) : ms > BEATS.hit && ms < BEATS.hit + 260 ? 9 * (1 - (ms - BEATS.hit) / 260) : 0
   g.save()
   g.translate(Math.round(Math.sin(ms / 13) * shake), Math.round(Math.cos(ms / 17) * shake))
@@ -97,11 +120,12 @@ export function drawCamel(g: G, ms: number, way: number): void {
     x += Math.sin(ms / 16) * 3 * t
     y += 12 * t
   } else {
-    id = 'camelSpit'
+    id = kiss ? 'camelPuff' : 'camelSpit'
     const kick = easeOut(span(ms, BEATS.spit, 90)) * (1 - 0.8 * span(ms, BEATS.spit + 200, 500))
-    sx = 1 + 0.2 * kick
-    sy = 1 + 0.24 * kick
-    y += 16 * kick
+    const near = kiss ? 2.4 : 1
+    sx = 1 + 0.2 * kick * near
+    sy = 1 + 0.24 * kick * near
+    y += 16 * kick * near
   }
   part(g, id, x, y, 0.5, 1, tilt, sx, sy)
 
@@ -122,7 +146,7 @@ export function drawCamel(g: G, ms: number, way: number): void {
   if (ms < BEATS.hit) drawArt(g, ms > BEATS.puff + 250 ? 'oopsSmall' : 'laughSmall', 48, 250 - 104 * up + Math.sin(ms / 260) * 1.5)
 
   const fly = span(ms, BEATS.spit + 30, BEATS.hit - BEATS.spit - 30)
-  if (fly > 0 && fly < 1) {
+  if (!kiss && fly > 0 && fly < 1) {
     for (const [c, r] of [['#4d5a2c', 9], ['#9fb05a', 6]] as const) {
       g.fillStyle = c
       g.beginPath()
@@ -133,11 +157,12 @@ export function drawCamel(g: G, ms: number, way: number): void {
   g.restore()
 
   if (ms >= BEATS.hit && ms < BEATS.wipe + 1700) {
-    splash(ms)
+    if (kiss) lips(ms)
+    else splash(ms)
     if (ms > BEATS.wipe) wipe(ms)
     g.drawImage(goo, 0, 0)
   }
-  const inOut = easeOut(span(ms, BEATS.wipe - 120, 200)) * (1 - span(ms, BEATS.wipe + 1650, 180))
+  const inOut = easeOut(span(ms, BEATS.wipe - 120, 200)) * (1 - span(ms, BEATS.wipe + 1480, 140))
   if (inOut > 0) {
     g.save()
     g.translate(PIVOT[0], PIVOT[1] + 60 * (1 - inOut))

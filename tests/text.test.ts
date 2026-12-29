@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { DELAYS } from '../src/sim/config'
 import { makeRng } from '../src/sim/rng'
-import { DELAY_NAMES, KEY_LABELS, LINES, makeSpeaker, RANKS, RUN_RANKS, UI, type LineKey } from '../src/text'
+import { DELAY_NAMES, KEY_LABELS, LINES, makeSpeaker, RANKS, RUN_RANKS, UI, VOICES, type LineKey } from '../src/text'
 
 const keys = Object.keys(LINES) as LineKey[]
 const all = [...Object.values(UI), ...Object.values(DELAY_NAMES), ...Object.values(KEY_LABELS), ...Object.values(RANKS), ...Object.values(RUN_RANKS), ...Object.values(LINES).flat()]
@@ -27,6 +27,12 @@ describe('text', () => {
       said.forEach((line, i) => expect(line).not.toBe(said[i + 1]))
       expect(new Set(said)).toEqual(new Set(LINES[k]))
     }
+  })
+
+  test('every recorded line is one he says', () => {
+    expect(Object.keys(VOICES)).toHaveLength(13)
+    expect(Object.values(VOICES)[0]).toBe('01')
+    for (const line of Object.keys(VOICES)) expect(Object.values(LINES).flat()).toContain(line)
   })
 
   test('repeats the only line there is', () => {

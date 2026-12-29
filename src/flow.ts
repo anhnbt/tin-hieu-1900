@@ -28,6 +28,13 @@ export const SKIP_AFTER_MS = 500
 
 export type FlowEvent = RideEvent | RunEvent | { type: 'scene'; scene: Scene } | { type: 'paused' } | { type: 'resumed' }
 
+export interface FlowOptions {
+  /** With only one there is no menu. */
+  games: Game[]
+  /** The ostrich ends after the first junction. */
+  short?: boolean
+}
+
 export interface Flow {
   scene: Scene
   sceneMs: number
@@ -42,6 +49,7 @@ export interface Flow {
   newBest: boolean
   /** Practice obstacles that still show which key to press. */
   hints: ObstacleKind[]
+  readonly opts: FlowOptions
   /** @internal */
   nextSeed: () => number
   /** @internal */
@@ -52,14 +60,15 @@ export interface Flow {
   pending: FlowEvent[]
 }
 
-export function createFlow(save: Save, nextSeed: () => number): Flow {
+export function createFlow(save: Save, nextSeed: () => number, opts: FlowOptions = { games: ['cart', 'ostrich'] }): Flow {
   return {
     scene: 'IDLE',
     sceneMs: 0,
     paused: false,
     ride: null,
     run: null,
-    game: 'cart',
+    game: opts.games[0],
+    opts,
     presses: [],
     save,
     newBest: false,
@@ -70,16 +79,18 @@ export function createFlow(save: Save, nextSeed: () => number): Flow {
   }
 }
 
+const opening = (game: Game): Scene => (game === 'cart' ? 'ON_AIR' : 'RUNNING')
 const isTimed = (scene: Scene): scene is TimedScene => scene in SCENE_MS
 
 function enter(f: Flow, scene: Scene): void {
+  if (scene === 'MENU' && f.opts.games.length === 1) scene = opening(f.game)
   f.scene = scene
   f.sceneMs = 0
   f.inputs = []
   f.presses = []
   f.pending.push({ type: 'scene', scene })
   if (scene === 'RUNNING') {
-    f.run = createRun({ seed: f.nextSeed(), delayMs: DELAYS[f.save.delay] })
+    f.run = createRun({ seed: f.nextSeed(), delayMs: DELAYS[f.save.delay], short: f.opts.short })
     f.newBest = false
   }
   if (scene === 'MAP') {
@@ -88,7 +99,7 @@ function enter(f: Flow, scene: Scene): void {
     f.hints = (['left', 'right', 'top'] as const).filter((k) => !learned.includes(k))
     f.newBest = false
   }
-  if (scene === 'TREASURE' || scene === 'GOAL' || scene === 'KNOCK_SCREEN') {
+  if (scene === 'TREASURE' || scene === 'GOAL' || scene === 'KNOCK_SCREEN' || (scene === 'RESULT' && f.run?.status === 'lost')) {
     const { score } = played(f)
     const best = bestOf(f)
     f.newBest = score > best[f.save.delay]
@@ -108,7 +119,7 @@ export function call(f: Flow): void {
 export function choose(f: Flow, game: Game): void {
   if (f.scene !== 'MENU') return
   f.game = game
-  enter(f, game === 'cart' ? 'ON_AIR' : 'RUNNING')
+  enter(f, opening(game))
 }
 
 export function setDelay(f: Flow, delay: DelayId): void {
@@ -167,6 +178,7 @@ export function stepFlow(f: Flow): FlowEvent[] {
       f.presses = []
       f.pending.push(...stepRun(run, presses))
       if (run.status === 'finished') enter(f, 'GOAL')
+      else if (run.status === 'lost') enter(f, 'RESULT')
       else if (run.status === 'dead' || run.status === 'spent') enter(f, 'KNOCK_SCREEN')
     } else if (isTimed(f.scene) && f.sceneMs >= SCENE_MS[f.scene]) {
       enter(f, NEXT[f.scene])

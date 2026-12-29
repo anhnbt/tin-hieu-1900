@@ -1,8 +1,12 @@
 import { describe, expect, test } from 'vitest'
 import { DELAYS, STEP_MS } from '../src/sim/config'
-import { createRun, forgetPresses, LEG_MS, RUN, stepRun, type Run, type RunAction, type RunEvent } from '../src/sim/run'
+import { createRun, forgetPresses, INTRO_MS, legLength, RUN, stepRun, type Run, type RunAction, type RunEvent } from '../src/sim/run'
 
-const make = (delayMs = 0, seed = 1) => createRun({ seed, delayMs })
+function make(delayMs = 0, seed = 1, short = false): Run {
+  const r = createRun({ seed, delayMs, short })
+  while (r.status === 'intro') stepRun(r, [])
+  return r
+}
 const over = (r: Run) => ['dead', 'spent', 'finished'].includes(r.status)
 function wait(r: Run, ms: number): RunEvent[] {
   const events: RunEvent[] = []
@@ -104,7 +108,7 @@ describe('running', () => {
 describe('junctions', () => {
   test('he waits there, and nothing on the line is taken for an answer', () => {
     const r = bare(750)
-    wait(r, LEG_MS - 100)
+    wait(r, legLength(0) - 100)
     press(r, r.maze.junctions[0].exits[0] === 'up' ? 'left' : r.maze.junctions[0].exits[0])
     wait(r, 3000)
     expect([r.status, r.leg]).toEqual(['junction', 0])
@@ -207,7 +211,7 @@ describe('the end', () => {
       const r = make(delay, seed)
       playWell(r, seed % 2 === 0)
       expect([seed, r.status, r.lives]).toEqual([seed, 'finished', 3])
-      expect(r.timeMs).toBeLessThan(95000)
+      expect(r.timeMs).toBeLessThan(115000)
     }
   })
 })
@@ -221,4 +225,84 @@ test('after a pause nothing hurts until a new press can arrive', () => {
   expect(r.line).toEqual([])
   wait(r, 500)
   expect([r.status, r.lives]).toEqual(['running', 3])
+})
+
+describe('the first thirty seconds', () => {
+  const seeds = Array.from({ length: 200 }, (_, i) => i)
+
+  test('begin with him begging for the ride, which any key shortens', () => {
+    const r = createRun({ seed: 1, delayMs: 400, short: false })
+    const beats = wait(r, INTRO_MS).flatMap((e) => (e.type === 'beat' ? [e.beat] : []))
+    expect(beats).toEqual(['flatter', 'glare', 'snatch'])
+    expect([r.status, r.legMs]).toEqual(['running', 0])
+    const quick = createRun({ seed: 1, delayMs: 400, short: false })
+    wait(quick, 600)
+    press(quick, null)
+    wait(quick, 700)
+    expect(quick.status).toBe('running')
+  })
+
+  test('have calm, silence, one surprise, and then a rush', () => {
+    for (const seed of seeds) {
+      const [leg] = make(0, seed).legs
+      const boars = leg.filter((r) => r.kind === 'boar' && r.block)
+      expect(boars).toHaveLength(1)
+      const i = leg.indexOf(boars[0])
+      const gap = (k: number) => leg[k].at - leg[k - 1].at
+      expect(gap(i)).toBeGreaterThan(3000)
+      for (let k = 1; k < i; k++) expect(gap(k)).toBeGreaterThanOrEqual(1500)
+      for (let k = i + 2; k < leg.length; k++) expect(gap(k)).toBeLessThanOrEqual(gap(k - 1))
+      expect(gap(leg.length - 1)).toBe(1000)
+      expect(leg.filter((r) => r.kind === 'camel' && r.block).length).toBeLessThanOrEqual(1)
+      expect(legLength(0) + INTRO_MS).toBeLessThanOrEqual(26000)
+    }
+  })
+
+  test('differ from call to call', () => {
+    const roads = seeds.map((s) => JSON.stringify(make(0, s).legs[0]))
+    expect(new Set(roads).size).toBeGreaterThan(150)
+  })
+
+  test('tell the show when to act, in order', () => {
+    const r = bare()
+    const beats = until(r, 'junction').flatMap((e) => (e.type === 'beat' ? [e.beat] : []))
+    expect(beats).toEqual(['giveBack', 'quarrel', 'quiet', 'boar', 'rush', 'scream'])
+  })
+
+  test('the same thing ends differently the second time', () => {
+    const r = bare()
+    const row = { lead: 2600, block: 1 as const, kind: 'hive' as const, gem: null, melon: null, practice: true }
+    r.legs[0].push({ ...row, at: 500 }, { ...row, at: 1000 })
+    until(r, 'hit')
+    const first = r.ending
+    until(r, 'running')
+    until(r, 'hit')
+    expect(r.ending).toBe(1 - first)
+  })
+})
+
+describe('the short version for friends', () => {
+  function atJunction(): Run {
+    const r = make(0, 1, true)
+    r.legs[0].length = 0
+    until(r, 'junction')
+    wait(r, 600)
+    return r
+  }
+
+  test('the right way is the end, with points for what is left', () => {
+    const r = atJunction()
+    press(r, r.maze.junctions[0].correct)
+    while (!over(r)) stepRun(r, [])
+    expect([r.status, r.leg]).toEqual(['finished', 0])
+    expect(r.score).toBe(RUN.right + RUN.finish + 3 * RUN.perLife + 95 * RUN.perStamina)
+  })
+
+  test('the wrong way is the end as well', () => {
+    const r = atJunction()
+    const { exits, correct } = r.maze.junctions[0]
+    press(r, exits.find((d) => d !== correct)!)
+    for (let i = 0; i < 1000 && r.status === 'deadEnd'; i++) stepRun(r, [])
+    expect(r.status).toBe('lost')
+  })
 })

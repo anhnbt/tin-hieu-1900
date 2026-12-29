@@ -99,6 +99,17 @@ Dùng chung phần độ trễ, mạng, bóng mờ, chỗ tập và màn hình c
 
 Thứ tự: hình mẫu; dáng chạy; tách phần chung; chơi được với hình tạm; chủ dự án chơi thử luật; vẽ cảnh và các đoạn phim; tiếng và lời. Sau đoạn thử, ước tính 8-10 ảnh, khoảng 0,5 USD, cần chủ dự án nâng `MAX_IMAGES`. Khi xong, cân nhắc nâng chuyển động màn xe goòng theo cùng cách.
 
+## 30 giây đầu (chủ dự án chốt 2026-12-30, thay phần nhịp chạy ở mục 4)
+
+Bản trước chơi được nhưng "không hay bằng bản gốc". Mục tiêu mới: 30 giây đầu khiến bạn bè 8x, 9x cười và tự gọi lại. Đạt khi ít nhất 2 trong 3 người bạn cười thành tiếng và tự gọi lại; chưa đạt thì chưa làm phần sau.
+
+- Tám Cổ khinh bác ra mặt, bác nịnh nó và cà khịa cách bấm của người chơi.
+- Khung cố định: nịnh và đớp mũ, chạy thưa, im ắng, lợn rừng lao ra, dồn dập, phanh ở ngã rẽ. Làn, vật cản và câu nói đổi mỗi lượt.
+- 4 vật cản, mỗi vật 2 kết cục, phim 2-3 giây (lạc đà khoảng 4 giây), bỏ qua được sau 0,5 giây.
+- Trang cho bạn bè `thu-da-dieu.html`: chỉ có đà điểu, dừng ở ngã rẽ đầu.
+- 13 câu chủ dự án tự thu, tên file `src/sounds/voice-NN.mp3` theo `VOICES` trong `src/text.ts`. Chưa có file thì bác nói "ư a". Bản thu gốc không vào kho mã.
+- Bước 1 (nhịp, lời, tiếng) dùng hình tạm. Bước 2 mới vẽ hình thật.
+
 ## Ghi chú khi làm bản chơi thử (2026-12-30)
 
 - Chủ dự án duyệt hình và dáng chạy ngày 2026-12-30. Bản này để thử luật; vật cản, dưa hấu, cốc nước mía và cảnh tới đích là hình tạm vẽ bằng code.

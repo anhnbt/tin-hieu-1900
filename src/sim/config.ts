@@ -37,6 +37,8 @@ export const TIMING = {
   /** The stone lands on his foot. */
   drop: 2600,
   /** Silence before he nags for a call, and before he chats in the tunnel. */
+  /** The bird empties the glass. */
+  sip: 1700,
   nag: 3500,
   chat: 6000,
 }
