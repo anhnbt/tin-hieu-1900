@@ -1,0 +1,23 @@
+/** Every number of the design's section 6, in milliseconds unless noted. */
+export const STEP_MS = 10
+
+export const SEGMENTS = 5
+export const SEGMENT_MS = 11000
+export const FORK_WINDOW_MS = 3000
+/** How long an item is visible before it arrives, per segment. */
+export const LEAD_MS = [2600, 2425, 2250, 2075, 1900]
+/** Time between two items, per segment. */
+export const GAP_MS = [1800, 1675, 1550, 1425, 1300]
+export const GOLD_RATE = 0.3
+
+export const DELAYS = { cable: 0, phone: 400, busy: 750 } as const
+export type DelayId = keyof typeof DELAYS
+
+export const MIN_HOLD_MS = 600
+export const PRESS_ONCE_MS = 900
+export const STALL_MS = 600
+export const INVULN_MS = 1500
+export const FALL_MS = 2500
+export const LIVES = 3
+
+export const POINTS = { dodge: 20, gold: 50, fork: 200, finish: 500, perLife: 300 }
