@@ -25,4 +25,8 @@ Game web gợi lại trò chơi truyền hình gọi điện thập niên 2000: 
 | `npm run e2e` | Kiểm tra trên trình duyệt, cổng 5281. Cần Google Chrome và `npx playwright install webkit` |
 | `npm run build` | Kiểm tra kiểu và tạo bản phát hành trong `dist/` |
 
-Hình hiện tại là hình khối tạm. Hình thật thay vào `src/render/sprites.ts`.
+## Hình và ghi công
+
+- Hình pixel tạo bằng AI (Nano Banana 3 và Codex), rồi `tools/build_ride_art.py` cắt và thu nhỏ vào `src/art/`. Âm thanh tạo bằng code.
+- Nhân vật, hình, tiếng và lời thoại làm mới. Game không liên quan tới chương trình truyền hình hay hãng game nào.
+- Skill trong `.claude/skills/` và `.agents/skills/` là của tác giả khác, giấy phép nằm trong từng thư mục. Nguồn ở `docs/skills.md`.
