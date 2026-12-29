@@ -1,6 +1,6 @@
 # Màn 2: Cưỡi đà điểu
 
-Trạng thái: bản 2, chờ chủ dự án duyệt. Ngày: 2026-12-29.
+Trạng thái: bản 3, chờ chủ dự án duyệt. Ngày: 2026-12-30. Đã chốt: bối cảnh rừng. [Chủ]
 
 Dấu [Chủ] là điều chủ dự án đã nói, [Video] là điều thấy trong hai video chủ dự án gửi. Còn lại là đề xuất. Những gì không nhắc tới (độ trễ, mạng, tạm dừng, giảm chuyển động, bố cục) theo `2026-12-29-mine-cart-design.md`.
 
@@ -31,14 +31,14 @@ Nguồn: "Vui cùng Hugo - HTV7 - 2004", phần 1 (`2pZJpXJpngY`) và phần 2 (
 
 ## 3. Nhân vật
 
-**Tám Cổ**, đà điểu cho thuê: cổ dài quá khổ, mắt lồi, mặt khinh khỉnh, tham ăn. Tư Lò ngồi trên lưng ôm cổ nó, vẫn mũ đèn và khăn rằn. Bối cảnh là **thị trấn mỏ bỏ hoang giữa sa mạc**, khác rừng của bản gốc.
+**Tám Cổ**, đà điểu cho thuê: cổ dài quá khổ, mắt lồi, mặt khinh khỉnh, tham ăn. Tư Lò ngồi trên lưng ôm cổ nó, vẫn mũ đèn và khăn rằn. Bối cảnh là **rừng già Việt Nam lúc chập tối**. [Chủ chốt rừng] Tre, dây leo, rễ cây to, sương mù là là, đom đóm, nắng cuối ngày xuyên qua tán lá. Rừng che kín hai bên nên tới ngã rẽ không biết đi đâu, và bản đồ mới đáng giá. Cây, màu và ánh sáng phải khác khu rừng của bản gốc.
 
 ## 4. Một lượt chơi
 
 1. **Menu tổng đài:** gọi xong bấm `1` đi xe goòng, `2` cưỡi đà điểu.
 2. **Chuồng, 4 giây:** Tư Lò trả tiền thuê, Tám Cổ nuốt luôn tờ tiền.
 3. **Chạy và chọn đường:** 6 chặng chạy, mỗi chặng khoảng 8 giây, xen giữa là 5 ngã rẽ. Đi đúng hết khoảng 80-90 giây.
-4. **Tới đích:** quán nước mía. **Hết mạng hoặc hết sức:** cảnh thua. Sau đó là điểm, kỷ lục riêng và danh hiệu.
+4. **Tới đích:** quán nước mía ở bìa rừng. **Hết mạng hoặc hết sức:** cảnh thua. Sau đó là điểm, kỷ lục riêng và danh hiệu.
 
 ### Chạy
 
@@ -51,6 +51,7 @@ Nguồn: "Vui cùng Hugo - HTV7 - 2004", phần 1 (`2pZJpXJpngY`) và phần 2 (
 
 - Tám Cổ dừng lại, hiện các phím đi được trong `4`, `2`, `6`, cùng `0`.
 - `0` mở bản đồ 3 giây, bấm phím bất kỳ để đóng sớm. Bản đồ sinh ngẫu nhiên nhưng luôn có đường tới đích.
+- Bản đồ là tờ giấy cũ ố vàng Tư Lò tự vẽ, có vết cà phê và một góc bị Tám Cổ gặm. Mê cung nét mực, chấm xanh nhấp nháy là chỗ đang đứng, cốc nước mía là đích, dấu gạch chéo đỏ là ngõ cụt. Bản đồ xoay để hướng đang nhìn luôn ở phía trên, nên rẽ trái trên giấy cũng là bấm `4`.
 - Đi sai thì vào ngõ cụt: mất 1 mạng, rồi quay lại đúng ngã rẽ đó.
 - Lệnh ở ngã rẽ cũng chịu độ trễ, nhưng xe không chạy nên không gây chết oan.
 
@@ -71,28 +72,29 @@ Ngọc 50, đi đúng ngã rẽ 100, tới đích 500, mỗi mạng còn lại 3
 
 | Vật cản | Đoạn phim |
 |---|---|
-| Xương rồng | Bác ôm chặt cây xương rồng, trượt xuống từ từ; Tám Cổ rỉa từng cái gai như ăn tăm |
-| Thùng nước bỏ hoang | Thùng rơi chụp kín bác, chỉ còn đôi ủng chạy vòng quanh |
-| Lạc đà ngủ | Nó mở một mắt, nhai chậm rãi, rồi nhổ cái toẹt đầy màn hình; cần gạt nước hiện ra gạt kính |
+| Bụi tre gai | Bác bị cây tre bật lên trời rồi rơi lại đúng lưng Tám Cổ, quay mặt ra sau |
+| Tổ ong | Tổ ong chụp kín đầu bác như cái mũ thứ hai, mặt sưng tròn, chỉ còn bộ râu |
+| Lạc đà đi lạc, ngủ giữa đường | Không ai hiểu sao nó ở trong rừng. Nó mở một mắt, nhai chậm rãi, rồi nhổ cái toẹt đầy màn hình; cần gạt nước hiện ra gạt kính |
 | Ngõ cụt | Hai bác cháu nhìn xuống hố, nhìn nhau, đất dưới chân rụng từng mảng |
 | Hết sức | Tám Cổ nằm lăn; bác quạt bằng mũ, rồi phải cõng nó đi |
 | Hết mạng | Tám Cổ nuốt điện thoại, bụng reo chuông, bác áp tai vào nghe: "A lô?" |
 | Tới đích | Bác giơ cốc nước mía ăn mừng, Tám Cổ thò cổ hút cạn |
 
-## 6. Chuyển động
+## 6. Hình và chuyển động
+
+Đoạn thử ngày 2026-12-29 ghép con rối từ các mảnh vẽ rời. Nhịp nhún, độ trễ, bụi và đoạn phim lạc đà dùng được. Hình đà điểu thì chủ dự án thấy "hơi lỏ" [Chủ]: chân như que nối, thân là cục tròn, không thấy mặt, Tư Lò ngồi cứng đơ.
 
 | Cách | Được, mất |
 |---|---|
-| Vẽ từng khung bằng AI | Dáng đẹp nhất, nhưng mặt và cỡ người dễ lệch giữa các khung, tốn nhiều ảnh |
-| **Con rối cắt rời, thêm vài dáng vẽ riêng (chọn)** | Đầu, cổ, thân, đuôi, đùi, cẳng, bàn chân vẽ rời một lần rồi code cử động từng khớp, chạy mượt ở mọi tốc độ. Dáng quá khác, như bẹp dí hay lộn nhào, thì vẽ riêng |
-| Chỉ đổi 2 hình như hiện nay | Rẻ nhất, và chính là chỗ đang thua xa |
+| Con rối cắt rời | Mượt, rẻ, nhưng lộ mảnh ghép. Đã thử, bỏ cho nhân vật chính |
+| **Vẽ nguyên dáng, code lo phần phụ (chọn)** | Dáng liền khối, có nét mặt. Rủi ro là các khung lệch nhau, nên thử riêng dáng chạy trước |
 
-Yêu cầu cho dáng chạy: chân có lúc chạm đất và lúc bay; thân nhún; cổ và đầu trễ nhịp theo thân; đuôi, khăn, tay bác trễ thêm; bụi bật đúng lúc chân chạm; đổi làn thì ngả người và lấy đà trước. Vẽ lại ở lưới 320×240 để vẫn là pixel.
-
-**Làm thử trước, trước mọi thứ khác:** một đoạn Tám Cổ chạy, đổi làn và phanh, trên nền đơn giản. Cần 1-2 ảnh, vừa số còn lại. Chủ dự án xem ưng thì mới làm tiếp.
+1. **Hình mẫu:** hai bác cháu liền một khối, nhìn chếch từ phía sau, thấy mỏ và mắt Tám Cổ, Tư Lò ôm chặt cổ nó. Chủ dự án duyệt rồi mới vẽ tiếp.
+2. **Dáng chạy 8 hình** theo hình mẫu, cùng cỡ và cùng chỗ. Kiểm tra lệch cỡ, lệch mặt trước khi dùng.
+3. **Code:** nhún, ngả người khi đổi làn, bụi đúng lúc chân chạm đất, bóng, sương và đom đóm.
 
 ## 7. Cách làm
 
 Dùng chung phần độ trễ, mạng, bóng mờ, chỗ tập và màn hình của xe goòng; viết mới phần hai làn, bản đồ mê cung và sức. Màn xe goòng giữ nguyên cách chơi, kỷ lục cũ là của nó.
 
-Thứ tự: thử dáng chạy; tách phần chung; chơi được với hình tạm; chủ dự án chơi thử luật; vẽ cảnh và các đoạn phim; tiếng và lời. Sau đoạn thử, ước tính 8-10 ảnh, khoảng 0,5 USD, cần chủ dự án nâng `MAX_IMAGES`. Khi xong, cân nhắc nâng chuyển động màn xe goòng theo cùng cách.
+Thứ tự: hình mẫu; dáng chạy; tách phần chung; chơi được với hình tạm; chủ dự án chơi thử luật; vẽ cảnh và các đoạn phim; tiếng và lời. Sau đoạn thử, ước tính 8-10 ảnh, khoảng 0,5 USD, cần chủ dự án nâng `MAX_IMAGES`. Khi xong, cân nhắc nâng chuyển động màn xe goòng theo cùng cách.
