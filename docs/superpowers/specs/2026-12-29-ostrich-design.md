@@ -1,85 +1,98 @@
 # Màn 2: Cưỡi đà điểu
 
-Trạng thái: chờ chủ dự án duyệt. Ngày: 2026-12-29.
+Trạng thái: bản 2, chờ chủ dự án duyệt. Ngày: 2026-12-29.
 
-Dấu [Chủ] là điều chủ dự án đã nói. Còn lại là đề xuất. Những gì không nhắc tới ở đây (độ trễ, mạng, nghỉ sau va chạm, tạm dừng, giảm chuyển động, bố cục) theo `2026-12-29-mine-cart-design.md`.
+Dấu [Chủ] là điều chủ dự án đã nói, [Video] là điều thấy trong hai video chủ dự án gửi. Còn lại là đề xuất. Những gì không nhắc tới (độ trễ, mạng, tạm dừng, giảm chuyển động, bố cục) theo `2026-12-29-mine-cart-design.md`.
 
-## 1. Vì sao và để làm gì
+## 1. Bản gốc chơi thế nào
 
-- Người chơi nhớ trò truyền hình ngày xưa có nhiều màn. Chủ dự án chọn đà điểu làm trước, leo dây làm sau. [Chủ]
-- Bài của VTC News có nhắc tên màn "cưỡi đà điểu", không tả cách chơi. Luật, nhân vật và trò hề ở đây tự nghĩ ra.
-- **Đạt nếu:** nhìn là biết khác màn xe goòng, người chơi cười vì con đà điểu, và thua thì thấy do mình.
-- **Không làm:** màn leo dây, chơi nối các màn, điều khiển mới ngoài bàn phím điện thoại.
+Nguồn: "Vui cùng Hugo - HTV7 - 2004", phần 1 (`2pZJpXJpngY`) và phần 2 (`_fzx1F9xPwU`). Xem bằng ảnh chụp cách nhau 1,5-3 giây và phụ đề tự động, không nghe tiếng.
 
-## 2. Nhân vật
+**Đà điểu** [Video]
+- Nhìn từ sau lưng, chạy vào sâu trong rừng. Đường có **hai làn**, `4` sang trái, `6` sang phải.
+- Ngọc và thú cản đường hiện từ xa. Ngọc cộng 100 điểm.
+- Tới ngã ba thì đà điểu **dừng lại chờ**. Hiện các phím hướng đi được trong `4`, `2`, `6`, và `0`.
+- Bấm `0` mở bản đồ mê cung: chỗ đang đứng, đích, các ngõ cụt có đầu lâu.
+- Vòng tròn màu ở góc là sức đà điểu, vơi dần, mặt nó mệt theo. Một lượt kết thúc bằng cảnh nó kiệt sức nằm lăn ra khi vòng đã cạn. Chưa rõ sức vơi theo thời gian, theo số lần xem bản đồ hay cả hai.
+- Đâm mỗi loại vật cản có một đoạn phim ngắn riêng, rồi nhân vật quay ra nói với người chơi.
 
-**Tám Cổ**, đà điểu cho thuê: cổ dài quá khổ, mắt lồi, lông mi cong, mặt lúc nào cũng khinh khỉnh. Tham ăn, hay dỗi, chỉ nghe lời khi được gọi đúng số. Tư Lò ngồi trên lưng, ôm cổ nó, mũ đèn vẫn đội.
+**Leo dây** [Video], để dành cho màn 3
+- Bên một thân cây to có 3 dây leo. Nhân vật tự leo lên, `4` và `6` chuyền dây.
+- Ngọc nằm trên dây; voi, báo trên cành và chim tu-căng là vật cản. Càng lên cao cảnh càng đổi, từ rừng rậm tới trời xanh. Lên tới ngọn là xong.
 
-## 3. Một lượt chơi, khoảng 85 giây
+**Chỉ học luật và nhịp.** Không dùng nhân vật, con vật, cảnh, câu nói hay đoạn phim nào của bản gốc.
 
-1. **Menu tổng đài:** gọi xong, cô tổng đài mời "Bấm 1 đi xe goòng, bấm 2 cưỡi đà điểu". Bấm 3 nghe "Đường dây leo dây đang sửa!". "GỌI LẠI" sau khi chơi quay về menu này.
-2. **Chuồng đà điểu, 4 giây:** Tư Lò trả tiền thuê, Tám Cổ nuốt luôn tờ tiền.
-3. **Sa mạc:** 5 đoạn, mỗi đoạn khoảng 11 giây, giữa hai đoạn là một lần Tám Cổ dỗi.
-4. **Tới đích:** quán nước mía ở ốc đảo. **Hết mạng:** Tám Cổ nuốt điện thoại.
-5. **Kết quả:** điểm, kỷ lục riêng của màn này, danh hiệu riêng.
+## 2. Vì sao và để làm gì
 
-## 4. Luật chơi
+- Chủ dự án chọn đà điểu trước, leo dây sau, và thấy bản gốc làm rất hay. [Chủ]
+- Chủ dự án thấy hoạt hình thời đó đẳng cấp hơn hẳn game của mình. [Chủ] Vì vậy **chất lượng chuyển động là yêu cầu của màn này**, không phải phần trang trí làm sau.
+- **Đạt nếu:** người từng chơi nhận ra ngay cảm giác cũ, và con đà điểu chạy trông sống động khi chưa có vật cản nào.
+- **Không làm:** màn leo dây, chơi nối các màn.
 
-Nhìn ngang, đà điểu tự chạy sang phải và đứng ở khoảng một phần tư bên trái tivi.
+## 3. Nhân vật
 
-| Phím | Vuốt | Máy tính | Tác dụng | Dùng khi gặp |
-|---|---|---|---|---|
-| 2 | Lên | ↑ | Nhảy | Xương rồng, tảng đá |
-| 8 | Xuống | ↓ | Rụt cổ | Cành cây khô, cổng đá thấp |
-| 4 | Trái | ← | Ghìm lại | Đoàn lạc đà đi ngang đường |
-| 6 | Phải | → | Thúc nhanh | Quán dưa hấu: không thúc là nó phanh lại ăn, bác bay qua đầu |
+**Tám Cổ**, đà điểu cho thuê: cổ dài quá khổ, mắt lồi, mặt khinh khỉnh, tham ăn. Tư Lò ngồi trên lưng ôm cổ nó, vẫn mũ đèn và khăn rằn. Bối cảnh là **thị trấn mỏ bỏ hoang giữa sa mạc**, khác rừng của bản gốc.
 
-- Lệnh có tác dụng sau độ trễ của đường truyền; bấm là thấy ngay bóng mờ tư thế sắp tới. Mỗi lệnh giữ ít nhất 0,6 giây; nhảy luôn đúng 0,9 giây, trong đó 0,6 giây giữa là qua được vật cản.
-- Từ lúc báo tới lúc gặp vật cản: 2,6 giây ở đoạn 1, giảm đều còn 1,9 giây ở đoạn 5. Màn hình ngang quá hẹp để thấy xa như vậy, nên **biển báo hiện ở mép phải trước** (hình vật cản, không có chữ), vật cản chạy vào sau 0,6-1 giây.
-- Bốn vật đầu là chỗ tập, mỗi loại một vật, hiện phím cần bấm, đâm không mất mạng.
-- Vàng thay bằng **trứng vàng**: trên cao thì nhảy, dưới thấp thì rụt cổ mà nhặt.
-- Mỗi lúc chỉ có một vật cần phản ứng. Bài kiểm tra phải chứng minh mọi đường chạy đều qua được ở cả ba độ trễ.
+## 4. Một lượt chơi
 
-### Tám Cổ dỗi: gọi đúng số
+1. **Menu tổng đài:** gọi xong bấm `1` đi xe goòng, `2` cưỡi đà điểu.
+2. **Chuồng, 4 giây:** Tư Lò trả tiền thuê, Tám Cổ nuốt luôn tờ tiền.
+3. **Chạy và chọn đường:** 6 chặng chạy, mỗi chặng khoảng 8 giây, xen giữa là 5 ngã rẽ. Đi đúng hết khoảng 80-90 giây.
+4. **Tới đích:** quán nước mía. **Hết mạng hoặc hết sức:** cảnh thua. Sau đó là điểm, kỷ lục riêng và danh hiệu.
 
-Giữa hai đoạn, nó đứng lại, chúi đầu xuống cát. Trên màn hình hiện "số của Tám Cổ" trong 2 giây rồi tắt. Người chơi bấm lại số đó trên bàn phím trong 6 giây.
+### Chạy
 
-- Bốn lần dỗi: 3, 3, 4, 4 chữ số, dùng phím 0-9. Đây là chỗ các phím số khác cuối cùng cũng có việc, và là phần "phải nhớ" thay cho bản đồ hầm mỏ.
-- Tính theo lúc bấm, không theo lúc lệnh tới nơi. Số vừa bấm hiện ngay.
-- Bấm sai một số thì xóa hết, được bấm lại, và số đúng hiện lại 1 giây. Sai lần hai hoặc hết giờ: nó đá bác một cái, mất 1 mạng rồi chạy tiếp.
+- Hai làn, `4` trái, `6` phải; vuốt ngang; phím mũi tên. Lệnh tới sau độ trễ, bóng mờ hiện ngay ở làn sắp tới.
+- Mỗi chặng 4 hàng vật. Mỗi hàng: một làn có vật cản, làn kia trống hoặc có ngọc. Có hàng chỉ có ngọc.
+- Vật cản nhìn thấy trước 2,6 giây ở chặng đầu, giảm dần còn 1,9 giây. Hai hàng đầu của chặng đầu tiên là chỗ tập, đâm không mất mạng.
+- Kiểm tra tự động: mọi đường chạy đều qua được ở cả ba độ trễ.
+
+### Ngã rẽ và bản đồ
+
+- Tám Cổ dừng lại, hiện các phím đi được trong `4`, `2`, `6`, cùng `0`.
+- `0` mở bản đồ 3 giây, bấm phím bất kỳ để đóng sớm. Bản đồ sinh ngẫu nhiên nhưng luôn có đường tới đích.
+- Đi sai thì vào ngõ cụt: mất 1 mạng, rồi quay lại đúng ngã rẽ đó.
+- Lệnh ở ngã rẽ cũng chịu độ trễ, nhưng xe không chạy nên không gây chết oan.
+
+### Sức của Tám Cổ
+
+Vòng tròn góc phải, mặt Tám Cổ đổi từ hăng hái, thở dốc tới thè lưỡi.
+- Đầy là 100. Mỗi lần xem bản đồ mất 8; đứng ở ngã rẽ quá 4 giây thì mỗi giây mất 3; đâm vật cản mất 10; chặng nào cũng mất 5.
+- Nhặt **dưa hấu** được 15.
+- Cạn thì nó nằm lăn ra, thua. Xem bản đồ ở cả 5 ngã rẽ và không đâm gì vẫn tới đích còn 30: nhớ đường là để được điểm cao, không phải để sống sót.
 
 ### Điểm
 
-Tránh vật cản 20, trứng vàng 50, gọi đúng số 200, tới đích 500 và 300 cho mỗi mạng còn lại: bằng màn xe goòng để dễ so.
+Ngọc 50, đi đúng ngã rẽ 100, tới đích 500, mỗi mạng còn lại 300, sức còn lại nhân 3.
 
-## 5. Trò hề
+## 5. Mỗi va chạm một đoạn phim
 
-| Lúc | Diễn |
+Đây là chỗ bản gốc gây cười nhất. Mỗi đoạn 2-3 giây, có **lấy đà, cú va, dư âm**, bỏ qua được sau 0,5 giây.
+
+| Vật cản | Đoạn phim |
 |---|---|
-| Đâm vật cản | Lông bay tứ tung, Tám Cổ quay lại lườm bác |
-| Phanh ăn dưa | Bác bay qua đầu nó, cắm mũ xuống cát, hai chân ngoe nguẩy |
-| Đoàn lạc đà | Ghìm đúng: lạc đà cuối đoàn nháy mắt. Đâm: nó nhổ nước bọt trúng bác |
-| Gọi sai số | Đầu dây bên kia là tiệm phở: "Dạ, mấy tô ạ?" |
-| Hết mạng | Tám Cổ nuốt điện thoại, bụng reo chuông, bác áp tai vào bụng nó: "A lô?" |
+| Xương rồng | Bác ôm chặt cây xương rồng, trượt xuống từ từ; Tám Cổ rỉa từng cái gai như ăn tăm |
+| Thùng nước bỏ hoang | Thùng rơi chụp kín bác, chỉ còn đôi ủng chạy vòng quanh |
+| Lạc đà ngủ | Nó mở một mắt, nhai chậm rãi, rồi nhổ cái toẹt đầy màn hình; cần gạt nước hiện ra gạt kính |
+| Ngõ cụt | Hai bác cháu nhìn xuống hố, nhìn nhau, đất dưới chân rụng từng mảng |
+| Hết sức | Tám Cổ nằm lăn; bác quạt bằng mũ, rồi phải cõng nó đi |
+| Hết mạng | Tám Cổ nuốt điện thoại, bụng reo chuông, bác áp tai vào nghe: "A lô?" |
 | Tới đích | Bác giơ cốc nước mía ăn mừng, Tám Cổ thò cổ hút cạn |
 
-Câu mẫu: "Phanh! Phanh! Mà phanh ở đâu?", "Nó lườm bác kìa, cháu xin lỗi nó đi!", "Con này ăn khỏe hơn chạy!", "Bác thuê theo giờ đấy, nhanh lên!". Danh hiệu: "Bao cát của Tám Cổ", "Khách quen quán dưa", "Bạn thân đà điểu", "Kỵ sĩ sa mạc".
-
-## 6. Hình và tiếng
-
-Cùng phong cách pixel retro. Khoảng 8 ảnh, chừng 0,4 USD: dáng chạy; nhảy, rụt cổ, ghìm, thúc; vật cản và trứng; nền xa; nền gần; dỗi và bị đá; hết mạng và tới đích; chuồng và biển báo. Cần chủ dự án nâng `MAX_IMAGES` lên 30. Màu giữ nghĩa cũ: đỏ cam là mép nguy hiểm, vàng tươi chỉ cho trứng vàng.
-
-Tiếng: bước chân trên cát nhanh dần, tiếng đà điểu càu nhàu làm bằng code, lông bay, tiếng nuốt, chuông reo trong bụng. Nguồn thu CC0 như màn trước.
-
-## 7. Cách làm
+## 6. Chuyển động
 
 | Cách | Được, mất |
 |---|---|
-| **Dùng chung bộ luật của xe goòng, thay vật cản, tư thế, chặng giữa và phần vẽ (chọn)** | Độ trễ, mạng, chỗ tập, bóng mờ đã được chơi thử và kiểm tra. Phải tách phần chung trước, màn xe goòng không được đổi |
-| Viết bộ luật riêng có nhảy theo trọng lực | Nhảy tự do hơn, nhưng khó chứng minh luôn qua được khi trễ 750 ms |
+| Vẽ từng khung bằng AI | Dáng đẹp nhất, nhưng mặt và cỡ người dễ lệch giữa các khung, tốn nhiều ảnh |
+| **Con rối cắt rời, thêm vài dáng vẽ riêng (chọn)** | Đầu, cổ, thân, đuôi, đùi, cẳng, bàn chân vẽ rời một lần rồi code cử động từng khớp, chạy mượt ở mọi tốc độ. Dáng quá khác, như bẹp dí hay lộn nhào, thì vẽ riêng |
+| Chỉ đổi 2 hình như hiện nay | Rẻ nhất, và chính là chỗ đang thua xa |
 
-Kỷ lục cũ là của màn xe goòng, giữ nguyên. Thứ tự làm: tách phần chung; chơi được bằng hình khối để chủ dự án thử luật; vẽ một hình Tám Cổ để duyệt; vẽ phần còn lại, tiếng và trò hề.
+Yêu cầu cho dáng chạy: chân có lúc chạm đất và lúc bay; thân nhún; cổ và đầu trễ nhịp theo thân; đuôi, khăn, tay bác trễ thêm; bụi bật đúng lúc chân chạm; đổi làn thì ngả người và lấy đà trước. Vẽ lại ở lưới 320×240 để vẫn là pixel.
 
-## 8. Sau màn này: leo dây
+**Làm thử trước, trước mọi thứ khác:** một đoạn Tám Cổ chạy, đổi làn và phanh, trên nền đơn giản. Cần 1-2 ảnh, vừa số còn lại. Chủ dự án xem ưng thì mới làm tiếp.
 
-Chủ dự án xác nhận nhớ đúng màn leo dây. [Chủ] Ý tưởng: 3 sợi dây trong giếng mỏ, `2` leo, `4` và `6` chuyền dây, `8` bám chặt; dây sờn dần rồi đứt; nước dâng bên dưới. Viết thiết kế riêng khi màn đà điểu xong.
+## 7. Cách làm
+
+Dùng chung phần độ trễ, mạng, bóng mờ, chỗ tập và màn hình của xe goòng; viết mới phần hai làn, bản đồ mê cung và sức. Màn xe goòng giữ nguyên cách chơi, kỷ lục cũ là của nó.
+
+Thứ tự: thử dáng chạy; tách phần chung; chơi được với hình tạm; chủ dự án chơi thử luật; vẽ cảnh và các đoạn phim; tiếng và lời. Sau đoạn thử, ước tính 8-10 ảnh, khoảng 0,5 USD, cần chủ dự án nâng `MAX_IMAGES`. Khi xong, cân nhắc nâng chuyển động màn xe goòng theo cùng cách.
