@@ -1,7 +1,8 @@
 import type { Flow } from './flow'
 import type { Track } from './sim/track'
+import { bump, counter, isCalm, play, pop } from './motion'
 import { hintKey } from './render/hint'
-import { MAP_START, mapNodes } from './render/way'
+import { MAP_DRAW_MS, MAP_START, mapNodes } from './render/way'
 import { UI } from './text'
 
 export interface Hud {
@@ -25,7 +26,14 @@ export function createHud(screen: HTMLElement): Hud {
   const result = make('result')
   const bubble = make('bubble')
   const way = make('way', 'div')
-  title.textContent = UI.title
+  title.replaceChildren(
+    ...UI.title.split(' ').map((word, i) => {
+      const el = document.createElement('span')
+      el.textContent = word
+      el.style.setProperty('--i', String(i))
+      return el
+    }).flatMap((el, i) => (i ? [' ', el] : [el])),
+  )
   fork.textContent = UI.fork
   hint.setAttribute('aria-hidden', 'true')
 
@@ -38,13 +46,45 @@ export function createHud(screen: HTMLElement): Hud {
     el.style.top = `${y / 2.4}%`
     return el
   }
+  score.textContent = '0'
+  const countScore = counter((n) => { score.textContent = String(n) }, 350)
+  const total = document.createElement('span')
+  const record = document.createElement('span')
+  record.className = 'record'
+  result.append(total, record)
+  const writeTotal = (n: number) => { total.textContent = `${UI.score}: ${n}` }
+  writeTotal(0)
+  const countTotal = counter(writeTotal, 900)
+
+  /** What was just earned floats up beside the score. */
+  let points = 0
+  const earn = (now: number) => {
+    const more = now - points
+    points = now
+    countScore(now)
+    if (more <= 0) return
+    bump(score)
+    if (isCalm()) return
+    const el = document.createElement('span')
+    el.className = 'gain'
+    el.textContent = `+${more}`
+    el.setAttribute('aria-hidden', 'true')
+    el.addEventListener('animationend', () => el.remove())
+    screen.append(el)
+  }
+
   let drawn: unknown = null
   const drawWay = (track: Track) => {
     if (drawn === track) return
     drawn = track
     way.replaceChildren(
       label('start', UI.start, MAP_START.x + 14, MAP_START.y + 12),
-      ...mapNodes(track.forks).map(({ x, y }, i) => label('number', String(i + 1), x, y)),
+      ...mapNodes(track.forks).map(({ x, y }, i, all) => {
+        const el = label('number', String(i + 1), x, y)
+        // Each number jumps as the red line gets to it. It is readable before that.
+        el.style.animationDelay = `${(i / all.length) * MAP_DRAW_MS}ms`
+        return el
+      }),
     )
   }
 
@@ -57,18 +97,31 @@ export function createHud(screen: HTMLElement): Hud {
     sync(flow, words) {
       const { scene, ride, save } = flow
       const riding = scene === 'RIDING'
-      show(title, scene === 'IDLE' ? UI.title : null)
-      show(score, riding ? String(ride!.score) : null)
+      title.hidden = scene !== 'IDLE'
+      score.hidden = !riding
+      if (riding) earn(ride!.score)
       show(lag, riding ? `${UI.lag} ${ride!.opts.delayMs}` : null)
       show(fork, riding && ride!.switchDir ? `${UI.fork} ${ride!.nextFork + 1}/${ride!.track.forks.length}` : null)
       way.hidden = scene !== 'MAP'
       if (scene === 'MAP') drawWay(ride!.track)
       show(hint, hintKey(flow))
+      const spoken = words !== null && (bubble.hidden || bubble.textContent !== words)
       show(bubble, words)
-      if (bubble.dataset.scene !== scene) bubble.dataset.scene = scene
+      // Words on their way out stay where they were said.
+      if (words !== null && bubble.dataset.scene !== scene) bubble.dataset.scene = scene
+      if (spoken) pop(bubble)
       const best = save.best[save.delay]
-      const summary = `${UI.score}: ${ride?.score ?? 0}\n${flow.newBest ? UI.newBest : `${UI.best}: ${best}`}`
-      show(result, scene === 'RESULT' ? summary : null)
+      const over = scene === 'RESULT'
+      if (over) {
+        const line = flow.newBest ? UI.newBest : `${UI.best}: ${best}`
+        if (record.textContent !== line) {
+          record.textContent = line
+          if (!result.hidden) play(record, [{ transform: 'translateY(-60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260)
+        }
+        record.classList.toggle('new', flow.newBest)
+      }
+      result.hidden = !over
+      countTotal(over ? ride!.score : 0)
     },
   }
 }

@@ -3,9 +3,12 @@ import { FALL_MS, KNOCKS_MS, LEAD_MS, LIVES } from '../sim/config'
 import type { Ride } from '../sim/ride'
 import type { Track } from '../sim/track'
 import { drawArt, drawBackdrop, type ArtId } from './art'
+import type { Fx } from './director'
+import { back, easeOut, span } from './ease'
+import { drawBursts, drawConfetti, drawGlitter, drawLostLamp, drawRays, drawRush } from './effects'
 import { drawGlass } from './glass'
 import { drawCart, drawMine, drawRide, halo } from './mine'
-import { MAP_START, MAP_STEP, mapNodes } from './way'
+import { MAP_START, MAP_STEP, MAP_DRAW_MS, mapNodes, routeUpTo } from './way'
 
 type G = CanvasRenderingContext2D
 const W = 320
@@ -14,54 +17,78 @@ const H = 240
 export interface View {
   flow: Flow
   shake: number
+  fx: Fx
   reducedMotion: boolean
 }
 
-export function render(g: G, { flow, shake, reducedMotion }: View): void {
+export function render(g: G, { flow, shake, fx, reducedMotion }: View): void {
   g.save()
   if (shake > 0 && !reducedMotion) {
     g.translate(Math.round(Math.sin(shake * 40) * 4 * shake), Math.round(Math.cos(shake * 31) * 3 * shake))
   }
   const { scene, sceneMs, ride } = flow
+  /** The clock of whatever only moves for show. */
+  const show = reducedMotion ? 60000 : sceneMs
   const beat = (ms: number) => (reducedMotion ? 0 : Math.floor(sceneMs / ms))
   switch (scene) {
     case 'IDLE':
     case 'DIALING':
       // The mine is already there, behind the snow of a tv without a signal.
-      drawMine(g, 0, LEAD_MS[0])
-      noise(g, reducedMotion ? 0 : Math.floor(performance.now() / 80))
+      drawMine(g, reducedMotion ? 0 : performance.now() * 0.25, LEAD_MS[0])
+      snow(g, reducedMotion ? 0 : performance.now())
       break
     case 'ON_AIR':
       drawMine(g, 0, LEAD_MS[0])
-      drawCart(g, 92, 146)
-      drawArt(g, beat(220) % 2 ? 'wave1' : 'wave0', 206, 208, 1, 'bottom')
+      drawCart(g, 92 - 200 * (1 - easeOut(span(show, 80, 520))), 146)
+      drawArt(g, beat(220) % 2 ? 'wave1' : 'wave0', 206, 208 + 190 * (1 - back(span(show, 260, 480))), 1, 'bottom')
       break
     case 'MAP':
-      map(g, ride!.track)
+      map(g, ride!.track, show, reducedMotion)
       break
     case 'RIDING':
       if (ride!.status === 'falling') fall(g, ride!, reducedMotion)
       else riding(g, ride!, reducedMotion)
+      if (!reducedMotion) {
+        drawBursts(g, fx)
+        drawLostLamp(g, fx)
+      }
       break
     case 'TREASURE':
       drawBackdrop(g, 'treasure')
+      if (!reducedMotion) drawRays(g, W / 2, 34, sceneMs)
       halo(g, W / 2, 34, 74 + (beat(250) % 2) * 4, 1)
       // Jumps now and then, feet off the stone.
       if (beat(250) % 4 === 3) drawArt(g, 'win1', W / 2, 158, 1, 'bottom')
-      else drawArt(g, 'win0', W / 2, 164, 1, 'bottom')
+      else drawArt(g, 'win0', W / 2, 164 + 170 * (1 - back(span(show, 0, 520))), 1, 'bottom')
+      if (!reducedMotion) drawGlitter(g, sceneMs, ['#ffd400', '#fff6c2'])
       break
     case 'KNOCK_SCREEN':
+      if (!reducedMotion) jolt(g, sceneMs)
       drawMine(g, ride!.trackMs, LEAD_MS[0])
       drawArt(g, `knock${knockFrame(sceneMs, reducedMotion)}` as ArtId, W / 2 + 6, 22)
       drawGlass(g, sceneMs, reducedMotion)
       break
     case 'RESULT':
-      drawBackdrop(g, ride!.status === 'finished' ? 'treasure' : 'abyss')
+      drawBackdrop(g, ride!.status === 'finished' ? 'treasure' : 'abyss', reducedMotion ? 0 : Math.sin(sceneMs / 2600) * 7, reducedMotion ? 0 : Math.cos(sceneMs / 3100) * 5)
       g.fillStyle = 'rgb(12 12 20 / 0.72)'
       g.fillRect(0, 0, W, H)
+      if (reducedMotion) break
+      if (flow.newBest) drawConfetti(g, sceneMs)
+      else drawGlitter(g, sceneMs, ['#7fb9bb', '#8d8f9c'], 14)
       break
   }
+  // Every cut between scenes is a flick of the channel.
+  const flick = 1 - span(sceneMs, 0, FLICK_MS)
+  if (!reducedMotion && flick > 0 && (scene === 'MAP' || scene === 'TREASURE' || scene === 'RESULT')) snow(g, sceneMs, flick)
   g.restore()
+}
+
+/** The whole picture jumps under his fist. */
+function jolt(g: G, ms: number): void {
+  const last = KNOCKS_MS.filter((at) => ms >= at).at(-1)
+  const force = last === undefined ? 0 : 1 - span(ms, last, 150)
+  const hard = last === KNOCKS_MS[KNOCKS_MS.length - 1] ? 2 : 1
+  if (force) g.translate(Math.round(-3 * hard * force), Math.round(2 * hard * force))
 }
 
 function knockFrame(ms: number, still: boolean): number {
@@ -70,7 +97,19 @@ function knockFrame(ms: number, still: boolean): number {
   return Math.floor(ms / 160) % 2 ? 3 : 2
 }
 
-/** Tv snow. The same tick gives the same picture. */
+const FLICK_MS = 220
+
+/** Tv snow, with the bright bar that rolls over a picture without a signal. */
+function snow(g: G, ms: number, strength = 1): void {
+  g.save()
+  g.globalAlpha = strength
+  noise(g, Math.floor(ms / 80))
+  g.fillStyle = 'rgb(190 200 220 / 0.09)'
+  g.fillRect(0, (ms / 9) % (H + 80) - 60, W, 44)
+  g.restore()
+}
+
+/** The same tick gives the same picture. */
 function noise(g: G, tick: number): void {
   g.fillStyle = 'rgb(20 23 32 / 0.74)'
   g.fillRect(0, 0, W, H)
@@ -90,7 +129,7 @@ function riding(g: G, ride: Ride, still: boolean): void {
   drawRide(g, ride, LEAD_MS[segment], segment, still)
 
   // Into the dark behind a fork, then the eyes get used to it.
-  const since = segment > 0 ? trackMs - track.forks[segment - 1].at : Infinity
+  const since = segment > 0 ? trackMs - track.forks[segment - 1].at : still ? Infinity : trackMs / 2
   if (since < 300) {
     g.fillStyle = `rgb(5 7 12 / ${1 - since / 300})`
     g.fillRect(-8, -8, W + 16, H + 16)
@@ -112,6 +151,7 @@ function fall(g: G, ride: Ride, still: boolean): void {
     drawArt(g, 'fall0', 168, 80)
     return
   }
+  drawRush(g, t * FALL_MS)
   g.save()
   g.imageSmoothingEnabled = false
   g.translate(132 + 40 * t, 84 + 190 * t * t)
@@ -126,14 +166,15 @@ function fall(g: G, ride: Ride, still: boolean): void {
 
 const RIGHT_WAY = '#b3202c'
 
-function map(g: G, track: Track): void {
+/** The whole way is there from the start, pale; the red line then shows how to read it. */
+function map(g: G, track: Track, ms: number, still: boolean): void {
   drawBackdrop(g, 'map')
   g.lineWidth = 5
   g.lineJoin = 'round'
   g.lineCap = 'round'
   const { x: startX, y: startY } = MAP_START
   let [x, y] = [startX, startY]
-  const way = [[x, y + 10], [x, y]]
+  const way: [number, number][] = [[x, y + 10], [x, y]]
   const arrows: [number, number, number][] = []
   for (const node of mapNodes(track.forks)) {
     const { sign } = node
@@ -149,12 +190,29 @@ function map(g: G, track: Track): void {
     way.push([x, node.y - MAP_STEP.y * 0.6], [x, y])
   }
   g.setLineDash([])
+  const line = (points: [number, number][]) => {
+    g.beginPath()
+    points.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py)))
+    g.stroke()
+  }
+  g.strokeStyle = 'rgb(179 32 44 / 0.4)'
+  line(way)
   g.strokeStyle = RIGHT_WAY
-  g.beginPath()
-  way.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py)))
-  g.stroke()
+  const drawn = routeUpTo(way, span(ms, 0, MAP_DRAW_MS))
+  line(drawn)
   g.fillStyle = RIGHT_WAY
-  for (const [ax, ay, sign] of arrows) path(g, [[ax + sign * 12, ay], [ax, ay - 8], [ax, ay + 8]])
-  halo(g, x, y - 14, 26, 0.7)
+  arrows.forEach(([ax, ay, sign], i) => {
+    const s = back(span(ms, ((i + 0.6) / arrows.length) * MAP_DRAW_MS, 260))
+    if (s > 0) path(g, [[ax + sign * 12 * s, ay], [ax, ay - 8 * s], [ax, ay + 8 * s]])
+  })
+  if (!still && ms > MAP_DRAW_MS) {
+    // Then a light keeps running along it, again and again.
+    const [px, py] = routeUpTo(way, ((ms - MAP_DRAW_MS) % 1300) / 1300).at(-1)!
+    g.fillStyle = '#fff6e0'
+    g.beginPath()
+    g.arc(px, py, 4, 0, Math.PI * 2)
+    g.fill()
+  }
+  halo(g, x, y - 14, still ? 26 : 26 + Math.sin(ms / 180) * 3, 0.7)
   drawArt(g, 'gem', x, y + 4, 1, 'bottom')
 }

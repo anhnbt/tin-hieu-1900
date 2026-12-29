@@ -1,6 +1,7 @@
-import type { Ride } from '../sim/ride'
+import { chosenDir, pendingAction, type Pose, type Ride } from '../sim/ride'
 import type { Item } from '../sim/track'
 import { drawArt, textures, type ArtId } from './art'
+import { chance, easeOut, span } from './ease'
 import { project } from './project'
 import { paintTunnel, VIEW } from './tunnel'
 
@@ -25,12 +26,6 @@ function makeCanvas(w: number, h: number): { canvas: HTMLCanvasElement; g: G } {
   canvas.width = w
   canvas.height = h
   return { canvas, g: canvas.getContext('2d')! }
-}
-
-/** Always the same number between 0 and 1 for the same place in the mine. */
-function chance(n: number, salt: number): number {
-  const x = Math.imul(n * 374761393 + salt * 668265263, 1274126177)
-  return ((x ^ (x >>> 15)) >>> 0) / 2 ** 32
 }
 
 /** A halo in rings, not a smooth one. */
@@ -138,6 +133,8 @@ function drawItem(g: G, item: Item, ms: number, frame: number): void {
     default: {
       const side = item.kind === 'left' ? -1 : 1
       const [id, reach, top]: [ArtId, number, number] = beam ? ['sideBeam', 82, 14] : ['sideRock', 87, 60]
+      // Once more further out: its cut edge must not show when the view sways.
+      if (s > 0.6) drawArt(g, id, x + side * (reach + 16) * s, y - top * s, s, 'top', side > 0)
       drawArt(g, id, x + side * reach * s, y - top * s, s, 'top', side > 0)
     }
   }
@@ -147,9 +144,10 @@ function drawItem(g: G, item: Item, ms: number, frame: number): void {
 function drawFork(g: G, ride: Ride, ms: number, lead: number): void {
   const { scale: s, x, y } = project(ms, lead)
   const top = y - 118 * s
+  const way = chosenDir(ride)
   drawArt(g, 'fork', x, top, s)
   for (const side of [-1, 1]) {
-    const lit = ride.switchDir === (side < 0 ? 'left' : 'right')
+    const lit = way === (side < 0 ? 'left' : 'right')
     const mx = x + side * OPENING * s
     // The rails run on over the threshold.
     g.strokeStyle = lit ? '#c9b98f' : '#5a5550'
@@ -201,6 +199,19 @@ export function poseFrame(r: Pick<Ride, 'pose' | 'from' | 'poseSince' | 'timeMs'
   return { name: half ? 'leanHalf' : 'lean', side: shown === 'left' ? -1 : 1 }
 }
 
+const LEAN_PX = { lean: 22, leanHalf: 9 } as Partial<Record<ArtId, number>>
+
+/** Where the driver will be once the line has delivered the last press. */
+function ghost(g: G, ride: Ride): void {
+  const next = pendingAction(ride)
+  if (!next || next === ride.pose || ride.status !== 'riding') return
+  const { name, side } = poseFrame({ status: 'riding', pose: next, from: next, poseSince: -HALF_POSE_MS, timeMs: 0 })
+  g.save()
+  g.globalAlpha = 0.45
+  drawArt(g, name, 160 + side * (LEAN_PX[name] ?? 0), 218, 1, 'bottom', side > 0)
+  g.restore()
+}
+
 function driver(g: G, ride: Ride, frame: number): void {
   // Pale after a blow, as one picture: the driver must not show through the cart.
   const pale = ride.status === 'riding' && ride.timeMs < ride.safeUntil
@@ -209,7 +220,7 @@ function driver(g: G, ride: Ride, frame: number): void {
   if (pale) a.clearRect(0, 0, 320, 260)
   const { name, side } = poseFrame(ride)
   const rattle = ride.status === 'riding' ? frame % 2 : 0
-  const lean = side * (name === 'lean' ? 22 : 9)
+  const lean = side * (LEAN_PX[name] ?? 9)
   const jolt = ride.status === 'stalled' ? [0, 3, -2, 1][frame % 4] : 0
   drawCart(a, 160 + Math.sign(lean) * 2 + jolt, 174 + rattle, () => drawArt(a, name, 160 + lean + jolt, 218 - rattle, 1, 'bottom', side > 0))
   if (!pale) return
@@ -217,6 +228,16 @@ function driver(g: G, ride: Ride, frame: number): void {
   g.globalAlpha = 0.65
   g.drawImage(actor!.canvas, 0, 0)
   g.restore()
+}
+
+const sideOf = (pose: Pose) => (pose === 'left' ? -1 : pose === 'right' ? 1 : 0)
+
+/** The eye goes along a little with the driver. */
+function sway(g: G, r: Ride): void {
+  const t = easeOut(span(r.timeMs, r.poseSince, 240))
+  const mix = (from: number, to: number) => from + (to - from) * t
+  const dip = (pose: Pose) => (pose === 'duck' ? 3 : 0)
+  g.translate(Math.round(-9 * mix(sideOf(r.from), sideOf(r.pose))), Math.round(-mix(dip(r.from), dip(r.pose))))
 }
 
 export function drawRide(g: G, ride: Ride, lead: number, segment: number, still: boolean): void {
@@ -227,14 +248,16 @@ export function drawRide(g: G, ride: Ride, lead: number, segment: number, still:
   const frame = still ? 0 : Math.floor(timeMs / 120)
 
   g.save()
-  const turning = forkMs !== null && forkMs < TURN_MS && ride.switchDir !== null
+  if (!still) sway(g, ride)
+  const way = forkMs === null ? null : chosenDir(ride)
+  const turning = forkMs !== null && forkMs < TURN_MS && way !== null
   if (turning) {
     // Drive into the chosen opening.
     const turn = (1 - forkMs / TURN_MS) ** 2
     const zoom = 1 + 0.5 * turn
     g.translate(160, 130)
     g.scale(zoom, zoom)
-    g.translate(-160 + (ride.switchDir === 'left' ? 74 : -74) * turn, -130)
+    g.translate(-160 + (way === 'left' ? 74 : -74) * turn, -130)
   }
   tunnel(g, trackMs, lead, forkMs, turning)
   const things = scenery(g, trackMs, lead, until)
@@ -248,6 +271,7 @@ export function drawRide(g: G, ride: Ride, lead: number, segment: number, still:
   dust(g, trackMs, lead, until)
   g.restore()
 
+  ghost(g, ride)
   driver(g, ride, frame)
   for (const t of things) if (t.ms < 0) t.draw()
 }

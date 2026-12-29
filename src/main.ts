@@ -4,11 +4,13 @@ import { dialCue } from './dial'
 import { call, createFlow, pause, press, release, setDelay, stepFlow, type FlowEvent } from './flow'
 import { createHud } from './hud'
 import { actionOf, bindInput, PHONE_KEYS, type PhoneKey } from './input'
+import { bump, isCalm, play } from './motion'
 import { loadArt } from './render/art'
 import { createDirector } from './render/director'
 import { hintKey } from './render/hint'
 import { render } from './render/scenes'
 import { DELAYS, KNOCKS_MS, STEP_MS, type DelayId } from './sim/config'
+import { pendingAction } from './sim/ride'
 import { makeRng } from './sim/rng'
 import { loadSave, writeSave } from './storage'
 import { DELAY_NAMES, KEY_LABELS, UI } from './text'
@@ -18,12 +20,13 @@ const app = $<HTMLElement>('#app')
 const tv = $<HTMLElement>('#tv')
 const keypad = $<HTMLElement>('#keypad')
 const notice = $<HTMLElement>('#notice')
+const canvas = $<HTMLCanvasElement>('#tv canvas')
+const tx = $<HTMLElement>('#tx')
+tx.textContent = UI.tx
 const callButton = $<HTMLButtonElement>('#call')
 const delaySelect = $<HTMLSelectElement>('#delay')
 const muteButton = $<HTMLButtonElement>('#mute')
 const pressOnceButton = $<HTMLButtonElement>('#press-once')
-
-await loadArt()
 
 const testMode = import.meta.env.DEV ? new URLSearchParams(location.search).get('test') : null
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32)
@@ -33,7 +36,6 @@ const sound = createSound()
 sound.setMuted(flow.save.muted)
 const director = createDirector(makeRng(testMode === null ? randomSeed() : 1))
 const hud = createHud($('#screen'))
-const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 /* ---------- the page around the picture ---------- */
 
@@ -42,13 +44,13 @@ const LETTERS: Partial<Record<PhoneKey, string>> = {
   '2': 'ABC', '3': 'DEF', '4': 'GHI', '5': 'JKL', '6': 'MNO', '7': 'PQRS', '8': 'TUV', '9': 'WXYZ',
 }
 keypad.setAttribute('aria-label', UI.keypad)
-keypad.innerHTML = PHONE_KEYS.map((k) => {
+keypad.innerHTML = PHONE_KEYS.map((k, i) => {
   const action = actionOf(k)
   const label = action ? KEY_LABELS[action] : `${KEY_LABELS.other} ${k}`
   const mark = action
     ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ARROW[action]}"/></svg>`
     : `<small aria-hidden="true">${LETTERS[k] ?? ''}</small>`
-  return `<button type="button" data-key="${k}" aria-label="${label}"${action ? ' class="main"' : ''}><b>${k}</b>${mark}</button>`
+  return `<button type="button" data-key="${k}" style="--i:${i}" aria-label="${label}"${action ? ' class="main"' : ''}><b>${k}</b>${mark}</button>`
 }).join('')
 
 tv.setAttribute('aria-label', UI.screen)
@@ -65,8 +67,9 @@ function setAttr(el: Element, name: string, value: string): void {
   if (el.getAttribute(name) !== value) el.setAttribute(name, value)
 }
 
+let showing = flow.scene
 function syncPage(): void {
-  const { scene, paused, save } = flow
+  const { scene, paused, save, ride } = flow
   const between = scene === 'IDLE' || scene === 'RESULT'
   setAttr(app, 'data-scene', scene)
   setAttr(app, 'data-paused', String(paused))
@@ -81,7 +84,19 @@ function syncPage(): void {
   setAttr(pressOnceButton, 'aria-pressed', String(save.pressOnce))
   hud.sync(flow, director.bubble)
   const hinted = hintKey(flow)
-  for (const k of ['4', '6', '8'] as const) keyButton(k).classList.toggle('hinted', k === hinted)
+  // A press shows at once that it is on its way; the bar on the key is full when it arrives.
+  const sent = scene === 'RIDING' && ride && !paused ? pendingAction(ride) : null
+  if (sent) keypad.style.setProperty('--lag', `${ride!.opts.delayMs}ms`)
+  for (const k of ['4', '6', '8'] as const) {
+    const { classList } = keyButton(k)
+    classList.toggle('hinted', k === hinted)
+    classList.toggle('sending', sent !== null && sent === actionOf(k))
+  }
+  tx.classList.toggle('busy', sent !== null)
+  if (showing === scene) return
+  showing = scene
+  // The tube warms up: a line that opens into the picture.
+  if (scene === 'ON_AIR') play(canvas, [{ transform: 'scale(1, .01)', filter: 'brightness(4)' }, { transform: 'scale(1, .01)', filter: 'brightness(4)', offset: 0.25 }, { transform: 'none', filter: 'none' }], 420, 'ease-out')
 }
 
 /* ---------- what the player does ---------- */
@@ -90,8 +105,6 @@ for (const type of ['pointerdown', 'pointerup', 'click', 'keydown']) {
   window.addEventListener(type, () => sound.unlock(), { capture: true })
 }
 
-const tx = $<HTMLElement>('#tx')
-tx.textContent = UI.tx
 let txTimer = 0
 function blinkTx(): void {
   tx.classList.add('on')
@@ -122,21 +135,26 @@ bindInput(keypad, tv, {
 callButton.addEventListener('click', () => {
   callButton.blur()
   call(flow)
+  syncPage()
 })
 delaySelect.addEventListener('change', () => {
   setDelay(flow, delaySelect.value as DelayId)
+  syncPage()
+  bump(delaySelect, 1.04)
   writeSave(flow.save)
 })
 muteButton.addEventListener('click', () => {
   flow.save.muted = !flow.save.muted
   sound.setMuted(flow.save.muted)
-  writeSave(flow.save)
   syncPage()
+  bump(muteButton)
+  writeSave(flow.save)
 })
 pressOnceButton.addEventListener('click', () => {
   flow.save.pressOnce = !flow.save.pressOnce
-  writeSave(flow.save)
   syncPage()
+  bump(pressOnceButton, 1.08)
+  writeSave(flow.save)
 })
 // A clicked button must not keep the keyboard: Space would press it again in the tunnel.
 for (const button of [muteButton, pressOnceButton]) {
@@ -209,7 +227,7 @@ function advance(ms: number): void {
   syncPage()
 }
 
-const g = $<HTMLCanvasElement>('#tv canvas').getContext('2d')!
+const g = canvas.getContext('2d')!
 let last = performance.now()
 let owed = 0
 function frame(now: number): void {
@@ -219,10 +237,13 @@ function frame(now: number): void {
   const steps = Math.floor(owed / STEP_MS)
   owed -= steps * STEP_MS
   if (testMode === null || testMode === 'live') advance(steps * STEP_MS)
-  render(g, { flow, shake: director.shake, reducedMotion: calm.matches })
+  render(g, { flow, shake: director.shake, fx: director.fx, reducedMotion: isCalm() })
   requestAnimationFrame(frame)
 }
 syncPage()
+// The phone is there at once and the call button works; the picture follows as soon as it is unpacked.
+await loadArt()
+last = performance.now()
 requestAnimationFrame(frame)
 
 if (testMode !== null) Object.assign(window, { __game: { flow, advance } })

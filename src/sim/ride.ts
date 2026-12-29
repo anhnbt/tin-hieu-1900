@@ -110,6 +110,15 @@ export function clearInputs(r: Ride): void {
   strike(r, 'sit', r.timeMs)
 }
 
+const pressesOnLine = (r: Ride) => r.line.filter(({ input }) => input.type === 'down').map(({ input }) => input.action)
+
+/** What the player pressed last, while the line has not delivered it yet. */
+export const pendingAction = (r: Ride): Action | null => pressesOnLine(r).at(-1) ?? null
+
+/** The way the cart will take. A press still on the line counts: the line is late, not the player. */
+export const chosenDir = (r: Ride): Side | null =>
+  pressesOnLine(r).filter((a) => a !== 'duck').at(-1) ?? r.switchDir
+
 /** After a pause: time to press again what the pause took off the line. */
 export function resumeRide(r: Ride): void {
   r.safeUntil = Math.max(r.safeUntil, r.timeMs + r.opts.delayMs + RESUME_GRACE_MS)
@@ -203,9 +212,7 @@ function passFork(r: Ride, events: RideEvent[]): void {
     events.push({ type: 'forkSeen', index: r.nextFork })
   }
   if (r.trackMs < fork.at) return
-  // A press still on the line was made in time: the line is late, not the player.
-  const late = r.line.filter(({ input }) => input.type === 'down' && input.action !== 'duck').at(-1)
-  const right = (late?.input.action ?? r.switchDir) === fork.correct
+  const right = chosenDir(r) === fork.correct
   const index = r.nextFork++
   r.switchDir = null
   if (right) {

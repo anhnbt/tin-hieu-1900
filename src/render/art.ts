@@ -59,8 +59,8 @@ export async function loadArt(): Promise<void> {
 }
 
 /** Fills the screen, with a little over the edges for shaking. */
-export function drawBackdrop(g: CanvasRenderingContext2D, id: BackdropId): void {
-  g.drawImage(backdrops[id], -8, -6)
+export function drawBackdrop(g: CanvasRenderingContext2D, id: BackdropId, dx = 0, dy = 0): void {
+  g.drawImage(backdrops[id], Math.round(dx) - 8, Math.round(dy) - 6)
 }
 
 /**

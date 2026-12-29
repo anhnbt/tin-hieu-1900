@@ -163,6 +163,17 @@ Toàn bộ chữ nằm trong một file `src/text.ts`.
 - Va chạm rung hình ngắn; máy bật giảm chuyển động thì không rung, không nhấp nháy, sọc đứng yên.
 - Âm thanh tạo bằng code: tiếng phím DTMF chuẩn, chuông, bánh xe lạch cạch nhanh dần, va chạm, vàng, rơi, gõ kính, kính vỡ. Chỉ mở sau lần bấm đầu tiên. Có nút tắt tiếng, trình duyệt nhớ lựa chọn.
 
+### 8.1 Chuyển động và phản hồi tức thì
+
+Ngày 2026-12-29 chủ dự án yêu cầu mọi màn đều có chuyển động và giao diện phản hồi ngay khi bấm. [Chủ] Cách làm bên dưới là đề xuất.
+
+- **Bấm là thấy ngay, luật trễ giữ nguyên.** Khi lệnh còn trên đường dây: phím có vạch chạy đầy dần, đèn TX sáng, bóng mờ của Tư Lò hiện ở tư thế sắp tới. Va chạm vẫn chỉ tính theo tư thế thật.
+- **Ngã rẽ:** đường vừa bấm sáng lên ngay và xe chạy vào đúng đường đó, vì luật 6.4 tính theo lúc bấm.
+- Nút gọi, đường truyền, tắt tiếng, "Bấm một lần" đổi ngay lúc bấm. Bàn phím hiện trước khi hình giải nén xong.
+- **Bản đồ:** cả đường đúng hiện nhạt ngay từ đầu để không mất giây nào để nhớ, nét đỏ đậm chạy theo trong 1,4 giây.
+- Mỗi cảnh có chuyển động lúc vào, lúc ra và khi có sự kiện. Phần HTML chỉ dùng `transform` và `opacity` cho chuyển động liên tục.
+- Máy bật giảm chuyển động: không có chuyển động trang trí nào; vạch, bóng mờ và đường đã chọn vẫn hiện, đứng yên.
+
 ## 9. Đồ họa: pixel retro
 
 Ngày 2026-12-29 chủ dự án chọn phong cách A (`assets/concept/a-pixel-view.jpg`) và cấp key Google để vẽ. [Chủ] Mục này thay kế hoạch cũ để code vẽ vách hầm và Codex vẽ từng hình rời.
