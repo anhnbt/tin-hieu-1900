@@ -3,6 +3,7 @@ import { open } from './helpers'
 
 test('every sound plays in a real browser without breaking the studio', async ({ page }) => {
   await open(page)
+  test.skip(!(await page.evaluate(() => 'AudioContext' in window)), 'WebKit for Windows has no Web Audio: check on a real iPhone')
   const result = await page.evaluate(async () => {
     const { createSound } = (await import('/src/audio.ts' as string)) as typeof import('../src/audio')
     const ctx = new AudioContext()

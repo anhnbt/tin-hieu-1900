@@ -2,8 +2,13 @@ import './style.css'
 import { createSound, type SoundName } from './audio'
 import { dialCue } from './dial'
 import { call, createFlow, pause, press, release, setDelay, stepFlow, type FlowEvent } from './flow'
+import { createHud } from './hud'
 import { actionOf, bindInput, PHONE_KEYS, type PhoneKey } from './input'
+import { createDirector } from './render/director'
+import { hintKey } from './render/hint'
+import { render } from './render/scenes'
 import { DELAYS, STEP_MS, type DelayId } from './sim/config'
+import { makeRng } from './sim/rng'
 import { loadSave, writeSave } from './storage'
 import { DELAY_NAMES, KEY_LABELS, UI } from './text'
 
@@ -23,6 +28,9 @@ const flow = createFlow(loadSave(), testMode === null ? randomSeed : () => 1)
 
 const sound = createSound()
 sound.setMuted(flow.save.muted)
+const director = createDirector(makeRng(testMode === null ? randomSeed() : 1))
+const hud = createHud($('#screen'))
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 /* ---------- the page around the picture ---------- */
 
@@ -68,6 +76,9 @@ function syncPage(): void {
   setAttr(muteButton, 'aria-label', save.muted ? UI.unmute : UI.mute)
   setAttr(muteButton, 'data-muted', String(save.muted))
   setAttr(pressOnceButton, 'aria-pressed', String(save.pressOnce))
+  hud.sync(flow, director.bubble)
+  const hinted = hintKey(flow)
+  for (const k of ['4', '6', '8'] as const) keyButton(k).classList.toggle('hinted', k === hinted)
 }
 
 /* ---------- what the player does ---------- */
@@ -76,10 +87,20 @@ for (const type of ['pointerdown', 'pointerup', 'click', 'keydown']) {
   window.addEventListener(type, () => sound.unlock(), { capture: true })
 }
 
+const tx = $<HTMLElement>('#tx')
+tx.textContent = UI.tx
+let txTimer = 0
+function blinkTx(): void {
+  tx.classList.add('on')
+  clearTimeout(txTimer)
+  txTimer = window.setTimeout(() => tx.classList.remove('on'), 140)
+}
+
 bindInput(keypad, tv, {
   down(key) {
     keyButton(key).classList.add('down')
     sound.key(key)
+    blinkTx()
     navigator.vibrate?.(25)
     press(flow, actionOf(key))
   },
@@ -119,6 +140,10 @@ const EVENT_SOUNDS: Partial<Record<FlowEvent['type'], SoundName>> = {
 }
 
 function onEvent(e: FlowEvent): void {
+  const before = director.bubble
+  director.onEvent(e, flow)
+  const operator = flow.scene === 'DIALING' || flow.scene === 'RESULT'
+  if (director.bubble && director.bubble !== before && !operator) sound.play('babble')
   const name = EVENT_SOUNDS[e.type]
   if (name) sound.play(name)
   if (e.type !== 'scene') return
@@ -153,6 +178,7 @@ function advance(ms: number): void {
   for (let t = 0; t < ms; t += STEP_MS) {
     stepFlow(flow).forEach(onEvent)
     dial()
+    if (!flow.paused) director.tick(STEP_MS)
   }
   syncWheels()
   syncPage()
@@ -168,8 +194,7 @@ function frame(now: number): void {
   const steps = Math.floor(owed / STEP_MS)
   owed -= steps * STEP_MS
   if (testMode === null || testMode === 'live') advance(steps * STEP_MS)
-  g.fillStyle = '#10141f'
-  g.fillRect(0, 0, 320, 240)
+  render(g, { flow, shake: director.shake, reducedMotion: calm.matches })
   requestAnimationFrame(frame)
 }
 syncPage()
