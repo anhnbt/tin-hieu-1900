@@ -64,3 +64,7 @@ Claude tạo bằng Nano Banana 3 của Google (`gemini-nano-banana-3`, 2K) qua 
 ## Thử chuyển động đà điểu, 2026-12-29
 
 Nano Banana 3 qua `tools/nano_banana.py`, 2 ảnh, tổng đã dùng 20 trên 20. Ảnh mẫu: `a-pixel`, `tulo_ref_a`. Lời nhắc ở `assets/ostrich/prompts/`: `parts` (bộ phận con rối), `camel` (4 nét mặt lạc đà). `tools/build_ostrich_art.py` cắt thành `src/art/ostrich.webp`.
+
+## Hình mẫu đà điểu, 2026-12-30
+
+Nano Banana 3, chủ dự án nâng hạn mức lên 30. `key-side`: đúng nhân vật, sai góc, giữ làm chuẩn. `key-back`: vẽ lại từ phía sau theo `key-side`, chờ duyệt. Bộ đếm 23 trên 30, trong đó một lượt tính cho lệnh hỏng, không ra ảnh.
