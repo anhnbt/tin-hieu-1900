@@ -146,7 +146,8 @@ export function createHud(screen: HTMLElement): Hud {
       const spoken = words !== null && (bubble.hidden || bubble.textContent !== words)
       show(bubble, words)
       // Words on their way out stay where they were said.
-      const place = reading ? 'MAP' : scene
+      // In the fall his face is where the words would be, so they stand below.
+      const place = reading ? 'MAP' : inMine && ride!.status === 'falling' ? 'FALLING' : scene
       if (words !== null && bubble.dataset.scene !== place) bubble.dataset.scene = place
       if (spoken) pop(bubble)
       const best = bestOf(flow)[save.delay]

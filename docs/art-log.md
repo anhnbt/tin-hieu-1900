@@ -75,6 +75,11 @@ Sau khi duyệt: `run` (8 hình dáng chạy, mẫu `key-back`), `trees` (6 lo�
 
 4 ảnh Nano Banana 3, lời nhắc ở `assets/ostrich/prompts/props.txt`, `films.txt` và `assets/rope/prompts/sheet.txt`, `tree.txt`. Bộ đếm: 30 trên 30. Thay hết hình tạm vẽ bằng code của màn đà điểu.
 
-## 2026-12-30: cảnh rơi vực bằng sprite sheet
+## 2026-12-30: cảnh rơi vực, từ sprite sheet sang rối khớp
 
-Chủ dự án thấy hình còn tĩnh, muốn mỗi động tác có nhiều khung hình thật. Tờ đầu tiên: 12 khung rơi vực, `assets/ride/prompts/fall-sheet.txt`, cắt bằng `tools/build_moves_art.py`, nhịp ở `src/render/timeline.ts`. Bộ đếm: 31 trên 60. Bỏ hai hình rơi, hình treo và hình cái ô cũ khỏi game.
+Chủ dự án thấy hình còn tĩnh. Đã thử hai cách:
+
+1. Tờ 12 khung (`assets/ride/prompts/fall-sheet.txt`): vẫn giật, vì các dáng cách nhau xa. Tờ khung chuyển tiếp (`fall-between.txt`) gần như chép lại dáng cũ. Tờ bơi (`swim-sheet.txt`) bị dịch vụ vẽ từ chối. Không dùng cả ba.
+2. Rối cắt rời (`puppet.txt`): 4 nét mặt, thân, tay, chân, khăn, mũ, xe. Cắt bằng `tools/build_puppet_art.py`, khớp ở `src/render/puppet.ts`, chuyển động ở `src/render/fall-moves.ts`. Đang dùng cách này; các động tác khác của bác dùng lại được bộ rối này, không cần vẽ thêm.
+
+Bộ đếm: 34 trên 60. Bỏ hai hình rơi, hình treo và hình cái ô cũ khỏi game.

@@ -9,10 +9,9 @@ import { drawBursts, drawConfetti, drawGlitter, drawLostLamp, drawRays, drawRush
 import { drawForest } from './forest'
 import { drawTree, type ClimbView } from './climb'
 import { drawGlass } from './glass'
-import { drawMove } from './moves'
+import { drawFall } from './fall'
 import { drawCart, drawMine, drawRide, halo } from './mine'
 import type { RunView } from './run'
-import { FALL_LINE, frameAt } from './timeline'
 import { MAP_START, MAP_STEP, MAP_DRAW_MS, mapNodes, routeUpTo } from './way'
 
 type G = CanvasRenderingContext2D
@@ -206,7 +205,13 @@ function fall(g: G, ride: Ride, still: boolean): void {
   if (t > 0) drawRush(g, since)
   const bob = still || t > 0 ? 0 : Math.sin(since / 90) * 2
   const flutter = t > 0 ? Math.sin(since / 47) * 1.5 : 0
-  drawMove(g, 'fall', still ? 2 : frameAt(FALL_LINE, since), W / 2 + 6 + flutter, 134 + bob + 60 * t * t - 14 * Math.sin(t * Math.PI), Math.sin(t * 5) * 0.12, 1.12 - 0.5 * t * t)
+  g.save()
+  g.translate(W / 2 + flutter, 150 + bob + 46 * t * t - 14 * Math.sin(t * Math.PI))
+  g.rotate(Math.sin(t * 5) * 0.08)
+  const size = 1 - 0.42 * t * t
+  g.scale(size, size)
+  drawFall(g, still ? 900 : since)
+  g.restore()
 }
 
 /* ---------- the map ---------- */

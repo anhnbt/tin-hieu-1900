@@ -11,7 +11,7 @@ import { createDirector } from './render/director'
 import { loadForest } from './render/forest'
 import { litKeys } from './render/hint'
 import { loadParts } from './render/parts'
-import { loadMoves } from './render/moves'
+import { loadPuppet } from './render/puppet'
 import { createRunView } from './render/run'
 import { render } from './render/scenes'
 import { DELAYS, KNOCKS_MS, STEP_MS, TIMING, type DelayId } from './sim/config'
@@ -300,7 +300,7 @@ function frame(now: number): void {
 }
 syncPage()
 // The phone is there at once and the call button works; the picture follows as soon as it is unpacked.
-await Promise.all([loadArt(), loadParts(), loadForest(), loadTree(), loadMoves(), testMode === null ? null : recorded])
+await Promise.all([loadArt(), loadParts(), loadForest(), loadTree(), loadPuppet(), testMode === null ? null : recorded])
 last = performance.now()
 requestAnimationFrame(frame)
 

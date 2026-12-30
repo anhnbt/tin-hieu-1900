@@ -62,8 +62,8 @@ export const LINES = {
   keyHash: ['Phím thăng à? Bác hát toàn giọng trầm!'],
   operator: ['Tổng đài 1900 xin nghe. Mời bạn giữ máy!', 'Bạn là người gọi thứ... nhất. Và duy nhất!'],
   onAir: ['A lô! Nghe rõ không cháu? Lên xe nào!', 'Lên sóng rồi à? Râu bác có lệch không?'],
-  map: ['Nhìn kỹ đường đỏ nhé, bác không mở lại đâu!', 'Bản đồ bác tự vẽ đấy. Đẹp không? Nhớ chưa?'],
-  enter: ['Bám chắc nhé cháu!', 'Tối thui à, cháu nhìn giùm bác!', 'Xe này phanh hỏng rồi, yên tâm nhé!'],
+  map: ['Nhìn kỹ đường đỏ, bác không mở lại đâu!', 'Bản đồ bác tự vẽ đấy. Đẹp không? Nhớ chưa?'],
+  enter: ['Bám chắc vào, cháu ơi!', 'Tối thui à, cháu nhìn giùm bác!', 'Xe này phanh hỏng rồi, cứ yên tâm!'],
   chat: [
     'Hầm này bác đào đấy. Đào nhầm!',
     'Cháu lái êm ghê, bác suýt ngủ!',
@@ -73,7 +73,7 @@ export const LINES = {
     'Bác không sợ. Răng nó tự run đấy!',
   ],
   proud: ['Né như múa thế! Dạy bác với!', 'Ghê chưa! Hàng xóm mà thấy nhỉ!'],
-  again: ['Lại nó! Cháu ghét bác à?', 'Hai lần rồi đấy, bác có đếm nhé!'],
+  again: ['Lại nó! Cháu ghét bác à?', 'Hai lần rồi đấy, bác có đếm!'],
   hitSide: ['Ui da, cái vai bác!', 'Nghiêng người chứ cháu!', 'Đá này quen quen, hôm qua cũng nó!'],
   hitTop: ['Cốp! May có cái mũ!', 'Cúi xuống chứ cháu ơi!', 'Ơ, sao ban ngày cháu ạ!'],
   practice: ['Đường dây chậm lắm, bấm sớm lên cháu!'],
@@ -84,7 +84,7 @@ export const LINES = {
   fall: ['Ô bé quááááá!', 'Bác ghét độ caooooo!', 'Bác đã bảo nhìn kỹ bản đồ màaaa!'],
   lastLife: ['Còn mỗi cái đèn này thôi đấy!'],
   knock: ['Cốc cốc! Có ai ở nhà không?', 'Này! Bác gọi cháu đấy!'],
-  smash: ['Ối! Vỡ tivi rồi. Đừng mách mẹ nhé!', 'Không phải bác! Nó tự vỡ đấy!', 'Chết! Tivi này trả góp chưa xong...'],
+  smash: ['Ối! Vỡ tivi rồi. Đừng mách mẹ!', 'Không phải bác! Nó tự vỡ đấy!', 'Chết! Tivi này trả góp chưa xong...'],
   knockDelay: ['Lêu lêu! Bấm sớm hơn chút đi!', 'Lêu lêu! Cháu ngủ quên à?', 'Lêu lêu! Mẹ gọi ăn cơm rồi hả?'],
   knockCable: ['Lêu lêu! Mạng nhanh thế mà trượt!', 'Lêu lêu! Cháu ngủ quên à?'],
   treasure: ['Đèn Trời đây rồi! Cháu giỏi quá!'],
@@ -132,8 +132,8 @@ export const LINES = {
   climbHigh: ['Thấy trăng rồi! Sắp tới nơi rồi cháu!'],
   climbGoal: ['Tới ngọn rồi! Để bác xoay ăng-ten!'],
   climbOops: ['Có sóng rồi! Ơ, toàn quảng cáo thế!'],
-  runBye: ['Gọi lại đi, bác chưa thua đâu nhé!'],
-  bye: ['Cảm ơn bạn đã gọi. Hẹn gặp lại!', 'Cước cuộc gọi đã tính cho hàng xóm!', 'Cả tổng đài vừa cười xong. Gọi lại nhé!'],
+  runBye: ['Gọi lại đi, bác đã thua đâu!'],
+  bye: ['Cảm ơn bạn đã gọi. Hẹn gặp lại!', 'Cước cuộc gọi đã tính cho hàng xóm!', 'Cả tổng đài vừa cười xong. Mời bạn gọi lại!'],
 } satisfies Record<string, string[]>
 
 /** What the player has earned the right to be called. */
