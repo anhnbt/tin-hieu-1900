@@ -18,11 +18,8 @@ export function hintKey(f: Flow): PhoneKey | null {
   return null
 }
 
-const WAY_KEY = { left: '4', up: '2', right: '6' } as const
-
-/** Every key worth pressing now, for the phone to light up. */
+/** Every key that gets him out of the way of a practice obstacle now. */
 export function litKeys(f: Flow): PhoneKey[] {
-  if (f.scene === 'MENU') return ['1', '2', '3']
   if (f.scene === 'CLIMBING' && !f.paused) {
     const c = f.climb!
     const row = c.rows[c.nextRow]
@@ -35,7 +32,6 @@ export function litKeys(f: Flow): PhoneKey[] {
     const key = hintKey(f)
     return key ? [key] : []
   }
-  if (run.status === 'junction') return [...run.maze.junctions[run.leg].exits.map((d) => WAY_KEY[d]), '0']
   const row = run.legs[run.leg][run.nextRow]
   const wait = row ? row.at - run.opts.delayMs - run.legMs : 0
   if (run.status !== 'running' || !row?.practice || row.block !== run.lane || wait < 0 || wait > 1300) return []

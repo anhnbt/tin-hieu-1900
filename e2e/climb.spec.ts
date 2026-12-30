@@ -2,16 +2,15 @@ import { expect, test, type Page } from '@playwright/test'
 import { SCENE_MS } from '../src/flow'
 import { CLIMB } from '../src/sim/climb'
 import { UI } from '../src/text'
-import { advance, hold, key, open, root } from './helpers'
+import { advance, open, root, sign, swipe, tap } from './helpers'
 
-const tap = async (page: Page, k: string) => { await hold(page, k); await page.mouse.up() }
 const rope = (page: Page) => page.evaluate(() => window.__game.flow.climb!.rope)
 
 async function toClimb(page: Page): Promise<void> {
   await page.locator('#delay').selectOption('cable')
   await page.locator('#call').click()
   await advance(page, 2510)
-  await tap(page, '3')
+  await sign(page, '3').click()
   await advance(page, 10)
   await expect(root(page)).toHaveAttribute('data-scene', 'CLIMBING')
 }
@@ -40,9 +39,7 @@ test('from rope to rope by key and by swipe, up to the aerial, with a record of 
   expect(await rope(page)).toBe(0)
   const tv = (await page.locator('#tv').boundingBox())!
   for (let i = 0; i < 2; i++) {
-    await page.mouse.move(tv.x + 100, tv.y + 120)
-    await page.mouse.down()
-    await page.mouse.move(tv.x + 170, tv.y + 120, { steps: 4 })
+    await swipe(page, tv.x + 100, tv.y + 120, 70, 0)
     await page.mouse.up()
     await advance(page, 400)
   }
@@ -55,6 +52,24 @@ test('from rope to rope by key and by swipe, up to the aerial, with a record of 
   await open(page)
   expect(await page.evaluate(() => window.__game.flow.save.bestClimb.cable)).toBe(CLIMB.finish + 3 * CLIMB.perLife)
   expect(errors).toEqual([])
+})
+
+test('one slow swipe is one leap, and never first the wrong way', async ({ page }) => {
+  await open(page)
+  await toClimb(page)
+  await page.evaluate(() => { window.__game.flow.climb!.rows.length = 0 })
+  const presses = await page.evaluate(async () => {
+    const send = (type: string, dx: number) => document.querySelector('canvas')!.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch', button: 0, clientX: 60 + dx, clientY: 300 }))
+    for (const wait of [150, 400]) {
+      send('pointerdown', 0)
+      await new Promise((done) => setTimeout(done, wait))
+      send('pointermove', 40)
+      send('pointerup', 40)
+    }
+    return window.__game.flow.presses
+  })
+  // The second finger rested so long that it had already pressed: that stands.
+  expect(presses).toEqual(['right', 'left'])
 })
 
 test('every animal has its film, and the last lamp ends at the window', async ({ page }) => {
@@ -79,13 +94,13 @@ test('every animal has its film, and the last lamp ends at the window', async ({
   expect(errors).toEqual([])
 })
 
-test('the practice animals light up the keys that lead away', async ({ page }) => {
+test('the practice animals show the ways that lead away', async ({ page }) => {
   await open(page)
   await toClimb(page)
   await advance(page, 1700)
-  await expect(key(page, '4')).toHaveClass(/hinted/)
-  await expect(key(page, '6')).toHaveClass(/hinted/)
+  await expect(page.locator('#hint-left')).toBeVisible()
+  await expect(page.locator('#hint-right')).toBeVisible()
   await tap(page, '4')
   await advance(page, 50)
-  await expect(key(page, '4')).not.toHaveClass(/hinted/)
+  await expect(page.locator('#hint-left')).toBeHidden()
 })

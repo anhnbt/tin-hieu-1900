@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { SCENE_MS } from '../src/flow'
 import { UI } from '../src/text'
-import { advance, hold, key, open, root } from './helpers'
+import { advance, open, root, sign, tap } from './helpers'
 
 const KEY = { left: '4', up: '2', right: '6' } as const
 const run = (page: Page) => page.evaluate(() => {
@@ -12,21 +12,20 @@ const until = (page: Page, status: string) => page.evaluate((s) => {
   const g = window.__game
   for (let i = 0; i < 3000 && g.flow.run!.status !== s; i++) g.advance(10)
 }, status)
-const tap = async (page: Page, k: string) => { await hold(page, k); await page.mouse.up() }
 
 async function toRun(page: Page, bare = true): Promise<void> {
   await page.locator('#delay').selectOption('cable')
   await page.locator('#call').click()
   await advance(page, 2510)
   await expect(root(page)).toHaveAttribute('data-scene', 'MENU')
-  await tap(page, '2')
+  await sign(page, '2').click()
   await advance(page, 10)
   await expect(root(page)).toHaveAttribute('data-scene', 'RUNNING')
   if (bare) await until(page, 'running')
   if (bare) await page.evaluate(() => window.__game.flow.run!.legs.forEach((l) => { l.length = 0 }))
 }
 
-test('the whole way to the juice stand on the real keys, and its own record', async ({ page }) => {
+test('the whole way to the juice stand with a finger on the tv, and its own record', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(String(e)))
   await open(page)
@@ -38,7 +37,6 @@ test('the whole way to the juice stand on the real keys, and its own record', as
     for (const [d, k] of Object.entries(KEY)) {
       const there = (junction.exits as string[]).includes(d)
       await expect(page.locator(`#exits [data-sign="${k}"]`)).toBeVisible({ visible: there })
-      await expect(key(page, k)).toHaveClass(there ? /hinted/ : /^(?!.*hinted)/)
     }
     await tap(page, KEY[junction.correct])
     await until(page, 'running')

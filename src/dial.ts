@@ -15,6 +15,9 @@ const CUES: [number, DialCue][] = [
   [1800, { ring: true }],
 ]
 
+/** The digits dialled so far, for the tv to show. */
+export const dialled = (sceneMs: number): string => KEYS.filter(([t]) => t < sceneMs).map(([, k]) => k).join(' ')
+
 /** What the phone does by itself in the step that brings the dialling scene to `sceneMs`. */
 export function dialCue(sceneMs: number): DialCue | undefined {
   return CUES.find(([t]) => t === sceneMs - STEP_MS)?.[1]

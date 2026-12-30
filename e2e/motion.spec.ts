@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { advance, hold, key, open, pose, root, toRide } from './helpers'
+import { advance, hold, open, pose, root, toRide } from './helpers'
 
 /** Has the picture changed since the last look? One step of colour is Chrome moving the canvas off the graphics chip. */
 const changed = (page: Page) => page.evaluate(async () => {
@@ -12,20 +12,21 @@ const changed = (page: Page) => page.evaluate(async () => {
 })
 const running = (page: Page) => page.evaluate(() => document.getAnimations().length)
 
-test('a press shows on the key at once, and until the line has delivered it', async ({ page }) => {
+test('a press shows on the tv at once, and until the line has delivered it', async ({ page }) => {
   await open(page)
   await toRide(page)
   await advance(page, 700)
   await changed(page)
   await hold(page, '4')
   await advance(page, 10)
-  await expect(key(page, '4')).toHaveClass(/sending/)
+  await expect(page.locator('#sent')).toBeVisible()
+  await expect(page.locator('#sent')).toHaveAttribute('data-way', 'left')
   await expect(page.locator('#tx')).toHaveClass(/busy/)
   expect(await pose(page)).toBe('sit')
   expect(await changed(page)).toBe(true)
   await advance(page, 400)
   expect(await pose(page)).toBe('left')
-  await expect(key(page, '4')).not.toHaveClass(/sending/)
+  await expect(page.locator('#sent')).toBeHidden()
   await expect(page.locator('#tx')).not.toHaveClass(/busy/)
 })
 
@@ -36,10 +37,10 @@ test('the call button acts before the clock moves', async ({ page }) => {
   await expect(page.locator('#call')).toBeHidden()
 })
 
-test('the phone is on the page before the pictures are ready', async ({ page }) => {
+test('the tv is on the page before the pictures are ready', async ({ page }) => {
   await page.addInitScript(() => { HTMLImageElement.prototype.decode = () => new Promise(() => {}) })
   await page.goto('/?test')
-  await expect(key(page, '#')).toBeVisible()
+  await expect(page.locator('#tv')).toBeVisible()
   await page.locator('#call').click()
   await expect(root(page)).toHaveAttribute('data-scene', 'DIALING')
 })

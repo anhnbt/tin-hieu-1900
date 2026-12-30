@@ -40,19 +40,13 @@ test('the road never jumps when he speeds up', () => {
   }
 })
 
-describe('the phone lights up', () => {
-  test('all three games in the menu', () => {
-    const f = createFlow(DEFAULT_SAVE(), () => 5)
-    expect(litKeys(f)).toEqual([])
-    f.scene = 'MENU'
-    expect(litKeys(f)).toEqual(['1', '2', '3'])
-  })
-
-  test('the ways of a junction and the map', () => {
+describe('the hints', () => {
+  test('nothing where signs already show the way', () => {
     const f = toRun()
     f.run!.status = 'junction'
-    const keys = f.run!.maze.junctions[0].exits.map((d) => ({ left: '4', up: '2', right: '6' })[d])
-    expect(litKeys(f)).toEqual([...keys, '0'])
+    expect(litKeys(f)).toEqual([])
+    f.scene = 'MENU'
+    expect(litKeys(f)).toEqual([])
   })
 
   test('the key that saves him from a practice row, early enough for the line', () => {

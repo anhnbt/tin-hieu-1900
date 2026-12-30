@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { UI } from '../src/text'
+import { HOW, UI } from '../src/text'
 import { advance, open, root, toRide } from './helpers'
 
 const errors = new WeakMap<Page, string[]>()
@@ -42,6 +42,7 @@ test('the way in', async ({ page }) => {
   await shot(page, 'idle')
   await page.locator('#call').click()
   await advance(page, 1200)
+  await expect(page.locator('#dial')).toHaveText('1 9 0 0')
   await shot(page, 'dialing')
   await advance(page, 1500)
   await expect(root(page)).toHaveAttribute('data-scene', 'MENU')
@@ -60,8 +61,8 @@ test('practice shows the key to press', async ({ page }) => {
   await toRide(page)
   const at = await page.evaluate(() => window.__game.flow.ride!.track.items[0].at)
   await rideTo(page, at - 700)
-  await expect(page.locator('#hint')).toHaveText('6')
-  await expect(page.locator('[data-key="6"]')).toHaveClass(/hinted/)
+  await expect(page.locator('#hint-right')).toHaveText(HOW[test.info().project.name === 'iphone' ? 'touch' : 'keys'].right)
+  await expect(page.locator('#hint-left')).toBeHidden()
   await shot(page, 'hint')
 })
 

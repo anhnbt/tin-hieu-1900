@@ -1,6 +1,7 @@
 import type { Action } from './sim/ride'
 import type { RunAction } from './sim/run'
 
+/** The keys of a phone. None is drawn: they are what a touch, an arrow or a digit stands for, and how it sounds. */
 export const PHONE_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'] as const
 export type PhoneKey = (typeof PHONE_KEYS)[number]
 
@@ -13,20 +14,35 @@ export const wayOf = (key: PhoneKey): RunAction | null => WAYS[key] ?? null
 export interface InputSink {
   down(key: PhoneKey): void
   up(key: PhoneKey): void
+  /** Does holding on mean something now? If not, every press counts by itself and none can be taken back. */
+  holds(): boolean
   /** A computer key that is no phone key: enough for "press any key". */
   other(): void
-  /** A touch on the tv that was no swipe. */
-  touchTv(): void
 }
 
 const ARROWS: Record<string, PhoneKey> = { ArrowLeft: '4', ArrowRight: '6', ArrowDown: '8', ArrowUp: '2' }
 const SWIPE_PX = 24
+/** A finger that moved less than this is resting. */
+const REST_PX = 8
+/** So long a touch waits to see whether it becomes a swipe. */
+export const REST_MS = 90
+/** Where a press counts by itself there is no hurry to know: most fingers have let go or swiped by then. */
+const LONG_REST_MS = 250
 
 const isAnyKey = (k: string) => k.length === 1 || ['Enter', 'Escape', 'Backspace'].includes(k)
 const isPhoneKey = (k: string): k is PhoneKey => (PHONE_KEYS as readonly string[]).includes(k)
 
-/** Fingers, swipes and computer keys all end up as phone keys going down and up. */
-export function bindInput(keypad: HTMLElement, tv: HTMLElement, sink: InputSink): void {
+/** A slow swipe may first pass for a resting finger. So long after the touch it can still correct that. */
+const CORRECT_MS = 300
+
+interface Touch { x: number; y: number; dx: number; dy: number; timer: number; since: number }
+
+/**
+ * Touches anywhere on the page and computer keys all end up as phone keys going down and up.
+ * A touch on the left or right half of the picture steers that way, a swipe goes where it points,
+ * and both last until the finger lets go.
+ */
+export function bindInput(screen: HTMLElement, sink: InputSink): void {
   /** What each finger or computer key is holding. */
   const held = new Map<string, PhoneKey>()
   const down = (source: string, key: PhoneKey) => {
@@ -40,46 +56,56 @@ export function bindInput(keypad: HTMLElement, tv: HTMLElement, sink: InputSink)
     held.delete(source)
     sink.up(key)
   }
-  const tap = (key: PhoneKey) => {
-    sink.down(key)
-    sink.up(key)
+
+  /** Fingers that have not swiped, or not said yet what they want. */
+  const touches = new Map<number, Touch>()
+  const forget = (id: number) => {
+    clearTimeout(touches.get(id)?.timer)
+    touches.delete(id)
+  }
+  const decide = (id: number, key: PhoneKey) => {
+    forget(id)
+    if (held.get(`pointer${id}`) === key) return
+    up(`pointer${id}`)
+    down(`pointer${id}`, key)
+  }
+  const side = (x: number): PhoneKey => {
+    const box = screen.getBoundingClientRect()
+    return x < box.x + box.width / 2 ? '4' : '6'
   }
 
-  keypad.addEventListener('pointerdown', (e) => {
-    const button = (e.target as Element).closest<HTMLElement>('[data-key]')
-    const key = button?.dataset.key
-    if (!button || !key || !isPhoneKey(key) || e.button !== 0) return
-    button.setPointerCapture(e.pointerId)
-    down(`pointer${e.pointerId}`, key)
-  })
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
-    keypad.addEventListener(type, (e) => up(`pointer${e.pointerId}`))
-  }
-  keypad.addEventListener('click', (e) => {
-    // Enter, Space or a screen reader: a click that no finger made.
-    const key = (e.target as Element).closest<HTMLElement>('[data-key]')?.dataset.key
-    if (e.detail === 0 && key && isPhoneKey(key)) tap(key)
-  })
-  keypad.addEventListener('contextmenu', (e) => e.preventDefault())
-
-  const swipes = new Map<number, { x: number; y: number }>()
-  tv.addEventListener('pointerdown', (e) => {
-    if (!(e.target as Element).closest('button')) swipes.set(e.pointerId, { x: e.clientX, y: e.clientY })
+  window.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || (e.target as Element).closest?.('button, select')) return
+    // The mouse may let go outside the window.
+    if (e.pointerType === 'mouse') document.documentElement.setPointerCapture(e.pointerId)
+    const touch: Touch = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, timer: 0, since: performance.now() }
+    touch.timer = window.setTimeout(() => {
+      if (Math.hypot(touch.dx, touch.dy) < REST_PX) down(`pointer${e.pointerId}`, side(touch.x))
+    }, sink.holds() ? REST_MS : LONG_REST_MS)
+    touches.set(e.pointerId, touch)
   })
   window.addEventListener('pointermove', (e) => {
-    const from = swipes.get(e.pointerId)
-    if (!from) return
-    const dx = e.clientX - from.x
-    const dy = e.clientY - from.y
+    const touch = touches.get(e.pointerId)
+    if (!touch) return
+    const dx = (touch.dx = e.clientX - touch.x)
+    const dy = (touch.dy = e.clientY - touch.y)
     if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return
-    swipes.delete(e.pointerId)
-    if (Math.abs(dx) > Math.abs(dy)) tap(dx < 0 ? '4' : '6')
-    else tap(dy > 0 ? '8' : '2')
+    if (held.has(`pointer${e.pointerId}`) && (!sink.holds() || performance.now() - touch.since > CORRECT_MS)) return forget(e.pointerId)
+    if (Math.abs(dx) > Math.abs(dy)) decide(e.pointerId, dx < 0 ? '4' : '6')
+    else decide(e.pointerId, dy > 0 ? '8' : '2')
   })
   window.addEventListener('pointerup', (e) => {
-    if (swipes.delete(e.pointerId)) sink.touchTv()
+    const touch = touches.get(e.pointerId)
+    if (touch) decide(e.pointerId, held.get(`pointer${e.pointerId}`) ?? side(touch.x))
+    up(`pointer${e.pointerId}`)
   })
-  window.addEventListener('pointercancel', (e) => swipes.delete(e.pointerId))
+  window.addEventListener('pointercancel', (e) => {
+    forget(e.pointerId)
+    up(`pointer${e.pointerId}`)
+  })
+  window.addEventListener('contextmenu', (e) => {
+    if ((e as PointerEvent).pointerType !== 'mouse') e.preventDefault()
+  })
 
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest?.('select')) return
@@ -96,6 +122,7 @@ export function bindInput(keypad: HTMLElement, tv: HTMLElement, sink: InputSink)
   window.addEventListener('keyup', (e) => up(e.code))
   window.addEventListener('blur', () => {
     for (const source of [...held.keys()]) up(source)
-    swipes.clear()
+    for (const { timer } of touches.values()) clearTimeout(timer)
+    touches.clear()
   })
 }

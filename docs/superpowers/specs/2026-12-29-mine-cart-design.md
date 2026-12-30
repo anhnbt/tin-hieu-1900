@@ -4,6 +4,8 @@ Trạng thái: chủ dự án đã duyệt ngày 2026-12-29.
 
 Ký hiệu nguồn: **[Chủ]** là điều chủ dự án đã nói. **[Tài liệu]** lấy từ `game_design_document_retro_tv_runner.md`. **[Đề xuất]** là lựa chọn của Claude, sửa được. Chỗ nào khác tài liệu cũ thì theo file này.
 
+**Thay đổi ngày 2026-12-30 (chủ dự án yêu cầu):** không vẽ bàn phím điện thoại nữa. Chạm nửa trái, nửa phải, hoặc vuốt ở bất kỳ đâu trên trang; máy tính dùng phím mũi tên hoặc phím số. Gợi ý, lệnh đang trên đường dây và lúc quay số hiện trên tivi. Phần này thay mọi câu dưới đây nói về bàn phím trên màn hình.
+
 ## 1. Mục đích
 
 - Ai muốn ôn lại tuổi thơ xem và chơi Hugo trên tivi thì chơi. [Chủ]

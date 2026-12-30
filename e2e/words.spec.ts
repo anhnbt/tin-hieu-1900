@@ -30,11 +30,11 @@ for (const width of [360, 430]) {
   })
 }
 
-test('the key hint leaves the middle of the tunnel free', async ({ page }) => {
+test('the hint leaves the middle of the tunnel free', async ({ page }) => {
   await open(page)
   await toRide(page)
   await advance(page, 1900)
-  const hint = (await page.locator('#hint').boundingBox())!
+  const hint = (await page.locator('#hint-right').boundingBox())!
   const screen = (await page.locator('#screen').boundingBox())!
-  expect(hint.x).toBeGreaterThan(screen.x + screen.width * 0.7)
+  expect(hint.x).toBeGreaterThan(screen.x + screen.width * 0.6)
 })

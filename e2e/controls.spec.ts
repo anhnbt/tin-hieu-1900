@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { UI } from '../src/text'
-import { advance, hold, key, open, pose, root, toRide } from './helpers'
+import { advance, hold, open, pose, root, swipe, tap, toRide } from './helpers'
 
 const SIZES = [[390, 664], [360, 640], [430, 932], [1280, 800], [844, 390]] as const
 
@@ -14,17 +14,17 @@ test.describe('layout', () => {
         return [e.scrollHeight - innerHeight, e.scrollWidth - innerWidth]
       })
       expect(Math.max(...over)).toBeLessThanOrEqual(0)
-      for (const box of [page.locator('#tv'), page.locator('#delay'), page.locator('#call'), key(page, '1'), key(page, '#')]) {
+      for (const box of [page.locator('#tv'), page.locator('#delay'), page.locator('#call'), page.locator('#mute'), page.locator('#press-once')]) {
         const b = (await box.boundingBox())!
         expect(b.x).toBeGreaterThanOrEqual(0)
         expect(b.y).toBeGreaterThanOrEqual(0)
         expect(b.x + b.width).toBeLessThanOrEqual(width)
         expect(b.y + b.height).toBeLessThanOrEqual(height)
       }
-      const k = (await key(page, '4').boundingBox())!
-      expect(Math.min(k.width, k.height)).toBeGreaterThanOrEqual(44)
       const tv = (await page.locator('#tv canvas').boundingBox())!
       expect(tv.width / tv.height).toBeCloseTo(4 / 3, 1)
+      // Nothing takes room from the picture any more: it fills the page one way or the other.
+      expect(Math.max(tv.width / width, tv.height / height)).toBeGreaterThan(0.8)
     })
   }
 })
@@ -45,7 +45,7 @@ test.describe('in the tunnel', () => {
     await toRide(page)
   })
 
-  test('phone key 4 leans left after the line delay and lets go on release', async ({ page }) => {
+  test('a finger resting on the left half leans left after the line delay and lets go on release', async ({ page }) => {
     await hold(page, '4')
     await advance(page, 390)
     expect(await pose(page)).toBe('sit')
@@ -58,7 +58,7 @@ test.describe('in the tunnel', () => {
     expect(await pose(page)).toBe('sit')
   })
 
-  test('sliding off a key still lets go', async ({ page }) => {
+  test('sliding off the tv still lets go', async ({ page }) => {
     await hold(page, '8')
     await advance(page, 1100)
     expect(await pose(page)).toBe('duck')
@@ -68,8 +68,34 @@ test.describe('in the tunnel', () => {
     expect(await pose(page)).toBe('sit')
   })
 
+  test('there is no keypad, and below the tv is as good as on it', async ({ page }) => {
+    await expect(page.locator('#keypad')).toHaveCount(0)
+    await page.mouse.click(8, page.viewportSize()!.height - 8)
+    await advance(page, 420)
+    expect(await pose(page)).toBe('left')
+  })
+
+  test('a swipe lasts as long as the finger stays', async ({ page }) => {
+    await hold(page, '8')
+    await advance(page, 1500)
+    expect(await pose(page)).toBe('duck')
+    await page.mouse.up()
+    await advance(page, 420)
+    expect(await pose(page)).toBe('sit')
+  })
+
+  test('a swipe that starts slowly still ducks', async ({ page }) => {
+    await page.evaluate(() => {
+      const send = (type: string, dy: number) => document.querySelector('canvas')!.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch', button: 0, clientX: 200, clientY: 200 + dy }))
+      send('pointerdown', 0)
+      return new Promise<void>((done) => setTimeout(() => { send('pointermove', 40); done() }, 150))
+    })
+    await advance(page, 1100)
+    expect(await pose(page)).toBe('duck')
+  })
+
   test('key 5 beeps but does nothing', async ({ page }) => {
-    await key(page, '5').click()
+    await page.keyboard.press('5')
     await advance(page, 500)
     expect(await pose(page)).toBe('sit')
   })
@@ -97,15 +123,21 @@ test.describe('in the tunnel', () => {
   })
 
   for (const [name, dx, dy, expected] of [
-    ['left', -60, 5, 'left'], ['right', 60, -5, 'right'], ['down', 4, 60, 'duck'], ['up', 0, -60, 'sit'], ['a tap', 5, 5, 'sit'],
+    ['left', -60, 5, 'left'], ['right', 60, -5, 'right'], ['down', 4, 60, 'duck'], ['up', 0, -60, 'sit'],
   ] as const) {
     test(`swiping ${name} on the tv gives ${expected}`, async ({ page }) => {
       const tv = (await page.locator('#tv').boundingBox())!
       const [x, y] = [tv.x + tv.width / 2, tv.y + tv.height / 2]
-      await page.mouse.move(x, y)
-      await page.mouse.down()
-      await page.mouse.move(x + dx, y + dy, { steps: 6 })
+      await swipe(page, x, y, dx, dy)
       await page.mouse.up()
+      await advance(page, 450)
+      expect(await pose(page)).toBe(expected)
+    })
+  }
+
+  for (const [k, expected] of [['4', 'left'], ['6', 'right']] as const) {
+    test(`a tap on the ${expected} half gives ${expected}`, async ({ page }) => {
+      await tap(page, k)
       await advance(page, 450)
       expect(await pose(page)).toBe(expected)
     })
@@ -119,7 +151,7 @@ test.describe('in the tunnel', () => {
     await advance(page, 1000)
     await expect(root(page)).toHaveAttribute('data-paused', 'true')
     await expect(page.locator('#notice')).toHaveText(UI.paused)
-    await key(page, '5').click()
+    await page.keyboard.press('5')
     await advance(page, 10)
     await expect(root(page)).toHaveAttribute('data-paused', 'false')
   })
@@ -146,21 +178,18 @@ test('choosing a line with the arrow keys does not steer the cart', async ({ pag
   await expect(page.locator('#delay')).toBeFocused()
 })
 
-test('two drifting thumbs neither zoom the page nor drop the keys', async ({ browser }, info) => {
+test('two drifting thumbs neither zoom the page nor let go', async ({ browser }, info) => {
   test.skip(info.project.name !== 'desktop', 'needs the Chrome touch protocol')
   const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 664 }, baseURL: 'http://127.0.0.1:5281' })
   const page = await context.newPage()
   await open(page)
   await toRide(page)
-  const middle = async (k: string) => {
-    const b = (await key(page, k).boundingBox())!
-    return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
-  }
-  const [a, b] = [await middle('4'), await middle('6')]
+  const [a, b] = [{ x: 100, y: 560 }, { x: 290, y: 560 }]
   const cdp = await context.newCDPSession(page)
   const touch = (type: 'touchStart' | 'touchMove', dx: number) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: a.x - dx, y: a.y, id: 1 }, { x: b.x + dx, y: b.y, id: 2 }] })
   await touch('touchStart', 0)
+  await page.waitForTimeout(130)
   for (let dx = 5; dx <= 40; dx += 5) await touch('touchMove', dx)
   await advance(page, 1500)
   expect(await pose(page)).toBe('right')

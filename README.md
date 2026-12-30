@@ -1,20 +1,22 @@
 # Tín Hiệu 1900
 
-Game web gợi lại trò chơi truyền hình gọi điện thập niên 2000: gọi tổng đài, chọn trò, rồi chơi bằng bàn phím điện thoại, với độ trễ của đường dây. Có ba màn: đi xe goòng, cưỡi đà điểu và leo dây.
+Game web gợi lại trò chơi truyền hình gọi điện thập niên 2000: gọi tổng đài, chọn trò, rồi điều khiển qua đường dây điện thoại, với độ trễ của đường dây. Có ba màn: đi xe goòng, cưỡi đà điểu và leo dây.
 
 **Chơi ngay: https://anhnbt.github.io/tin-hieu-1900/**
 
 ## Cách chơi
 
-Gọi tổng đài rồi bấm `1`, `2` hoặc `3` để chọn màn. Bảng dưới là của màn xe goòng. Ở màn đà điểu, `4` và `6` đổi làn; tới ngã rẽ bấm `4`, `2`, `6` để chọn đường, `0` để xem bản đồ. Ở màn leo dây, `4` và `6` chuyền dây.
+Gọi tổng đài rồi chọn màn. Trên điện thoại, chạm hoặc vuốt ở bất kỳ đâu trên trang; trên máy tính, dùng phím mũi tên hoặc phím số.
 
-| Phím điện thoại | Bàn phím máy tính | Vuốt trên tivi | Tác dụng |
-|---|---|---|---|
-| 4 | ← hoặc 4 | sang trái | Nghiêng trái, chọn nhánh trái ở ngã rẽ |
-| 6 | → hoặc 6 | sang phải | Nghiêng phải, chọn nhánh phải ở ngã rẽ |
-| 8 | ↓ hoặc 8 | xuống | Cúi |
+| Điện thoại | Máy tính | Xe goòng | Đà điểu | Leo dây |
+|---|---|---|---|---|
+| Chạm nửa trái, hoặc vuốt trái | ← hoặc 4 | Nghiêng trái, rẽ trái | Sang làn trái, rẽ trái | Chuyền dây trái |
+| Chạm nửa phải, hoặc vuốt phải | → hoặc 6 | Nghiêng phải, rẽ phải | Sang làn phải, rẽ phải | Chuyền dây phải |
+| Vuốt xuống | ↓ hoặc 8 | Cúi | | |
+| Vuốt lên, hoặc chạm biển ▲ | ↑ hoặc 2 | | Đi thẳng ở ngã rẽ | |
+| Chạm biển "Bản đồ" | 0 | | Xem bản đồ ở ngã rẽ | |
 
-- Giữ phím để giữ tư thế, hoặc bật "Bấm một lần".
+- Giữ ngón tay hoặc phím để giữ tư thế, hoặc bật "Bấm một lần".
 - Bản đồ chỉ hiện một lần trước khi vào hầm. Rẽ nhầm là rơi vực, mất 1 trong 3 mạng.
 - Lệnh tới trễ 0, 400 hoặc 750 ms tùy đường truyền, nên phải bấm sớm.
 

@@ -1,15 +1,14 @@
 import './style.css'
 import { createSound, loadRecordings, type Recordings, type SoundName } from './audio'
 import { dialCue } from './dial'
-import { call, choose, createFlow, pause, played, press, release, setDelay, stepFlow, type FlowEvent, type Game } from './flow'
-import { createHud } from './hud'
-import { actionOf, bindInput, PHONE_KEYS, wayOf, type PhoneKey } from './input'
+import { call, choose, createFlow, pause, press, release, setDelay, stepFlow, type FlowEvent, type Game } from './flow'
+import { createHud, type Sent } from './hud'
+import { actionOf, bindInput, wayOf } from './input'
 import { bump, isCalm, play } from './motion'
 import { loadArt } from './render/art'
 import { createClimbView, loadTree } from './render/climb'
 import { createDirector } from './render/director'
 import { loadForest } from './render/forest'
-import { litKeys } from './render/hint'
 import { loadParts } from './render/parts'
 import { loadPuppet } from './render/puppet'
 import { createRunView } from './render/run'
@@ -20,12 +19,11 @@ import type { ClimbEvent } from './sim/climb'
 import type { RunEvent } from './sim/run'
 import { makeRng } from './sim/rng'
 import { loadSave, writeSave } from './storage'
-import { DELAY_NAMES, KEY_LABELS, UI } from './text'
+import { DELAY_NAMES, UI } from './text'
 
 const $ = <T extends Element>(selector: string) => document.querySelector<T>(selector)!
 const app = $<HTMLElement>('#app')
 const tv = $<HTMLElement>('#tv')
-const keypad = $<HTMLElement>('#keypad')
 const notice = $<HTMLElement>('#notice')
 const canvas = $<HTMLCanvasElement>('#tv canvas')
 const tx = $<HTMLElement>('#tx')
@@ -53,20 +51,6 @@ const climbView = createClimbView((name) => sound.play(name))
 
 /* ---------- the page around the picture ---------- */
 
-const ARROW = { left: 'M15 4 7 12l8 8z', right: 'M9 4l8 8-8 8z', duck: 'M4 9h16l-8 8z' }
-const LETTERS: Partial<Record<PhoneKey, string>> = {
-  '2': 'ABC', '3': 'DEF', '4': 'GHI', '5': 'JKL', '6': 'MNO', '7': 'PQRS', '8': 'TUV', '9': 'WXYZ',
-}
-keypad.setAttribute('aria-label', UI.keypad)
-keypad.innerHTML = PHONE_KEYS.map((k, i) => {
-  const action = actionOf(k)
-  const label = action ? KEY_LABELS[action] : `${KEY_LABELS.other} ${k}`
-  const mark = action
-    ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ARROW[action]}"/></svg>`
-    : `<small aria-hidden="true">${LETTERS[k] ?? ''}</small>`
-  return `<button type="button" data-key="${k}" style="--i:${i}" aria-label="${label}"${action ? ' class="main"' : ''}><b>${k}</b>${mark}</button>`
-}).join('')
-
 tv.setAttribute('aria-label', UI.screen)
 notice.textContent = UI.paused
 delaySelect.setAttribute('aria-label', UI.line)
@@ -75,15 +59,22 @@ delaySelect.innerHTML = (Object.keys(DELAYS) as DelayId[])
   .join('')
 pressOnceButton.textContent = UI.pressOnce
 
-const keyButton = (k: PhoneKey) => $<HTMLElement>(`[data-key="${CSS.escape(k)}"]`)
-
 function setAttr(el: Element, name: string, value: string): void {
   if (el.getAttribute(name) !== value) el.setAttribute(name, value)
 }
 
+/** The press that is still on its way down the line. */
+function sentNow(): Sent | null {
+  const { scene, paused, ride, run, climb } = flow
+  if (paused) return null
+  if (scene === 'RIDING') return ride && pendingAction(ride)
+  const way = scene === 'RUNNING' ? run!.line.at(-1)?.action : scene === 'CLIMBING' ? climb!.line.at(-1)?.action : null
+  return way && way !== 'map' ? way : null
+}
+
 let showing = flow.scene
 function syncPage(): void {
-  const { scene, paused, save, ride } = flow
+  const { scene, paused, save } = flow
   const between = scene === 'IDLE' || scene === 'RESULT'
   setAttr(app, 'data-scene', scene)
   setAttr(app, 'data-game', flow.game)
@@ -97,18 +88,8 @@ function syncPage(): void {
   setAttr(muteButton, 'aria-label', save.muted ? UI.unmute : UI.mute)
   setAttr(muteButton, 'data-muted', String(save.muted))
   setAttr(pressOnceButton, 'aria-pressed', String(save.pressOnce))
-  hud.sync(flow, director.bubble)
-  const lit = litKeys(flow)
-  // A press shows at once that it is on its way; the bar on the key is full when it arrives.
-  const running = scene === 'RUNNING' && !paused
-  const climbing = scene === 'CLIMBING' && !paused
-  const sent = running ? (flow.run!.line.at(-1)?.action ?? null) : climbing ? (flow.climb!.line.at(-1)?.action ?? null) : scene === 'RIDING' && ride && !paused ? pendingAction(ride) : null
-  if (sent) keypad.style.setProperty('--lag', `${played(flow).opts.delayMs}ms`)
-  for (const k of ['0', '1', '2', '3', '4', '6', '8'] as const) {
-    const { classList } = keyButton(k)
-    classList.toggle('hinted', lit.includes(k))
-    classList.toggle('sending', sent !== null && sent === (running || climbing ? wayOf(k) : actionOf(k)))
-  }
+  const sent = sentNow()
+  hud.sync(flow, director.bubble, sent)
   tx.classList.toggle('busy', sent !== null)
   if (showing === scene) return
   showing = scene
@@ -129,9 +110,9 @@ function blinkTx(): void {
   txTimer = window.setTimeout(() => tx.classList.remove('on'), 140)
 }
 
-bindInput(keypad, tv, {
+bindInput(tv, {
+  holds: () => flow.scene === 'RIDING',
   down(key) {
-    keyButton(key).classList.add('down')
     sound.key(key)
     blinkTx()
     navigator.vibrate?.(25)
@@ -143,15 +124,11 @@ bindInput(keypad, tv, {
     if (!flow.paused) director.poke(key, flow)
   },
   up(key) {
-    keyButton(key).classList.remove('down')
     const action = actionOf(key)
     if (action) release(flow, action)
   },
   other() {
     press(flow, null)
-  },
-  touchTv() {
-    if (flow.paused) press(flow, null)
   },
 })
 hud.onKey = (key) => {
@@ -222,7 +199,6 @@ function onEvent(e: FlowEvent): void {
   if (e.scene === 'ON_AIR') sound.play('tvOn')
   if (e.scene === 'TREASURE' || e.scene === 'GOAL') sound.play('win')
   if (e.scene === 'KNOCK_SCREEN') sound.play('knock')
-  if (e.scene !== 'DIALING') for (const el of keypad.querySelectorAll('.dialled')) el.classList.remove('dialled')
   writeSave(flow.save)
 }
 
@@ -244,11 +220,7 @@ function smash(): void {
 /** The phone dials 1-9-0-0 by itself. */
 function dial(): void {
   const cue = flow.scene === 'DIALING' ? dialCue(flow.sceneMs) : undefined
-  if (cue?.down) {
-    keyButton(cue.down).classList.add('dialled')
-    sound.key(cue.down)
-  }
-  if (cue?.up) keyButton(cue.up).classList.remove('dialled')
+  if (cue?.down) sound.key(cue.down)
   if (cue?.ring) sound.play('ring')
 }
 

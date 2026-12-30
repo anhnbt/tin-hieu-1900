@@ -2,9 +2,6 @@
   --wall: #1c1712;
   --plastic: #6b4a2f;
   --plastic-dark: #3f2a1a;
-  --phone: #d9cdb4;
-  --phone-dark: #a89a7c;
-  --key: #f6efdf;
   --ink: #2b2118;
   --main: #2f6f73;
   color-scheme: light;
@@ -18,6 +15,8 @@ html, body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
+  /* The whole page steers. */
+  touch-action: none;
   background: var(--wall);
   color: var(--ink);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -27,12 +26,13 @@ button, select { font: inherit; color: inherit; }
 
 #app {
   --gap: 8px;
-  width: min(100vw, 62dvh);
+  /* As big as the height allows: the tv's frame, the switches and three gaps take 92 px. */
+  width: min(100vw, calc((100dvh - 92px) * 4 / 3 + 40px));
   height: 100dvh;
   margin: 0 auto;
   padding: max(var(--gap), env(safe-area-inset-top)) var(--gap) max(var(--gap), env(safe-area-inset-bottom));
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  align-content: center;
   gap: var(--gap);
   -webkit-user-select: none;
   user-select: none;
@@ -118,7 +118,7 @@ button, select { font: inherit; color: inherit; }
 /* ---------- words over the picture; 1cqw is 3.2 px of the 320 px picture ---------- */
 
 #screen p, #screen h1 { margin: 0; }
-#title, #score, #lag, #fork, #hint, #result, #bubble { position: absolute; z-index: 1; white-space: nowrap; }
+#title, #score, #lag, #fork, .hint, #sent, #dial, #result, #bubble { position: absolute; z-index: 1; white-space: nowrap; }
 #title {
   inset: 24% 0 auto;
   text-align: center;
@@ -153,18 +153,52 @@ button, select { font: inherit; color: inherit; }
   font-size: 4.4cqw;
 }
 #way .start { translate: 0 -50%; color: #7c1720; font-size: 4cqw; }
-#hint {
-  left: 84%;
+/* What to do about a practice obstacle, on the side to touch. */
+.hint {
   top: 30%;
-  translate: -50% 0;
-  width: 2.1em;
-  line-height: 2.1;
-  border-radius: 0.4em;
+  display: grid;
+  justify-items: center;
+  padding: 0.3em 0.6em;
+  border-radius: 0.5em;
   background: var(--main);
   box-shadow: inset 0 2px 0 #7fb9bb, 0 0 0 3px #fff;
+  font-size: 4.2cqw;
+  font-weight: 800;
+}
+.hint svg { width: 2.4em; height: 2.4em; margin: -0.3em; fill: currentColor; }
+#hint-left { left: 3%; }
+#hint-right { right: 3%; }
+#hint-duck { left: 50%; top: auto; bottom: 4%; translate: -50% 0; }
+/* A press on its way down the line. Without motion the bar is simply there until the press arrives. */
+#sent {
+  top: 60%;
+  width: 11cqw;
+  overflow: hidden;
+  border-radius: 1.6cqw;
+  background: #05070cb3;
+  color: #f4e3a8;
+}
+#sent svg { display: block; width: 8cqw; margin: 0.6cqw auto 2cqw; fill: currentColor; }
+#sent::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.6cqw;
+  background: currentColor;
+  transform-origin: left;
+  animation: fill var(--lag, 400ms) linear;
+}
+#sent[data-way='left'] { left: 3%; }
+#sent[data-way='right'] { right: 3%; }
+#sent:is([data-way='duck'], [data-way='up']) { left: 50%; top: 56%; translate: -50% 0; }
+#dial {
+  inset: 34% 0 auto;
   text-align: center;
-  font-size: 8cqw;
+  font-size: 15cqw;
   font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #f4e3a8;
+  text-shadow: 0 0.06em 0 #000;
 }
 #result { inset: 27% 0 auto; text-align: center; font-size: 7.5cqw; font-weight: 800; line-height: 1.4; }
 #bubble {
@@ -273,6 +307,7 @@ button, select { font: inherit; color: inherit; }
   display: block;
   width: 24px;
   height: 24px;
+  margin: 0 auto;
   background: currentColor;
   mask: var(--icon) center / contain no-repeat;
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9z'/%3E%3Cpath d='M15 8q4 4 0 8M18 5q7 7 0 14' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
@@ -281,68 +316,24 @@ button, select { font: inherit; color: inherit; }
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9z'/%3E%3Cpath d='m15 9 6 6m0-6-6 6' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
 }
 
-/* ---------- phone ---------- */
-
-#keypad {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(4, minmax(44px, 84px));
-  align-content: center;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 18px;
-  background: linear-gradient(var(--phone), var(--phone-dark));
-  box-shadow: inset 0 2px 0 #fff8, 0 3px 8px #0008;
-  touch-action: none;
+/* A phone held upright: thumbs rest below the tv, so the switches go above it. */
+@media (orientation: portrait) {
+  #settings { order: -1; }
 }
-#keypad button {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: var(--key);
-  box-shadow: inset 0 2px 0 #fff, 0 4px 0 #8d7f63;
-  touch-action: none;
-  cursor: pointer;
-}
-#keypad b { font-size: 26px; line-height: 1; }
-#keypad small { font-size: 11px; font-weight: 700; opacity: 0.65; }
-#keypad small:empty { display: none; }
-/* Ducking is for the tunnel. */
-#app:is([data-game='ostrich'], [data-game='rope']) #keypad [data-key='8'] { background: var(--key); color: inherit; box-shadow: inset 0 2px 0 #fff, 0 4px 0 #8d7f63; }
-#app:is([data-game='ostrich'], [data-game='rope']) #keypad [data-key='8'] svg { display: none; }
-#keypad svg { width: 24px; height: 24px; fill: currentColor; }
-#keypad .main { background: var(--main); color: #fff; box-shadow: inset 0 2px 0 #7fb9bb, 0 4px 0 #173e41; }
-#keypad .down, #keypad .dialled { transform: translateY(3px); box-shadow: inset 0 2px 4px #0006, 0 1px 0 #0008; filter: brightness(1.12); }
 
-#keypad .hinted { outline: 4px solid #fff; outline-offset: 0; }
-
-/* ---------- a phone held sideways ---------- */
+/* ---------- a phone held sideways: the switches stand beside the tv ---------- */
 
 @media (orientation: landscape) and (max-height: 500px) {
   #app {
-    width: min(100vw, 215dvh);
+    width: 100%;
     padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
-    grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
+    grid-template: auto / auto minmax(44px, 170px);
+    align-items: center;
+    justify-content: center;
   }
-  #tv { grid-row: 1 / 3; align-self: center; }
-  #screen { height: calc(100dvh - 48px); }
-}
-
-/* A press on its way down the line. Without motion the bar is simply there until the press arrives. */
-#keypad .sending::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 7px;
-  background: #f4e3a8;
-  transform-origin: left;
-  animation: fill var(--lag, 400ms) linear;
+  #tv { grid-area: 1 / 1; }
+  #screen { height: calc(100dvh - 40px); }
+  #settings { grid-area: 1 / 2; grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- motion: only transform and opacity, so that the tunnel keeps its frames ---------- */
@@ -372,31 +363,19 @@ button, select { font: inherit; color: inherit; }
 @keyframes beat { 50% { transform: scale(1.14); } }
 @keyframes hop { 40% { transform: scale(1.5); } }
 @keyframes fill { from { transform: scaleX(0); } }
-@keyframes flash { from { opacity: 0.7; } to { opacity: 0; } }
 @keyframes gain { from { opacity: 0; transform: translateY(60%) scale(0.7); } 25% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-70%); } }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The set, then the switches, then the phone. */
+  /* The set, then the switches. */
   #tv { animation: appear 0.4s ease-out backwards; }
   #settings > * { animation: appear 0.35s 0.12s ease-out backwards; transition: background-color 0.2s, color 0.2s, scale 0.25s cubic-bezier(0.3, 1.7, 0.5, 1); }
   #settings > :active:not(:disabled) { scale: 0.95; transition-duration: 0.04s; }
-  #keypad { animation: appear 0.4s 0.16s ease-out backwards; }
-  #keypad button { animation: appear 0.3s calc(0.2s + var(--i) * 25ms) ease-out backwards; transition: transform 0.28s cubic-bezier(0.3, 1.9, 0.5, 1), box-shadow 0.12s, filter 0.2s; }
-  #keypad .down, #keypad .dialled { transition-duration: 0.03s; }
-  #keypad .down::before, #keypad .dialled::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: #fff;
-    opacity: 0;
-    animation: flash 0.3s ease-out;
-  }
-  #keypad .hinted b { animation: beat 0.45s ease-in-out infinite; }
 
   #title span { display: inline-block; animation: drop-in 0.5s calc(0.25s + var(--i) * 0.11s) ease-out backwards, float 3s calc(1s + var(--i) * 0.25s) ease-in-out infinite; }
   #call { animation: pop-in 0.4s 0.15s ease-out backwards; transition: translate 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.12s; }
   #fork { transform-origin: 50% -60%; animation: drop-in 0.5s ease-out; }
-  #hint { animation: pop-in 0.3s ease-out, beat 0.45s 0.3s ease-in-out infinite; }
+  .hint { animation: pop-in 0.3s ease-out; }
+  .hint svg { animation: beat 0.45s 0.3s ease-in-out infinite; }
   #exits [data-sign], #menu [data-sign] { animation: pop-in 0.35s ease-out backwards; }
   #menu [data-sign='2'] { animation-delay: 0.12s; }
   #menu [data-sign='3'] { animation-delay: 0.24s; }
@@ -410,12 +389,12 @@ button, select { font: inherit; color: inherit; }
   #result .record.new { animation: stamp 0.5s 0.85s ease-out backwards; }
 
   /* On the way out: fade where the browser can, vanish where it cannot. */
-  #title, #score, #lag, #fork, #hint, #result, #bubble, #way, #notice, #call {
+  #title, #score, #lag, #fork, .hint, #result, #bubble, #way, #notice, #call {
     transition-property: opacity, display, translate, box-shadow;
     transition-duration: 0.16s;
     transition-behavior: allow-discrete;
   }
-  :is(#title, #score, #lag, #fork, #hint, #result, #bubble, #way, #notice, #call)[hidden] { opacity: 0; pointer-events: none; }
+  :is(#title, #score, #lag, #fork, .hint, #result, #bubble, #way, #notice, #call)[hidden] { opacity: 0; pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }

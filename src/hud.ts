@@ -1,14 +1,22 @@
 import { bestOf, played, type Flow, type Game } from './flow'
 import type { Track } from './sim/track'
-import type { PhoneKey } from './input'
+import { dialled } from './dial'
+import { actionOf, type PhoneKey } from './input'
 import { climbRankOf, rankOf, runRankOf } from './rank'
 import { bump, counter, isCalm, play, pop } from './motion'
-import { hintKey } from './render/hint'
+import { litKeys } from './render/hint'
 import { MAP_DRAW_MS, MAP_START, mapNodes } from './render/way'
-import { UI } from './text'
+import type { Action } from './sim/ride'
+import { HOW, UI } from './text'
+
+export type Sent = Action | 'up'
+
+const ARROW: Record<Sent, string> = { left: 'M15 4 7 12l8 8z', right: 'M9 4l8 8-8 8z', duck: 'M4 9h16l-8 8z', up: 'M4 15h16l-8-8z' }
+const arrow = (way: Sent) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ARROW[way]}"/></svg>`
 
 export interface Hud {
-  sync(flow: Flow, bubble: string | null): void
+  /** `sent` is the press that is still on its way down the line. */
+  sync(flow: Flow, bubble: string | null, sent: Sent | null): void
   /** The signs at a junction and the menu can be touched as well. */
   onKey: (key: PhoneKey) => void
   onChoose: (game: Game) => void
@@ -27,7 +35,17 @@ export function createHud(screen: HTMLElement): Hud {
   const score = make('score')
   const lag = make('lag')
   const fork = make('fork')
-  const hint = make('hint')
+  const dial = make('dial')
+  const how = HOW[matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys']
+  const hints = (['left', 'right', 'duck'] as const).map((action) => {
+    const el = make(`hint-${action}`)
+    el.className = 'hint'
+    el.innerHTML = arrow(action)
+    el.append(how[action])
+    return { el, action }
+  })
+  const sentMark = make('sent')
+  sentMark.setAttribute('aria-hidden', 'true')
   const result = make('result')
   const bubble = make('bubble')
   const way = make('way', 'div')
@@ -63,7 +81,6 @@ export function createHud(screen: HTMLElement): Hud {
     }).flatMap((el, i) => (i ? [' ', el] : [el])),
   )
   fork.textContent = UI.fork
-  hint.setAttribute('aria-hidden', 'true')
 
   /** Numbers on the map match the numbers on the signs in the tunnel. */
   const label = (className: string, text: string, x: number, y: number) => {
@@ -126,7 +143,7 @@ export function createHud(screen: HTMLElement): Hud {
   const self: Hud = {
     onKey: () => {},
     onChoose: () => {},
-    sync(flow, words) {
+    sync(flow, words, sent) {
       const { scene, ride, run, save } = flow
       const inMine = scene === 'RIDING'
       const riding = inMine || scene === 'RUNNING' || scene === 'CLIMBING'
@@ -142,7 +159,15 @@ export function createHud(screen: HTMLElement): Hud {
       menu.hidden = scene !== 'MENU'
       way.hidden = scene !== 'MAP'
       if (scene === 'MAP') drawWay(ride!.track)
-      show(hint, hintKey(flow))
+      show(dial, scene === 'DIALING' ? dialled(flow.sceneMs) : null)
+      const lit = litKeys(flow).map(actionOf)
+      for (const { el, action } of hints) el.hidden = !lit.includes(action)
+      sentMark.hidden = sent === null
+      if (sent && sentMark.dataset.way !== sent) {
+        sentMark.dataset.way = sent
+        sentMark.innerHTML = arrow(sent)
+      }
+      if (sent) sentMark.style.setProperty('--lag', `${played(flow).opts.delayMs}ms`)
       const spoken = words !== null && (bubble.hidden || bubble.textContent !== words)
       show(bubble, words)
       // Words on their way out stay where they were said.

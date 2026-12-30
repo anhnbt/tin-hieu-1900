@@ -16,9 +16,8 @@ export const UI = {
   mute: 'Tắt tiếng',
   unmute: 'Bật tiếng',
   pressOnce: 'Bấm một lần',
-  paused: 'Đường dây tạm giữ. Bấm phím bất kỳ để nối lại.',
+  paused: 'Đường dây tạm giữ. Chạm màn hình hoặc bấm phím bất kỳ để nối lại.',
   treasure: 'Đèn Trời',
-  keypad: 'Bàn phím điện thoại',
   screen: 'Màn hình tivi',
   menuCart: 'Đi xe goòng',
   menuOstrich: 'Cưỡi đà điểu',
@@ -30,11 +29,10 @@ export const UI = {
   goMap: 'Phím 0, mở bản đồ',
 }
 
-export const KEY_LABELS = {
-  left: 'Phím 4, nghiêng trái',
-  right: 'Phím 6, nghiêng phải',
-  duck: 'Phím 8, cúi xuống',
-  other: 'Phím',
+/** What to do about a practice obstacle, with a finger or with a keyboard. */
+export const HOW = {
+  touch: { left: 'Chạm bên trái', right: 'Chạm bên phải', duck: 'Vuốt xuống' },
+  keys: { left: 'Phím ←', right: 'Phím →', duck: 'Phím ↓' },
 }
 
 export const DELAY_NAMES: Record<DelayId, string> = {
@@ -104,7 +102,7 @@ export const LINES = {
   runHoney: ['Đừng liếm! Bác không phải kẹo!'],
   runBoarHit: ['Nó chở bác đi đâu thế nàyyyy!'],
   runFaint: ['Ơ kìa, nó đã đâm đâu mà ngất?'],
-  runTease: ['Cháu bấm bằng chân à?', 'Phím to thế kia mà trượt!', 'Hay để hàng xóm bấm hộ cho?'],
+  runTease: ['Cháu bấm bằng chân à?', 'Hay để hàng xóm bấm hộ cho?'],
   runBlame: ['Nhìn gì mà nhìn? Tại nó đấy!'],
   runShouldLeft: ['Trái! Bác bảo trái cơ mà!'],
   runShouldRight: ['Phải! Bác bảo phải cơ mà!'],
