@@ -203,7 +203,7 @@ Ngày 2026-12-29 chủ dự án chọn phong cách A (`assets/concept/a-pixel-vi
 | Vực, buồng ngọc, giấy bản đồ | Ảnh cả màn hình |
 | Đường trên bản đồ, mũi tên, khung tivi, bàn phím | Code |
 
-Màu có nghĩa cố định: đỏ cam chỉ cho mép vật cản, vàng tươi chỉ cho vàng và viên ngọc (ánh đèn dùng vàng nhạt hơn). Vật cản và vàng phải khác nhau cả về hình dáng và nhận ra được khi còn nhỏ ở xa. Không có chữ trong hình.
+Màu có nghĩa cố định: đỏ cam chỉ cho mép vật cản trong hầm mỏ (màn đà điểu và leo dây không viền, chủ dự án bỏ ngày 2026-12-30), vàng tươi chỉ cho vàng và viên ngọc (ánh đèn dùng vàng nhạt hơn). Vật cản và vàng phải khác nhau cả về hình dáng và nhận ra được khi còn nhỏ ở xa. Không có chữ trong hình.
 
 ## 10. Thứ tự làm và nghiệm thu
 

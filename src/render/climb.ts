@@ -6,7 +6,6 @@ import { drawArt, type ArtId } from './art'
 import { turned } from './bones'
 import { between, climbing, dangling, hatIn, leaping, poseOf, SIZE, smooth, type Hold } from './climb-moves'
 import { back, chance, easeOut, span } from './ease'
-import { oval } from './map'
 import { part, type G, type PartId } from './parts'
 import { drawMiner, type Pose } from './puppet'
 
@@ -73,8 +72,6 @@ export function createClimbView(play: (name: SoundName) => void): ClimbView {
     // A jackfruit shakes at the top of the picture, so that nobody can say they did not see it, and then drops.
     if (kind === 'fruit') y = left > 800 ? Math.max(y, 6) : 6 + (FIST - 6) * (1 - Math.max(0, left) / 800) ** 1.6 + Math.max(0, -left) * 0.45
     const x = ropeX(rope, y, still)
-    oval(g, x, y + (kind === 'fruit' ? 24 : 34), 38, 10, '#e2512b')
-    oval(g, x, y + (kind === 'fruit' ? 24 : 34), 33, 8, 'rgb(58 29 22 / 0.85)')
     if (kind === 'monkey') part(g, 'monkey', x, y - 38, GRIP.monkey, 0.04, still ? 0 : Math.sin(clock / 230 + rope) * 0.22)
     else if (kind === 'snake') part(g, 'snake', x, y + 42, 0.5, 1, 0, 1, still ? 1 : 1 + Math.sin(clock / 260) * 0.03)
     else part(g, 'fruit', x, y - 34, 0.5, 0, still ? 0 : Math.sin(clock / (left > 800 ? 34 : 60)) * 0.12)

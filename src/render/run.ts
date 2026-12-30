@@ -219,8 +219,7 @@ function streaks(g: G, ms: number, fast: number): void {
 function drawBoar(g: G, p: { x: number; y: number; s: number }, side: number, ms: number, clock: number): void {
   const { y } = p
   const s = Math.max(p.s, 0.62)
-  oval(g, p.x, y, 42 * s, 9 * s, '#e2512b')
-  oval(g, p.x, y, 37 * s, 7 * s, '#3a1d16')
+  oval(g, p.x, y, 42 * s, 9 * s, SHADOW)
   const out = span(ms, 220, 1000)
   const rustle = ms < 700 ? Math.sin(ms / 24) * 4 : 0
   const bush: PartId = s > 0.4 ? 'fern1' : 'fern3'
@@ -257,16 +256,24 @@ function drawGhost(g: G, r: Run, sway: number): void {
 }
 
 
-/** Orange-red at the foot always means: not here. */
+const SHADOW = 'rgb(8 18 18 / 0.4)'
+
+/** Only a soft shadow at the foot: the thing itself says not here. */
 function drawObstacle(g: G, kind: Obstacle, x: number, y: number, s: number, ms: number, still: boolean): void {
-  oval(g, x, y, 42 * s, 9 * s, '#e2512b')
-  oval(g, x, y, 37 * s, 7 * s, '#3a1d16')
+  oval(g, x, y, 42 * s, 9 * s, SHADOW)
   if (kind === 'camel') {
     const id: PartId = 'camelSleep'
     part(g, id, x, y + 4 * s, 0.5, 1, 0, (92 * s) / sizeOf(id)[0])
   } else if (kind === 'bamboo') {
     const id: PartId = s > 0.55 ? 'bamboo2' : 'bamboo5'
-    for (const k of [-1, 1, 0]) part(g, id, x + k * 17 * s, y + (k ? 0 : 3) * s, 0.5, 1, k * 0.22, (62 * s) / sizeOf(id)[0])
+    const clump = () => { for (const k of [-1, 1, 0]) part(g, id, x + k * 17 * s, y + (k ? 0 : 3) * s, 0.5, 1, k * 0.22, (62 * s) / sizeOf(id)[0]) }
+    clump()
+    // Lit up, or it would be one more bush of the forest.
+    g.save()
+    g.globalCompositeOperation = 'lighter'
+    g.globalAlpha *= 0.7
+    clump()
+    g.restore()
   } else if (kind === 'hive') {
     part(g, 'hive', x, y + (still ? 0 : Math.sin(ms / 160) * 1.5 * s), 0.5, 1, 0, s)
     bees(g, x, y - 40 * s, s, ms)
