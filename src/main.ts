@@ -1,7 +1,7 @@
 import './style.css'
 import { createSound, loadRecordings, type Recordings, type SoundName } from './audio'
 import { dialCue } from './dial'
-import { call, choose, createFlow, pause, played, press, release, setDelay, stepFlow, type FlowEvent } from './flow'
+import { call, choose, createFlow, pause, played, press, release, setDelay, stepFlow, type FlowEvent, type Game } from './flow'
 import { createHud } from './hud'
 import { actionOf, bindInput, PHONE_KEYS, wayOf, type PhoneKey } from './input'
 import { bump, isCalm, play } from './motion'
@@ -36,7 +36,9 @@ const testMode = import.meta.env.DEV ? new URLSearchParams(location.search).get(
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32)
 /** The page for friends: only the ostrich, only the first junction. */
 const demo = 'demo' in document.documentElement.dataset
-const flow = createFlow(loadSave(), testMode === null ? randomSeed : () => 1, demo ? { games: ['ostrich'], short: true } : undefined)
+/** The ostrich is unfinished: the published front page has only the cart, and friends get the other page. */
+const games: Game[] = demo ? ['ostrich'] : import.meta.env.DEV ? ['cart', 'ostrich'] : ['cart']
+const flow = createFlow(loadSave(), testMode === null ? randomSeed : () => 1, { games, short: demo })
 
 const recordings: Recordings = {}
 const recorded = loadRecordings().then((r) => Object.assign(recordings, r))
