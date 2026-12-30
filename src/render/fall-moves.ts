@@ -54,7 +54,7 @@ const CART: Keys = [
   [3040, 0, 11, 180],
 ]
 
-export interface Falling { x: number; y: number; pose: Pose; cart: readonly number[] }
+export interface Falling { x: number; y: number; pose: Pose & { hat: NonNullable<Pose['hat']>; farLeg: NonNullable<Pose['farLeg']> }; cart: readonly number[] }
 
 export function fallAt(ms: number): Falling {
   const [x, y, turn, head, na, nb, fa, fb] = glide(BODY, ms)

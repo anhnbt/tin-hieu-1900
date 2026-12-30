@@ -120,7 +120,7 @@ export function createRunView(play: (name: SoundName) => void): RunView {
       if (r.status === 'hit' && r.met === 'bamboo' && r.ending && r.sinceMs > 500) {
         part(g, 'trousers', x + bird.lane * 52, GROUND + 4, 0.35, 1, still ? 0 : Math.sin(r.sinceMs / 120) * 0.05, bird.lane)
       }
-      if (!drawFilm(g, r, x, way, clock, still)) {
+      if (!drawFilm(g, r, x, way, still)) {
         g.save()
         if (r.status === 'hit' && !still) comeBack(g, r)
         drawBird(g, still)

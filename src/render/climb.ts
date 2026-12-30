@@ -3,9 +3,12 @@ import treeUrl from '../art/bg_tree.webp?inline'
 import { CLIMB, ropeToBe, type Climb, type ClimbEvent, type Foe } from '../sim/climb'
 import { LIVES, TIMING } from '../sim/config'
 import { drawArt, type ArtId } from './art'
+import { turned } from './bones'
+import { between, climbing, dangling, hatIn, leaping, poseOf, SIZE, smooth, type Hold } from './climb-moves'
 import { back, chance, easeOut, span } from './ease'
 import { oval } from './map'
 import { part, type G, type PartId } from './parts'
+import { drawMiner, type Pose } from './puppet'
 
 const [W, H] = [320, 240]
 /** Where each rope hangs, where his fist is, and how fast the tree comes down past him. */
@@ -14,8 +17,8 @@ const FIST = 118
 const PACE = 0.075
 const LEAP_MS = 300
 const PULL_MS = 420
-/** Where the fist is in each drawing, in shares of its width. */
-const GRIP = { climb1: 0.579, climb2: 0.624, dizzy: 0.213, monkey: 0.398 }
+/** Where the fist is in the drawing, in shares of its width. */
+const GRIP = { monkey: 0.398 }
 const TREE_H = 597
 /** When a film cuts to its close-up. */
 const CLOSE_MS = 850
@@ -88,24 +91,27 @@ export function createClimbView(play: (name: SoundName) => void): ClimbView {
     }
   }
 
+  /** How he hangs on the rope he is on, or between two. */
+  function hold(c: Climb, still: boolean): Hold {
+    const on = (i: number) => climbing(still ? 0 : pulls, FIST, PACE, (y) => ropeX(i, y, still))
+    const h = leapt < LEAP_MS && !still ? leaping(on(from), on(c.rope), leapt / LEAP_MS) : on(c.rope)
+    return still ? h : { ...h, turn: h.turn - swing[c.rope].v * 70 }
+  }
+  function drawHim(g: G, h: Hold, face: Pose['face'], hat: Pose['hat'], still: boolean, fists = { near: true, far: true }): void {
+    g.save()
+    g.translate(...h.hips)
+    g.scale(SIZE, SIZE)
+    drawMiner(g, poseOf(h, { face, hat, fists, scarf: 165 - h.turn * 2 + (still ? 0 : Math.sin(clock / 210) * 9) }))
+    g.restore()
+  }
+
   function miner(g: G, c: Climb, still: boolean): void {
-    const to = c.rope
-    if (leapt < LEAP_MS && !still) {
-      const u = leapt / LEAP_MS
-      const x = ropeX(from, FIST, still) * (1 - u) + ropeX(to, FIST, still) * u
-      const side = to < from ? 1 : -1
-      part(g, 'leap', x, FIST + 40 - Math.sin(u * Math.PI) * 26, 0.5, 0.5, side * (0.25 - u * 0.4), side, 1)
-      return
-    }
-    const x = ropeX(to, FIST, still)
-    // Hand over hand: a quick pull, then a breath.
-    const u = (pulls % PULL_MS) / PULL_MS
-    const pull = still ? 0 : easeOut(span(u, 0, 0.45)) * 12 - u * 12
-    const mirrored = Math.floor(pulls / PULL_MS) % 2 === 1
-    const looks = Math.floor(pulls / PULL_MS) % 9 > 6
-    const id = looks ? 'climb2' : 'climb1'
-    const lean = still ? 0 : swing[to].v * -1.4
-    part(g, id, x, FIST - 6 - pull, GRIP[id], 0.05, lean + (mirrored ? -0.05 : 0.05), mirrored ? -1 : 1, 1)
+    const h = hold(c, still)
+    // Now and then he looks down, and wishes he had not.
+    const t = pulls % 7600
+    const looks = still ? 0 : smooth(span(t, 5200, 260)) * (1 - smooth(span(t, 6500, 260)))
+    const leaps = leapt < LEAP_MS && !still
+    drawHim(g, { ...h, head: h.head + looks * 16 }, leaps ? 2 : looks > 0.5 ? 1 : 0, [0, leaps ? -7 * Math.sin((leapt / LEAP_MS) * Math.PI) : 0, 0], still)
   }
 
   function film(g: G, c: Climb, still: boolean): void {
@@ -114,17 +120,22 @@ export function createClimbView(play: (name: SoundName) => void): ClimbView {
     const x = ropeX(c.rope, FIST, still)
     // With no lamp left there is nothing to hold on to.
     const drop = c.lives ? 0 : 300 * span(t, 1700, 800) ** 2
-    const slide = still ? 0 : 26 * easeOut(span(t, 60, 300)) * (rest < CLIMB.catchMs ? rest / CLIMB.catchMs : 1)
-    const spin = still ? 0 : Math.sin(t / 150) * 0.28 * Math.exp(-t / 1500)
+    const slide = still ? 0 : 26 * easeOut(span(t, 60, 300))
     if (c.met === 'snake' && t < CLOSE_MS + 200) part(g, 'snake', x, FIST + 6, 0.5, 1)
-    part(g, 'dizzy', x, FIST + slide + drop - 6, GRIP.dizzy, 0.03, spin + (drop ? drop / 90 : 0))
+    // Into the blow and out of it he passes through his usual hold.
+    const grip = FIST - 4 + slide
+    const free = still ? 1 : smooth(span(t, 0, 130)) * (c.lives ? smooth(span(rest, 0, CLIMB.catchMs)) : 1)
+    const h = between(hold(c, still), dangling(still ? 1600 : t, [ropeX(c.rope, grip, still), grip], drop), free)
+    const face = rest < CLIMB.catchMs * 0.6 && c.lives ? 0 : c.met === 'fruit' && t < 1500 && !drop ? 3 : t < 900 || drop ? 2 : 1
+    drawHim(g, h, face, still ? [0, 0, 0] : hatIn(c.met, t, rest, CLIMB.catchMs), still, { near: free < 0.3, far: !drop })
+    const [hx, hy] = turned([0, -88 * SIZE], h.turn)
     if (c.met === 'fruit') {
       // It bounces off his head, and stars come out.
       const u = span(t, 0, 900)
       if (u < 1) part(g, 'fruit', x + 24 + u * 90, FIST - 4 - 260 * u * (0.5 - u), 0.5, 0.5, u * 7)
       if (!still && !drop) for (let i = 0; i < 5; i++) {
         const a = t / 210 + (i * Math.PI * 2) / 5
-        const [sx, sy] = [x + 36 + Math.cos(a) * 32, FIST + slide + 2 + Math.sin(a) * 9]
+        const [sx, sy] = [h.hips[0] + hx + Math.cos(a) * 30, h.hips[1] + hy + Math.sin(a) * 8]
         g.fillStyle = '#fff3c4'
         g.fillRect(Math.round(sx) - 3, Math.round(sy) - 1, 7, 3)
         g.fillRect(Math.round(sx) - 1, Math.round(sy) - 3, 3, 7)
@@ -220,7 +231,13 @@ export function createClimbView(play: (name: SoundName) => void): ClimbView {
         drawTree(g, 1)
         ropes(g, 0, still)
         const jolt = still ? 0 : Math.sin(ms / 60) * 3 * (1 - span(ms, 900, 500))
-        part(g, 'climb2', ropeX(1, 108, still) + jolt, 98, GRIP.climb2, 0.05, still ? 0 : Math.sin(ms / 170) * 0.06)
+const rope = ropeX(1, 100, still) + jolt
+        const turning = still ? 0 : ms / 190
+        drawHim(g, {
+          hips: [rope - 15, 160 + Math.sin(turning) * 2], turn: Math.sin(turning) * 4, head: -10 + Math.sin(turning - 0.6) * 7,
+          near: [rope, 116], far: [rope + 20 + Math.cos(turning) * 9, 88 + Math.sin(turning) * 7],
+          nearLeg: [34 + 8 * Math.sin(turning), -52], farLeg: [-32 + 8 * Math.sin(turning), 50],
+        }, ms % 700 < 460 ? 0 : 1, [0, 0, 0], still, { near: true, far: false })
         // Something is coming in.
         g.strokeStyle = '#fff3c4'
         g.lineWidth = 2

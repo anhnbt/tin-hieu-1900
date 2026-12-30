@@ -83,3 +83,7 @@ Chủ dự án thấy hình còn tĩnh. Đã thử hai cách:
 2. Rối cắt rời (`puppet.txt`): 4 nét mặt, thân, tay, chân, khăn, mũ, xe. Cắt bằng `tools/build_puppet_art.py`, khớp ở `src/render/puppet.ts`, chuyển động ở `src/render/fall-moves.ts`. Đang dùng cách này; các động tác khác của bác dùng lại được bộ rối này, không cần vẽ thêm.
 
 Bộ đếm: 34 trên 60. Bỏ hai hình rơi, hình treo và hình cái ô cũ khỏi game.
+
+## 2026-12-30: đà điểu và lợn rừng thành rối khớp, màn leo dây dùng rối
+
+1 ảnh, `assets/ostrich/prompts/puppet.txt`: thân, hai kiểu cổ, cánh, chân đà điểu; thân và chân lợn. Bộ đếm: 35 trên 60. Leo dây, chuyền dây, treo lủng lẳng, xoay ăng-ten, bay khỏi bụi tre, ngồi ngược, đội tổ ong và cưỡi lợn đều chuyển động theo khớp (`src/render/bones.ts`, `climb-moves.ts`, `films.ts`). Bỏ 8 hình tĩnh cũ khỏi game. Còn là hình liền: liếm mật, ngất, phim lạc đà, gõ kính.

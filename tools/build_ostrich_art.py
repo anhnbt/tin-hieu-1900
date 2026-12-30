@@ -73,19 +73,22 @@ torso[bird | (yy < 41)] = 0
 jobs["torso"] = torso
 
 # Obstacles, treats and the slapstick poses. A height in the game each; loose bees and crumbs come along.
+# A piece without a name is skipped: the puppets of build_puppet_art.py play those scenes now.
 def pieces(name: str, cols: int, rows: int, wanted: list[tuple[str, int]]) -> None:
     sheet = Image.open((ROPE if name == "sheet" else RAW) / f"{name}.png").convert("RGBA")
     w, h = sheet.width / cols, sheet.height / rows
     for i, (n, high) in enumerate(wanted):
+        if not n:
+            continue
         c, r = i % cols, i // cols
         p = kit["trim"](sheet.crop((round(c * w), round(r * h), round((c + 1) * w), round((r + 1) * h))))
         jobs[n] = shrink(p, round(p.width * high / p.height), high, True)
 
 
 pieces("props", 4, 2, [("boarRun1", 62), ("boarRun2", 62), ("boarFront", 84), ("hive", 84), ("trousers", 118), ("melon", 42), ("juice", 112), ("kiss", 118)])
-pieces("films", 3, 2, [("flung", 128), ("backwards", 164), ("hiveRide", 158), ("honey", 214), ("boarRide", 142), ("faint", 116)])
-pieces("sheet", 4, 2, [("climb1", 104), ("climb2", 108), ("leap", 93), ("dizzy", 109), ("monkey", 90), ("fruit", 70), ("snake", 86), ("monkeyHat", 118)])
-for n in ("climb1", "climb2", "dizzy", "monkey"):
+pieces("films", 3, 2, [("", 0), ("", 0), ("", 0), ("honey", 214), ("", 0), ("faint", 116)])
+pieces("sheet", 4, 2, [("", 0), ("", 0), ("", 0), ("", 0), ("monkey", 90), ("fruit", 70), ("snake", 86), ("monkeyHat", 118)])
+for n in ("monkey",):
     xs = np.nonzero(jobs[n][:9, :, 3])[1]
     print("fist of", n, round(float(xs.mean()) / jobs[n].shape[1], 3))
 tall = Image.open(ROPE / "tree.png").convert("RGBA")

@@ -1,5 +1,6 @@
 import where from '../art/puppet.json'
 import url from '../art/puppet.webp?inline'
+import { ELBOW, SHOULDER } from './bones'
 import type { G } from './parts'
 
 export type Piece = keyof typeof where
@@ -20,12 +21,17 @@ export interface Pose {
   near: readonly [number, number]
   far: readonly [number, number]
   nearLeg: readonly [number, number]
-  farLeg: readonly [number, number]
+  /** Null: behind what he rides on. */
+  farLeg: readonly [number, number] | null
+  /** How much longer than usual his arms are. */
+  long?: number
+  /** Hands that hold on to something; an arm that reaches up then passes behind his head. */
+  fists?: { near: boolean; far: boolean }
   /** Turned against the world, not against him. */
   scarf: number
   face: 0 | 1 | 2 | 3
-  /** Off his head: how far from it, and how much it has turned. */
-  hat: readonly [x: number, y: number, turn: number]
+  /** Off his head: how far from it, and how much it has turned. Null: somebody else has it. */
+  hat: readonly [x: number, y: number, turn: number] | null
 }
 
 /** A piece with its joint at the origin. */
@@ -40,10 +46,11 @@ function at(g: G, x: number, y: number, deg: number, draw: () => void): void {
   draw()
   g.restore()
 }
-const arm = (g: G, x: number, y: number, [a, b]: readonly [number, number]): void =>
+const arm = (g: G, x: number, y: number, [a, b]: readonly [number, number], long = 1, fist = false): void =>
   at(g, x, y, a, () => {
+    g.scale(long, long)
     piece(g, 'upper')
-    at(g, -4, 19, b, () => piece(g, 'fore'))
+    at(g, ...ELBOW, b, () => piece(g, fist ? 'fist' : 'fore'))
   })
 const leg = (g: G, x: number, y: number, [a, b]: readonly [number, number]): void =>
   at(g, x, y, a, () => {
@@ -51,29 +58,32 @@ const leg = (g: G, x: number, y: number, [a, b]: readonly [number, number]): voi
     at(g, -1, 30, b, () => piece(g, 'shin'))
   })
 
-/** The miner, with the middle of his hips at the origin. */
-export function drawMiner(g: G, p: Pose): void {
+/** The miner, with the middle of his hips at the origin; `over` is drawn on his head, from the middle of his face. */
+export function drawMiner(g: G, p: Pose, over?: () => void): void {
   g.save()
   g.imageSmoothingEnabled = true
   g.imageSmoothingQuality = 'high'
   g.rotate(p.turn * RAD)
   at(g, -4, -44, p.scarf - p.turn, () => piece(g, 'scarf'))
-  arm(g, 17, -36, p.far)
-  leg(g, 10, -3, p.farLeg)
+  arm(g, ...SHOULDER.far, p.far, p.long, p.fists?.far)
+  if (p.farLeg) leg(g, 10, -3, p.farLeg)
   leg(g, -9, -3, p.nearLeg)
   piece(g, 'trunk')
+  if (p.fists?.near) arm(g, ...SHOULDER.near, p.near, p.long, true)
   at(g, 0, -47, p.head, () => {
     piece(g, `head${p.face}`)
     // In the air it turns by itself.
-    at(g, 5, -38, 0, () => {
+    const { hat } = p
+    if (hat) at(g, 5, -38, 0, () => {
       g.rotate(-(p.turn + p.head) * RAD)
-      g.translate(p.hat[0], p.hat[1])
-      const off = Math.min(1, Math.hypot(p.hat[0], p.hat[1]) / 16)
-      g.rotate(((p.turn + p.head) * (1 - off) + p.hat[2]) * RAD)
+      g.translate(hat[0], hat[1])
+      const off = Math.min(1, Math.hypot(hat[0], hat[1]) / 16)
+      g.rotate(((p.turn + p.head) * (1 - off) + hat[2]) * RAD)
       piece(g, 'hat')
     })
+    if (over) at(g, 3, -24, 0, over)
   })
-  arm(g, -19, -33, p.near)
+  if (!p.fists?.near) arm(g, ...SHOULDER.near, p.near, p.long)
   g.restore()
 }
 
@@ -89,5 +99,61 @@ export function drawCartSide(g: G, inside?: () => void): void {
   rim.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)))
   g.clip()
   piece(g, 'cart')
+  g.restore()
+}
+
+/** The ostrich from the side, the middle of its hips at the origin; angles in degrees. */
+export interface BirdPose {
+  turn: number
+  neck: number
+  shocked: boolean
+  near: readonly [number, number]
+  far: readonly [number, number]
+  /** Null: folded. */
+  wing: number | null
+}
+/** From its hips to the ground with straight legs. */
+export const BIRD_HIP = 66
+export function drawBirdSide(g: G, p: BirdPose, rider?: () => void): void {
+  const limb = (x: number, [a, b]: readonly [number, number]) =>
+    at(g, x, 0, a, () => {
+      at(g, -5, 28, b, () => piece(g, 'birdShin'))
+      piece(g, 'birdThigh')
+    })
+  g.save()
+  g.imageSmoothingEnabled = true
+  g.imageSmoothingQuality = 'high'
+  limb(6, p.far)
+  g.rotate(p.turn * RAD)
+  if (p.wing !== null) at(g, 6, -20, p.wing + 14, () => piece(g, 'wing'))
+  at(g, 32, -28, p.neck, () => piece(g, p.shocked ? 'birdShock' : 'birdSly'))
+  piece(g, 'birdBody')
+  g.rotate(-p.turn * RAD)
+  limb(-4, p.near)
+  g.rotate(p.turn * RAD)
+  if (p.wing !== null) at(g, -4, -18, p.wing, () => piece(g, 'wing'))
+  if (rider) {
+    g.translate(-6, -31)
+    rider()
+  }
+  g.restore()
+}
+
+/** The boar from the side: hind and front legs, near and far. */
+export const BOAR_HIP = 34
+export function drawBoarSide(g: G, turn: number, legs: readonly [number, number, number, number], rider?: () => void): void {
+  g.save()
+  g.imageSmoothingEnabled = true
+  g.imageSmoothingQuality = 'high'
+  g.rotate(turn * RAD)
+  at(g, -12, -2, legs[1], () => piece(g, 'boarLeg'))
+  at(g, 25, 0, legs[3], () => piece(g, 'boarLeg'))
+  piece(g, 'boarBody')
+  at(g, -18, -2, legs[0], () => piece(g, 'boarLeg'))
+  at(g, 18, 1, legs[2], () => piece(g, 'boarLeg'))
+  if (rider) {
+    g.translate(-8, -29)
+    rider()
+  }
   g.restore()
 }
