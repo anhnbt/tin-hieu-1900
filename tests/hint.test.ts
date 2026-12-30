@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest'
 import { hintKey } from '../src/render/hint'
-import { call, choose, createFlow, press, release, stepFlow } from '../src/flow'
+import { begin, choose, createFlow, press, release, stepFlow } from '../src/flow'
 import { DEFAULT_SAVE } from '../src/storage'
 
 function hintsSeen(delay: 'cable' | 'busy', learned: 'top'[] = []) {
   const f = createFlow({ ...DEFAULT_SAVE(), delay, learned }, () => 1)
-  call(f)
+  begin(f)
   while (f.scene !== 'RIDING') {
     choose(f, 'cart')
     if (f.sceneMs >= 500) press(f, null)
@@ -37,7 +37,7 @@ describe('doing what the hint says works', () => {
     for (const pressOnce of [false, true]) {
       test.each([0, 100, 290, 600, 850])(`${delay}, press once ${pressOnce}: a tap %i ms after the hint`, (reaction) => {
         const f = createFlow({ ...DEFAULT_SAVE(), delay, pressOnce }, () => 1)
-        call(f)
+        begin(f)
         while (f.scene !== 'RIDING') {
           choose(f, 'cart')
           stepFlow(f)

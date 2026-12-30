@@ -35,9 +35,11 @@ export const TIMING = {
   taunt: 2800,
   /** The stone lands on his foot. */
   drop: 2600,
-  /** Silence before he nags for a call, and before he chats in the tunnel. */
   /** The bird empties the glass. */
   sip: 1700,
+  /** Startled out of his sleep, he has his say before the operator. */
+  wake: 1900,
+  /** Silence before he nags for a call, and before he chats in the tunnel. */
   nag: 3500,
   chat: 6000,
 }

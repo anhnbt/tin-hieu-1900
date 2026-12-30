@@ -14,7 +14,7 @@ test.describe('layout', () => {
         return [e.scrollHeight - innerHeight, e.scrollWidth - innerWidth]
       })
       expect(Math.max(...over)).toBeLessThanOrEqual(0)
-      for (const box of [page.locator('#tv'), page.locator('#delay'), page.locator('#call'), page.locator('#mute'), page.locator('#press-once')]) {
+      for (const box of [page.locator('#tv'), page.locator('#delay'), page.locator('#play'), page.locator('#mute'), page.locator('#press-once')]) {
         const b = (await box.boundingBox())!
         expect(b.x).toBeGreaterThanOrEqual(0)
         expect(b.y).toBeGreaterThanOrEqual(0)
@@ -29,19 +29,75 @@ test.describe('layout', () => {
   }
 })
 
-test('the call button starts dialling and leaves the screen', async ({ page }) => {
+test('the button opens the menu and leaves the screen', async ({ page }) => {
   await open(page)
-  await expect(page.locator('#call')).toHaveText(UI.call)
-  await page.locator('#call').click()
+  await expect(page.locator('#play')).toHaveText(UI.play)
+  await page.locator('#play').click()
   await advance(page, 10)
-  await expect(root(page)).toHaveAttribute('data-scene', 'DIALING')
-  await expect(page.locator('#call')).toBeHidden()
+  await expect(root(page)).toHaveAttribute('data-scene', 'MENU')
+  await expect(page.locator('#play')).toBeHidden()
   await expect(page.locator('#delay')).toBeDisabled()
 })
+
+test('a touch on the tv starts too, and chooses nothing yet', async ({ page }) => {
+  await open(page)
+  const box = (await page.locator('#tv').boundingBox())!
+  // Right where the first sign of the menu is about to be.
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.15)
+  await page.waitForTimeout(350)
+  await advance(page, 10)
+  await expect(root(page)).toHaveAttribute('data-scene', 'MENU')
+})
+
+test('Enter starts, and plays the same game again', async ({ page }) => {
+  await open(page)
+  await page.keyboard.press('Enter')
+  await expect(root(page)).toHaveAttribute('data-scene', 'MENU')
+  await page.keyboard.press('3')
+  await page.evaluate(() => { const g = window.__game; while (g.flow.scene !== 'RESULT') g.advance(10) })
+  await page.keyboard.press('Enter')
+  await expect(root(page)).toHaveAttribute('data-scene', 'RESULT')
+  await advance(page, 600)
+  await page.keyboard.press('Enter')
+  await expect(root(page)).toHaveAttribute('data-scene', 'CLIMBING')
+})
+
+for (const [width, height] of SIZES) {
+  test(`the first win offers the old line, all of it readable at ${width}×${height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width, height })
+    await open(page)
+    await expect(page.locator('#delay')).toHaveValue('cable')
+    await page.locator('#play').click()
+    await page.keyboard.press('3')
+    await page.evaluate(() => {
+      const g = window.__game
+      g.advance(10)
+      g.flow.climb!.status = 'finished'
+      while (g.flow.scene !== 'RESULT') g.advance(10)
+      g.advance(1500)
+    })
+    await page.screenshot({ path: `test-results/scenes/${test.info().project.name}-invite-${width}.png` })
+    const screen = (await page.locator('#screen').boundingBox())!
+    const boxes = await Promise.all(['#bubble', '#result', '#invite', '#play', '#others'].map(async (s) => (await page.locator(s).boundingBox())!))
+    for (const b of boxes) {
+      expect(b.x).toBeGreaterThanOrEqual(screen.x)
+      expect(b.x + b.width).toBeLessThanOrEqual(screen.x + screen.width + 1)
+      expect(b.y + b.height).toBeLessThanOrEqual(screen.y + screen.height)
+    }
+    const [bubble, result, invite] = boxes
+    expect(result.y).toBeGreaterThanOrEqual(bubble.y + bubble.height - 1)
+    expect(invite.y).toBeGreaterThanOrEqual(result.y + result.height - 1)
+    await page.locator('#invite').click()
+    await expect(root(page)).toHaveAttribute('data-scene', 'CLIMBING')
+    await expect(page.locator('#delay')).toHaveValue('phone')
+  })
+}
 
 test.describe('in the tunnel', () => {
   test.beforeEach(async ({ page }) => {
     await open(page)
+    await page.locator('#delay').selectOption('phone')
     await toRide(page)
   })
 

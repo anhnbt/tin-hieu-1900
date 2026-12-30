@@ -14,6 +14,8 @@ export interface Save {
   delay: DelayId
   muted: boolean
   pressOnce: boolean
+  /** The delay of the old days is offered only once. */
+  invited: boolean
 }
 
 export const DEFAULT_SAVE = (): Save => ({
@@ -21,9 +23,10 @@ export const DEFAULT_SAVE = (): Save => ({
   bestRun: { cable: 0, phone: 0, busy: 0 },
   bestClimb: { cable: 0, phone: 0, busy: 0 },
   learned: [],
-  delay: 'phone',
+  delay: 'cable',
   muted: false,
   pressOnce: false,
+  invited: false,
 })
 
 const KINDS: ObstacleKind[] = ['left', 'right', 'top']
@@ -52,6 +55,7 @@ export function loadSave(store?: Storage): Save {
   if (typeof delay === 'string' && Object.hasOwn(DELAYS, delay)) save.delay = delay as DelayId
   save.muted = raw.muted === true
   save.pressOnce = raw.pressOnce === true
+  save.invited = raw.invited === true
   return save
 }
 

@@ -8,8 +8,8 @@ const rope = (page: Page) => page.evaluate(() => window.__game.flow.climb!.rope)
 
 async function toClimb(page: Page): Promise<void> {
   await page.locator('#delay').selectOption('cable')
-  await page.locator('#call').click()
-  await advance(page, 2510)
+  await page.locator('#play').click()
+  await advance(page, 10)
   await sign(page, '3').click()
   await advance(page, 10)
   await expect(root(page)).toHaveAttribute('data-scene', 'CLIMBING')
@@ -17,8 +17,8 @@ async function toClimb(page: Page): Promise<void> {
 
 test('the menu shows all three games, apart from each other and from the words', async ({ page }) => {
   await open(page)
-  await page.locator('#call').click()
-  await advance(page, 2510)
+  await page.locator('#play').click()
+  await advance(page, 10)
   await page.waitForTimeout(700)
   const boxes = await Promise.all(['#menu [data-sign="1"]', '#menu [data-sign="2"]', '#menu [data-sign="3"]', '#bubble'].map(async (s) => (await page.locator(s).boundingBox())!))
   boxes.slice(1).forEach((b, i) => expect(b.y).toBeGreaterThanOrEqual(boxes[i].y + boxes[i].height - 1))

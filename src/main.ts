@@ -1,7 +1,6 @@
 import './style.css'
 import { createSound, loadRecordings, type Recordings, type SoundName } from './audio'
-import { dialCue } from './dial'
-import { call, choose, createFlow, pause, press, release, setDelay, stepFlow, type FlowEvent, type Game } from './flow'
+import { again, begin, choose, createFlow, pause, press, release, setDelay, SKIP_AFTER_MS, stepFlow, takeInvite, type FlowEvent, type Game } from './flow'
 import { createHud, type Sent } from './hud'
 import { actionOf, bindInput, wayOf } from './input'
 import { bump, isCalm, play } from './motion'
@@ -28,7 +27,9 @@ const notice = $<HTMLElement>('#notice')
 const canvas = $<HTMLCanvasElement>('#tv canvas')
 const tx = $<HTMLElement>('#tx')
 tx.textContent = UI.tx
-const callButton = $<HTMLButtonElement>('#call')
+const playButton = $<HTMLButtonElement>('#play')
+const othersButton = $<HTMLButtonElement>('#others')
+const inviteButton = $<HTMLButtonElement>('#invite')
 const delaySelect = $<HTMLSelectElement>('#delay')
 const muteButton = $<HTMLButtonElement>('#mute')
 const pressOnceButton = $<HTMLButtonElement>('#press-once')
@@ -53,6 +54,8 @@ const climbView = createClimbView((name) => sound.play(name))
 
 tv.setAttribute('aria-label', UI.screen)
 notice.textContent = UI.paused
+othersButton.textContent = UI.others
+inviteButton.textContent = UI.invite
 delaySelect.setAttribute('aria-label', UI.line)
 delaySelect.innerHTML = (Object.keys(DELAYS) as DelayId[])
   .map((id) => `<option value="${id}">${DELAY_NAMES[id]}</option>`)
@@ -80,9 +83,13 @@ function syncPage(): void {
   setAttr(app, 'data-game', flow.game)
   setAttr(app, 'data-paused', String(paused))
   notice.hidden = !paused
-  callButton.hidden = !between
-  const label = scene === 'RESULT' ? UI.recall : UI.call
-  if (callButton.textContent !== label) callButton.textContent = label
+  playButton.hidden = !between
+  othersButton.hidden = scene !== 'RESULT' || games.length === 1
+  inviteButton.hidden = !flow.invited
+  app.toggleAttribute('data-invited', flow.invited)
+  // On its way out the button keeps its word.
+  const label = scene === 'RESULT' ? UI.again : UI.play
+  if (between && playButton.textContent !== label) playButton.textContent = label
   delaySelect.disabled = !between
   if (delaySelect.value !== save.delay) delaySelect.value = save.delay
   setAttr(muteButton, 'aria-label', save.muted ? UI.unmute : UI.mute)
@@ -110,8 +117,16 @@ function blinkTx(): void {
   txTimer = window.setTimeout(() => tx.classList.remove('on'), 140)
 }
 
+/** One of the ways from a standing picture into the next thing. */
+function go(where: (f: typeof flow) => void): void {
+  sound.play('pickUp')
+  where(flow)
+  syncPage()
+}
+
 bindInput(tv, {
   holds: () => flow.scene === 'RIDING',
+  steers: () => flow.scene !== 'IDLE' && flow.scene !== 'RESULT',
   down(key) {
     sound.key(key)
     blinkTx()
@@ -127,8 +142,11 @@ bindInput(tv, {
     const action = actionOf(key)
     if (action) release(flow, action)
   },
-  other() {
-    press(flow, null)
+  other(key) {
+    if (key === 'Enter' && flow.scene === 'IDLE') go(begin)
+    // Whoever was still hammering the keys at the end has not read the score yet.
+    else if (key === 'Enter' && flow.scene === 'RESULT' && flow.sceneMs >= SKIP_AFTER_MS) go(again)
+    else press(flow, null)
   },
 })
 hud.onKey = (key) => {
@@ -141,11 +159,20 @@ hud.onChoose = (game) => {
   choose(flow, game)
   syncPage()
 }
-callButton.addEventListener('click', () => {
-  callButton.blur()
-  sound.play('pickUp')
-  call(flow)
-  syncPage()
+for (const [button, where] of [
+  [playButton, () => go(flow.scene === 'IDLE' ? begin : again)],
+  [othersButton, () => go(begin)],
+  [inviteButton, () => go(takeInvite)],
+] as const) {
+  button.addEventListener('click', (e) => {
+    // The picture below would take the same click.
+    e.stopPropagation()
+    button.blur()
+    where()
+  })
+}
+tv.addEventListener('click', () => {
+  if (flow.scene === 'IDLE') go(begin)
 })
 delaySelect.addEventListener('change', () => {
   setDelay(flow, delaySelect.value as DelayId)
@@ -203,11 +230,11 @@ function onEvent(e: FlowEvent): void {
 }
 
 let said: string | null = null
-/** Every new line is said aloud. Only the first one is not: the phone is still dialling. */
+/** Every new line is said aloud. */
 function syncVoice(): void {
   if (director.bubble === said) return
   said = director.bubble
-  if (said && flow.scene !== 'DIALING') sound.speak(said)
+  if (said) sound.speak(said)
 }
 
 /** Sounds with the last knock, when the glass gives way, and when the stone lands on his foot. */
@@ -215,13 +242,6 @@ function smash(): void {
   if (flow.scene === 'GOAL' && flow.sceneMs === TIMING.sip) sound.play(flow.game === 'rope' ? 'tvOn' : 'gulp')
   if (flow.scene === 'TREASURE' && flow.sceneMs === TIMING.drop) sound.play('bonk')
   if (flow.scene === 'KNOCK_SCREEN' && flow.sceneMs === KNOCKS_MS[KNOCKS_MS.length - 1]) sound.play('smash')
-}
-
-/** The phone dials 1-9-0-0 by itself. */
-function dial(): void {
-  const cue = flow.scene === 'DIALING' ? dialCue(flow.sceneMs) : undefined
-  if (cue?.down) sound.key(cue.down)
-  if (cue?.ring) sound.play('ring')
 }
 
 /** Cloth and air when the line delivers a new pose. */
@@ -245,7 +265,6 @@ function syncWheels(): void {
 function advance(ms: number): void {
   for (let t = 0; t < ms; t += STEP_MS) {
     stepFlow(flow).forEach(onEvent)
-    dial()
     smash()
     syncPose()
     if (flow.scene === 'RUNNING' && !flow.paused) runView.step(flow.run!, STEP_MS)
@@ -271,7 +290,7 @@ function frame(now: number): void {
   requestAnimationFrame(frame)
 }
 syncPage()
-// The phone is there at once and the call button works; the picture follows as soon as it is unpacked.
+// The phone is there at once and the button works; the picture follows as soon as it is unpacked.
 await Promise.all([loadArt(), loadParts(), loadForest(), loadTree(), loadPuppet(), testMode === null ? null : recorded])
 last = performance.now()
 requestAnimationFrame(frame)

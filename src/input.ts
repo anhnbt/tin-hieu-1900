@@ -16,8 +16,10 @@ export interface InputSink {
   up(key: PhoneKey): void
   /** Does holding on mean something now? If not, every press counts by itself and none can be taken back. */
   holds(): boolean
+  /** Do touches steer now? If not, they are left to whatever is on the page. */
+  steers(): boolean
   /** A computer key that is no phone key: enough for "press any key". */
-  other(): void
+  other(key: string): void
 }
 
 const ARROWS: Record<string, PhoneKey> = { ArrowLeft: '4', ArrowRight: '6', ArrowDown: '8', ArrowUp: '2' }
@@ -75,7 +77,7 @@ export function bindInput(screen: HTMLElement, sink: InputSink): void {
   }
 
   window.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || (e.target as Element).closest?.('button, select')) return
+    if (e.button !== 0 || (e.target as Element).closest?.('button, select') || !sink.steers()) return
     // The mouse may let go outside the window.
     if (e.pointerType === 'mouse') document.documentElement.setPointerCapture(e.pointerId)
     const touch: Touch = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, timer: 0, since: performance.now() }
@@ -113,7 +115,7 @@ export function bindInput(screen: HTMLElement, sink: InputSink): void {
     if (!key) {
       // Enter and Space on a button press that button.
       const onButton = (e.target as Element).closest?.('button') && (e.key === 'Enter' || e.key === ' ')
-      if (isAnyKey(e.key) && !onButton && !e.repeat) sink.other()
+      if (isAnyKey(e.key) && !onButton && !e.repeat) sink.other(e.key)
       return
     }
     e.preventDefault()

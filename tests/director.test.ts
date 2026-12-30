@@ -19,7 +19,6 @@ const hit = (kind: 'left' | 'right' | 'top', lives: number, practice = false): F
 
 describe('who says what', () => {
   test.each<[string, FlowEvent, LineKey]>([
-    ['dialling', { type: 'scene', scene: 'DIALING' }, 'operator'],
     ['on air', { type: 'scene', scene: 'ON_AIR' }, 'onAir'],
     ['the map', { type: 'scene', scene: 'MAP' }, 'map'],
     ['entering the tunnel', { type: 'scene', scene: 'RIDING' }, 'enter'],
@@ -35,6 +34,19 @@ describe('who says what', () => {
     ['gold', { type: 'gold' }, 'gold'],
   ])('%s', (_, event, key) => {
     expect(lines(key)).toContain(said([event]))
+  })
+
+  test('he is startled awake, then the operator asks; later only she speaks', () => {
+    const menu: FlowEvent = { type: 'scene', scene: 'MENU' }
+    expect(lines('wake')).toContain(said([menu]))
+    expect(lines('menu')).toContain(said([menu], flowAt(), TIMING.wake))
+    expect(lines('menu')).toContain(said([{ type: 'scene', scene: 'RESULT' }, menu]))
+  })
+
+  test('the operator offers the old line instead of saying goodbye', () => {
+    const f = flowAt('cable')
+    f.invited = true
+    expect(lines('invite')).toContain(said([{ type: 'scene', scene: 'RESULT' }], f))
   })
 
   test('without delay nobody blames the line', () => {

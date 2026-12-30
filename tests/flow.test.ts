@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { bestOf, call, choose, createFlow, played, pause, press, release, setDelay, stepFlow, type Flow, type FlowEvent, SCENE_MS } from '../src/flow'
+import { again, begin, bestOf, choose, createFlow, played, pause, press, release, takeInvite, setDelay, stepFlow, type Flow, type FlowEvent, SCENE_MS } from '../src/flow'
 import { STEP_MS } from '../src/sim/config'
 import { DEFAULT_SAVE } from '../src/storage'
 import { perfectPlan } from './helpers'
@@ -17,8 +17,7 @@ const scenes = (events: FlowEvent[]) => events.flatMap((e) => (e.type === 'scene
 
 /** From IDLE into the tunnel, without skipping. */
 function toRide(f: Flow): Flow {
-  call(f)
-  wait(f, 2500)
+  begin(f)
   choose(f, 'cart')
   wait(f, 7000)
   expect(f.scene).toBe('RIDING')
@@ -47,11 +46,10 @@ describe('scenes', () => {
     expect(f.scene).toBe('IDLE')
   })
 
-  test('the call leads through dialling, on air and the map into the tunnel', () => {
+  test('playing leads through the menu, on air and the map into the tunnel', () => {
     const f = start()
-    call(f)
-    expect(scenes(wait(f, 2490))).toEqual(['DIALING'])
-    expect(scenes(wait(f, 20))).toEqual(['MENU'])
+    begin(f)
+    expect(scenes(wait(f, 10))).toEqual(['MENU'])
     expect(scenes(wait(f, 20000))).toEqual([])
     choose(f, 'cart')
     expect(scenes(wait(f, 10))).toEqual(['ON_AIR'])
@@ -71,11 +69,11 @@ describe('scenes', () => {
     expect(scenes(wait(f, SCENE_MS.TREASURE + 10))).toEqual(['RESULT'])
   })
 
-  test('calling again goes back to the menu, then to a new map', () => {
+  test('another game is chosen in the menu, and gets a new map', () => {
     const f = toRide(start())
     const first = f.ride!.track
     wait(f, 80000)
-    call(f)
+    begin(f)
     expect(scenes(wait(f, 10))).toEqual(['MENU'])
     choose(f, 'cart')
     wait(f, 2010)
@@ -84,32 +82,50 @@ describe('scenes', () => {
     expect(f.ride!.lives).toBe(3)
   })
 
-  test('the call button does nothing in the middle of a call', () => {
+  test('the buttons do nothing in the middle of a game', () => {
     const f = toRide(start())
-    call(f)
+    begin(f)
+    again(f)
+    takeInvite(f)
     wait(f, 100)
     expect(f.scene).toBe('RIDING')
+  })
+
+  test('playing again skips the menu: the cart opens a new map, the others start at once', () => {
+    const f = toRide(start())
+    const first = f.ride!.track
+    wait(f, 80000)
+    again(f)
+    expect(scenes(wait(f, 10))).toEqual(['MAP'])
+    expect(f.ride!.track).not.toEqual(first)
+    for (const [game, scene] of [['ostrich', 'RUNNING'], ['rope', 'CLIMBING']] as const) {
+      f.scene = 'RESULT'
+      f.game = game
+      again(f)
+      expect(scenes(wait(f, 10))).toEqual([scene])
+    }
   })
 })
 
 describe('skipping', () => {
   test('works only after half a second, with any key', () => {
     const f = start()
-    call(f)
+    begin(f)
+    choose(f, 'cart')
     wait(f, 400)
     press(f, null)
     wait(f, 10)
-    expect(f.scene).toBe('DIALING')
+    expect(f.scene).toBe('ON_AIR')
     wait(f, 100)
     press(f, null)
     wait(f, 10)
-    expect(f.scene).toBe('MENU')
+    expect(f.scene).toBe('MAP')
   })
 
   test('the key that skips never becomes a command in the tunnel', () => {
     const f = start({ ...DEFAULT_SAVE(), delay: 'cable' })
-    call(f)
-    wait(f, 2510)
+    begin(f)
+    wait(f, 10)
     choose(f, 'cart')
     wait(f, 2600)
     expect(f.scene).toBe('MAP')
@@ -151,7 +167,7 @@ describe('pause', () => {
 
   test('is only for the tunnel', () => {
     const f = start()
-    call(f)
+    begin(f)
     pause(f)
     expect(f.paused).toBe(false)
   })
@@ -159,13 +175,13 @@ describe('pause', () => {
 
 describe('records', () => {
   test('are kept per line and only go up', () => {
-    const f = toRide(start())
+    const f = toRide(start({ ...DEFAULT_SAVE(), delay: 'phone' }))
     playPerfectly(f)
     const best = f.ride!.score
     expect(f.save.best).toEqual({ cable: 0, phone: best, busy: 0 })
     expect(f.newBest).toBe(true)
     wait(f, SCENE_MS.TREASURE + 10)
-    call(f)
+    begin(f)
     choose(f, 'cart')
     wait(f, 90000)
     expect(f.scene).toBe('RESULT')
@@ -254,7 +270,7 @@ describe('settings changed at an odd time', () => {
     const f = start()
     f.scene = 'RESULT'
     f.newBest = true
-    setDelay(f, 'cable')
+    setDelay(f, 'phone')
     expect(f.newBest).toBe(false)
   })
 })
@@ -262,8 +278,8 @@ describe('settings changed at an odd time', () => {
 describe('the ostrich', () => {
   function toRun(save = DEFAULT_SAVE()): Flow {
     const f = start(save)
-    call(f)
-    wait(f, 2510)
+    begin(f)
+    wait(f, 10)
     choose(f, 'ostrich')
     wait(f, 10)
     expect(f.scene).toBe('RUNNING')
@@ -272,8 +288,8 @@ describe('the ostrich', () => {
 
   test('the page for friends has no menu and stops after one junction', () => {
     const f = createFlow(DEFAULT_SAVE(), () => 1, { games: ['ostrich'], short: true })
-    call(f)
-    expect(scenes(wait(f, 2600))).toEqual(['DIALING', 'RUNNING'])
+    begin(f)
+    expect(scenes(wait(f, 100))).toEqual(['RUNNING'])
     f.run!.legs[0].length = 0
     while (f.run!.status !== 'junction') stepFlow(f)
     wait(f, 600)
@@ -281,7 +297,7 @@ describe('the ostrich', () => {
     press(f, null, exits.find((d) => d !== correct)!)
     expect(scenes(wait(f, 4000))).toEqual(['RESULT'])
     expect(f.newBest).toBe(false)
-    call(f)
+    again(f)
     expect(scenes(wait(f, 10))).toEqual(['RUNNING'])
   })
 
@@ -303,7 +319,7 @@ describe('the ostrich', () => {
     f.run!.score = 700
     // A finished run gives no more events; the flow still moves on.
     expect(scenes(wait(f, SCENE_MS.GOAL + 20))).toEqual(['GOAL', 'RESULT'])
-    expect([f.newBest, bestOf(f).phone, f.save.best.phone, played(f).score]).toEqual([true, 700, 0, 700])
+    expect([f.newBest, bestOf(f).cable, f.save.best.cable, played(f).score]).toEqual([true, 700, 0, 700])
   })
 
   test('a pause stops the road and drops what is on the line', () => {
@@ -322,10 +338,10 @@ describe('the ostrich', () => {
 })
 
 describe('the climb', () => {
-  const toClimb = () => {
-    const f = start()
-    call(f)
-    wait(f, 2510)
+  const toClimb = (save = DEFAULT_SAVE()) => {
+    const f = start(save)
+    begin(f)
+    wait(f, 10)
     choose(f, 'rope')
     wait(f, 10)
     expect(f.scene).toBe('CLIMBING')
@@ -336,8 +352,8 @@ describe('the climb', () => {
     const f = toClimb()
     f.climb!.rows.length = 0
     expect(scenes(wait(f, 60000))).toEqual(['GOAL', 'RESULT'])
-    expect([f.newBest, bestOf(f).phone, f.save.bestClimb.phone, f.save.best.phone, f.save.bestRun.phone]).toEqual([true, 1400, 1400, 0, 0])
-    call(f)
+    expect([f.newBest, bestOf(f).cable, f.save.bestClimb.cable, f.save.best.cable, f.save.bestRun.cable]).toEqual([true, 1400, 1400, 0, 0])
+    begin(f)
     wait(f, 10)
     expect(f.scene).toBe('MENU')
   })
@@ -347,7 +363,7 @@ describe('the climb', () => {
   })
 
   test('the keys of the phone move him, other keys do not, and a pause forgets what was on its way', () => {
-    const f = toClimb()
+    const f = toClimb({ ...DEFAULT_SAVE(), delay: 'phone' })
     f.climb!.rows.length = 0
     press(f, 'left', 'left')
     press(f, null, 'map')
@@ -360,5 +376,48 @@ describe('the climb', () => {
     press(f, null)
     wait(f, 1000)
     expect([f.paused, f.climb!.rope]).toEqual([false, 0])
+  })
+})
+
+describe('the invitation to the old line', () => {
+  const win = (save = DEFAULT_SAVE()) => {
+    const f = start(save)
+    begin(f)
+    choose(f, 'rope')
+    wait(f, 10)
+    f.climb!.status = 'finished'
+    wait(f, SCENE_MS.GOAL + 30)
+    expect(f.scene).toBe('RESULT')
+    return f
+  }
+
+  test('comes once, after the first win without delay', () => {
+    const f = win()
+    expect([f.invited, f.save.invited]).toEqual([true, true])
+    again(f)
+    expect(f.invited).toBe(false)
+    expect(win(f.save).invited).toBe(false)
+  })
+
+  test('does not come with a delay, or after losing', () => {
+    expect(win({ ...DEFAULT_SAVE(), delay: 'phone' }).invited).toBe(false)
+    const f = toRide(start())
+    wait(f, 80000)
+    expect([f.scene, f.invited, f.save.invited]).toEqual(['RESULT', false, false])
+  })
+
+  test('taken, the same game starts with the delay of the old days', () => {
+    const f = win()
+    takeInvite(f)
+    wait(f, 10)
+    expect([f.scene, f.save.delay, f.climb!.opts.delayMs, f.invited]).toEqual(['CLIMBING', 'phone', 400, false])
+  })
+
+  test('is gone once a line is chosen by hand', () => {
+    const f = win()
+    setDelay(f, 'busy')
+    expect(f.invited).toBe(false)
+    takeInvite(f)
+    expect([f.scene, f.save.delay]).toEqual(['RESULT', 'busy'])
   })
 })

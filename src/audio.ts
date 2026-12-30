@@ -16,7 +16,7 @@ const RECORDED = [
 ] as const
 export type RecordedName = (typeof RECORDED)[number]
 /** Made on the spot, without a recording. */
-export const SYNTHS = ['ring', 'babble', 'step', 'stepFast', 'squawk', 'squeal', 'gulp', 'pant', 'boing', 'kiss'] as const
+export const SYNTHS = ['babble', 'step', 'stepFast', 'squawk', 'squeal', 'gulp', 'pant', 'boing', 'kiss'] as const
 type SynthName = (typeof SYNTHS)[number]
 export type SoundName = RecordedName | SynthName
 export const SOUND_NAMES: readonly SoundName[] = [...RECORDED, ...SYNTHS]
@@ -226,7 +226,7 @@ function puff(s: Studio, f: number, length: number, volume: number, after = 0): 
   source.start(t)
 }
 
-const MAKE: Record<Exclude<SynthName, 'ring' | 'babble'>, (s: Studio) => void> = {
+const MAKE: Record<Exclude<SynthName, 'babble'>, (s: Studio) => void> = {
   step(s) { sing(s, 'sine', [135, 52], 0.085, 0.17, []) },
   stepFast(s) {
     sing(s, 'sine', [165, 60], 0.07, 0.21, [])
@@ -289,8 +289,6 @@ export function createSound(recordings: Recordings, makeContext: () => AudioCont
     play(name) {
       safely((s) => {
         if (name === 'babble') return mumble(s, 0.16)
-        // What a caller hears while it rings at the other end.
-        if (name === 'ring') return tone(s, 425, 0, 0.42, 0.16)
         if (name in MAKE) return MAKE[name as keyof typeof MAKE](s)
         const buffer = recordings[name as RecordedName]
         if (name === 'knock') for (const at of KNOCKS_MS) playBuffer(s, buffer, at / 1000, 0.05)

@@ -1,12 +1,12 @@
 # Tín Hiệu 1900
 
-Game web gợi lại trò chơi truyền hình gọi điện thập niên 2000: gọi tổng đài, chọn trò, rồi điều khiển qua đường dây điện thoại, với độ trễ của đường dây. Có ba màn: đi xe goòng, cưỡi đà điểu và leo dây.
+Game web gợi lại trò chơi truyền hình gọi điện thập niên 2000: chọn trò với cô tổng đài, rồi lái một bác thợ mỏ cáu kỉnh, và nếu muốn thì qua đường dây có độ trễ như ngày xưa. Có ba màn: đi xe goòng, cưỡi đà điểu và leo dây.
 
 **Chơi ngay: https://anhnbt.github.io/tin-hieu-1900/**
 
 ## Cách chơi
 
-Gọi tổng đài rồi chọn màn. Trên điện thoại, chạm hoặc vuốt ở bất kỳ đâu trên trang; trên máy tính, dùng phím mũi tên hoặc phím số.
+Bấm "CHƠI" hoặc chạm vào tivi rồi chọn màn. Trên điện thoại, chạm hoặc vuốt ở bất kỳ đâu trên trang; trên máy tính, dùng phím mũi tên hoặc phím số.
 
 | Điện thoại | Máy tính | Xe goòng | Đà điểu | Leo dây |
 |---|---|---|---|---|
@@ -18,7 +18,8 @@ Gọi tổng đài rồi chọn màn. Trên điện thoại, chạm hoặc vuố
 
 - Giữ ngón tay hoặc phím để giữ tư thế, hoặc bật "Bấm một lần".
 - Bản đồ chỉ hiện một lần trước khi vào hầm. Rẽ nhầm là rơi vực, mất 1 trong 3 mạng.
-- Lệnh tới trễ 0, 400 hoặc 750 ms tùy đường truyền, nên phải bấm sớm.
+- Đường truyền "Cáp quang" không trễ. "Điện thoại bàn" trễ 400 ms và "Tổng đài quá tải" trễ 750 ms, nên phải bấm sớm. Kỷ lục lưu riêng cho từng đường truyền.
+- Trên máy tính, `Enter` để bắt đầu và để chơi lại màn vừa xong.
 
 ## Lệnh
 

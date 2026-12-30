@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { choose, createFlow, call, stepFlow, type Flow } from '../src/flow'
+import { choose, createFlow, begin, stepFlow, type Flow } from '../src/flow'
 import { litKeys } from '../src/render/hint'
 import { paceAt, roadAt } from '../src/render/road'
 import { placeMap } from '../src/render/map'
@@ -7,9 +7,8 @@ import { makeMaze } from '../src/sim/maze'
 import { DEFAULT_SAVE } from '../src/storage'
 
 function toRun(): Flow {
-  const f = createFlow(DEFAULT_SAVE(), () => 5)
-  call(f)
-  for (let i = 0; i < 251; i++) stepFlow(f)
+  const f = createFlow({ ...DEFAULT_SAVE(), delay: 'phone' }, () => 5)
+  begin(f)
   choose(f, 'ostrich')
   stepFlow(f)
   return f

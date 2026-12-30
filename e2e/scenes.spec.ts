@@ -40,11 +40,10 @@ const rideTo = (page: Page, ms: number) =>
 
 test('the way in', async ({ page }) => {
   await shot(page, 'idle')
-  await page.locator('#call').click()
-  await advance(page, 1200)
-  await expect(page.locator('#dial')).toHaveText('1 9 0 0')
-  await shot(page, 'dialing')
-  await advance(page, 1500)
+  await page.locator('#play').click()
+  await advance(page, 400)
+  await shot(page, 'awake')
+  await advance(page, 2300)
   await expect(root(page)).toHaveAttribute('data-scene', 'MENU')
   await shot(page, 'menu')
   await page.keyboard.press('1')
@@ -114,7 +113,7 @@ test('the treasure', async ({ page }) => {
   await shot(page, 'treasure')
 })
 
-test('doing nothing ends at the score, and calling again opens a new map', async ({ page }) => {
+test('doing nothing ends at the score, and playing again opens a new map, another game the menu', async ({ page }) => {
   await toRide(page)
   await page.evaluate(() => {
     const g = window.__game
@@ -134,12 +133,11 @@ test('doing nothing ends at the score, and calling again opens a new map', async
   await advance(page, 2300)
   await expect(root(page)).toHaveAttribute('data-scene', 'RESULT')
   await expect(page.locator('#result')).toContainText(UI.score)
-  await expect(page.locator('#call')).toHaveText(UI.recall)
+  await expect(page.locator('#play')).toHaveText(UI.again)
   await shot(page, 'result')
-  await page.locator('#call').click()
-  await advance(page, 10)
-  await expect(root(page)).toHaveAttribute('data-scene', 'MENU')
-  await page.keyboard.press('1')
-  await advance(page, 2010)
+  await page.locator('#play').click()
   await expect(root(page)).toHaveAttribute('data-scene', 'MAP')
+  await page.evaluate(() => { const g = window.__game; while (g.flow.scene !== 'RESULT') g.advance(10) })
+  await page.locator('#others').click()
+  await expect(root(page)).toHaveAttribute('data-scene', 'MENU')
 })

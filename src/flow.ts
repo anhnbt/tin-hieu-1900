@@ -6,11 +6,10 @@ import type { ObstacleKind } from './sim/track'
 import type { Save } from './storage'
 
 export type Game = 'cart' | 'ostrich' | 'rope'
-export type Scene = 'IDLE' | 'DIALING' | 'MENU' | 'RUNNING' | 'CLIMBING' | 'GOAL' | 'ON_AIR' | 'MAP' | 'RIDING' | 'TREASURE' | 'KNOCK_SCREEN' | 'RESULT'
-type TimedScene = 'GOAL' | 'DIALING' | 'ON_AIR' | 'MAP' | 'TREASURE' | 'KNOCK_SCREEN'
+export type Scene = 'IDLE' | 'MENU' | 'RUNNING' | 'CLIMBING' | 'GOAL' | 'ON_AIR' | 'MAP' | 'RIDING' | 'TREASURE' | 'KNOCK_SCREEN' | 'RESULT'
+type TimedScene = 'GOAL' | 'ON_AIR' | 'MAP' | 'TREASURE' | 'KNOCK_SCREEN'
 
 export const SCENE_MS: Record<TimedScene, number> = {
-  DIALING: 2500,
   ON_AIR: 2000,
   MAP: 5000,
   TREASURE: 5400,
@@ -18,7 +17,6 @@ export const SCENE_MS: Record<TimedScene, number> = {
   KNOCK_SCREEN: 5400,
 }
 const NEXT: Record<TimedScene, Scene> = {
-  DIALING: 'MENU',
   GOAL: 'RESULT',
   ON_AIR: 'MAP',
   MAP: 'RIDING',
@@ -50,6 +48,8 @@ export interface Flow {
   game: Game
   save: Save
   newBest: boolean
+  /** The result comes with an offer to try the delay of the old days. */
+  invited: boolean
   /** Practice obstacles that still show which key to press. */
   hints: ObstacleKind[]
   readonly opts: FlowOptions
@@ -76,6 +76,7 @@ export function createFlow(save: Save, nextSeed: () => number, opts: FlowOptions
     presses: [],
     save,
     newBest: false,
+    invited: false,
     hints: [],
     nextSeed,
     inputs: [],
@@ -92,6 +93,8 @@ function enter(f: Flow, scene: Scene): void {
   f.sceneMs = 0
   f.inputs = []
   f.presses = []
+  f.invited = scene === 'RESULT' && f.save.delay === 'cable' && !f.save.invited && played(f).status === 'finished'
+  if (f.invited) f.save.invited = true
   f.pending.push({ type: 'scene', scene })
   if (scene === 'RUNNING') {
     f.run = createRun({ seed: f.nextSeed(), delayMs: DELAYS[f.save.delay], short: f.opts.short })
@@ -119,9 +122,21 @@ function enter(f: Flow, scene: Scene): void {
 export const played = (f: Flow): Ride | Run | Climb => (f.game === 'cart' ? f.ride! : f.game === 'ostrich' ? f.run! : f.climb!)
 export const bestOf = (f: Flow): Record<DelayId, number> => f.save[f.game === 'cart' ? 'best' : f.game === 'ostrich' ? 'bestRun' : 'bestClimb']
 
-export function call(f: Flow): void {
-  if (f.scene === 'IDLE') enter(f, 'DIALING')
-  else if (f.scene === 'RESULT') enter(f, 'MENU')
+/** To the menu, from the start or from a result. */
+export function begin(f: Flow): void {
+  if (f.scene === 'IDLE' || f.scene === 'RESULT') enter(f, 'MENU')
+}
+
+/** The same game once more. The cart is already on air and goes straight to its new map. */
+export function again(f: Flow): void {
+  if (f.scene === 'RESULT') enter(f, f.game === 'cart' ? 'MAP' : OPENING[f.game])
+}
+
+/** Yes to the old line: the same game with its delay. */
+export function takeInvite(f: Flow): void {
+  if (!f.invited) return
+  setDelay(f, 'phone')
+  again(f)
 }
 
 export function choose(f: Flow, game: Game): void {
@@ -132,7 +147,7 @@ export function choose(f: Flow, game: Game): void {
 
 export function setDelay(f: Flow, delay: DelayId): void {
   if (f.scene !== 'IDLE' && f.scene !== 'RESULT') return
-  if (f.save.delay !== delay) f.newBest = false
+  if (f.save.delay !== delay) f.newBest = f.invited = false
   f.save.delay = delay
 }
 

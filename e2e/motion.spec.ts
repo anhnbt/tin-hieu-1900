@@ -14,6 +14,7 @@ const running = (page: Page) => page.evaluate(() => document.getAnimations().len
 
 test('a press shows on the tv at once, and until the line has delivered it', async ({ page }) => {
   await open(page)
+  await page.locator('#delay').selectOption('phone')
   await toRide(page)
   await advance(page, 700)
   await changed(page)
@@ -30,19 +31,19 @@ test('a press shows on the tv at once, and until the line has delivered it', asy
   await expect(page.locator('#tx')).not.toHaveClass(/busy/)
 })
 
-test('the call button acts before the clock moves', async ({ page }) => {
+test('the button acts before the clock moves', async ({ page }) => {
   await open(page)
-  await page.locator('#call').click()
-  await expect(root(page)).toHaveAttribute('data-scene', 'DIALING')
-  await expect(page.locator('#call')).toBeHidden()
+  await page.locator('#play').click()
+  await expect(root(page)).toHaveAttribute('data-scene', 'MENU')
+  await expect(page.locator('#play')).toBeHidden()
 })
 
 test('the tv is on the page before the pictures are ready', async ({ page }) => {
   await page.addInitScript(() => { HTMLImageElement.prototype.decode = () => new Promise(() => {}) })
   await page.goto('/?test')
   await expect(page.locator('#tv')).toBeVisible()
-  await page.locator('#call').click()
-  await expect(root(page)).toHaveAttribute('data-scene', 'DIALING')
+  await page.locator('#play').click()
+  await expect(root(page)).toHaveAttribute('data-scene', 'MENU')
 })
 
 /** Goes through the whole show and calls `look` in every scene, with a way to let time pass. */
@@ -57,8 +58,8 @@ async function tour(page: Page, look: (scene: string) => Promise<void>): Promise
   })
   await open(page)
   await look('IDLE')
-  await page.locator('#call').click()
-  for (const [scene, ms] of [['DIALING', 600], ['MENU', 2500], ['ON_AIR', 600], ['MAP', 2000]] as const) {
+  await page.locator('#play').click()
+  for (const [scene, ms] of [['MENU', 2500], ['ON_AIR', 600], ['MAP', 2000]] as const) {
     if (scene === 'ON_AIR') await page.keyboard.press('1')
     await advance(page, ms)
     await expect(root(page)).toHaveAttribute('data-scene', scene)
@@ -74,7 +75,7 @@ async function tour(page: Page, look: (scene: string) => Promise<void>): Promise
   await expect(root(page)).toHaveAttribute('data-scene', 'RESULT')
   await look('RESULT')
   // And the other way through the menu.
-  await page.locator('#call').click()
+  await page.locator('#others').click()
   await page.keyboard.press('2')
   await advance(page, 1200)
   await expect(root(page)).toHaveAttribute('data-scene', 'RUNNING')

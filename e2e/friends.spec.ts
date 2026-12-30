@@ -8,8 +8,8 @@ test('the page for friends: one call, no menu, one junction, a score, and again'
   await page.goto('/thu-da-dieu.html?test')
   await page.waitForFunction(() => '__game' in window)
   await page.locator('#delay').selectOption('cable')
-  await page.locator('#call').click()
-  await advance(page, 2510)
+  await page.locator('#play').click()
+  await advance(page, 10)
   await expect(root(page)).toHaveAttribute('data-scene', 'RUNNING')
   // Every joke of the opening passes by while a careful player dodges.
   await page.evaluate(async () => {
@@ -30,7 +30,8 @@ test('the page for friends: one call, no menu, one junction, a score, and again'
   await advance(page, 4600)
   await expect(root(page)).toHaveAttribute('data-scene', 'RESULT')
   await expect(page.locator('#result')).toContainText(UI.newBest)
-  await page.locator('#call').click()
+  await expect(page.locator('#others')).toBeHidden()
+  await page.locator('#play').click()
   await advance(page, 10)
   await expect(root(page)).toHaveAttribute('data-scene', 'RUNNING')
   expect(errors).toEqual([])
@@ -41,8 +42,8 @@ test('every film plays to its end, in both versions', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(String(e)))
   await page.goto('/thu-da-dieu.html?test')
   await page.waitForFunction(() => '__game' in window)
-  await page.locator('#call').click()
-  await advance(page, 2510)
+  await page.locator('#play').click()
+  await advance(page, 10)
   const ends = await page.evaluate(async () => {
     const g = window.__game
     const r = g.flow.run!

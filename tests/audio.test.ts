@@ -1,6 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
 import { createSound, DTMF, SOUND_NAMES, SYNTHS, type Sound } from '../src/audio'
-import { dialCue } from '../src/dial'
 import { PHONE_KEYS } from '../src/input'
 
 function useAll(s: Sound): void {
@@ -52,19 +51,4 @@ describe('sound', () => {
     const s = createSound({}, () => ({}) as AudioContext)
     expect(() => useAll(s)).not.toThrow()
   })
-})
-
-test('dialling presses 1 9 0 0 and then rings twice', () => {
-  const seen: unknown[] = []
-  for (let ms = 10; ms <= 2500; ms += 10) {
-    const cue = dialCue(ms)
-    if (cue) seen.push([ms, cue])
-  }
-  expect(seen).toEqual([
-    [10, { down: '1' }], [190, { up: '1' }],
-    [260, { down: '9' }], [440, { up: '9' }],
-    [510, { down: '0' }], [690, { up: '0' }],
-    [760, { down: '0' }], [940, { up: '0' }],
-    [1110, { ring: true }], [1810, { ring: true }],
-  ])
 })

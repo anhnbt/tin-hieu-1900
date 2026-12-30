@@ -14,7 +14,6 @@ const BUBBLE_MS = 1500
 const SHAKE_MS = 250
 
 const SCENE_LINES: Partial<Record<Scene, LineKey>> = {
-  DIALING: 'operator',
   MENU: 'menu',
   GOAL: 'goal',
   ON_AIR: 'onAir',
@@ -94,12 +93,17 @@ export function createDirector(rng: () => number): Director {
           bubble = null
           fx = {}
           later = []
+          const startled = scene === 'IDLE' && e.scene === 'MENU'
           scene = e.scene
           quiet = dodges = 0
           lastHit = null
           goldPraised = false
-          const key = e.scene === 'RESULT' && f.game !== 'cart' ? 'runBye' : e.scene === 'GOAL' && f.game === 'rope' ? 'climbGoal' : SCENE_LINES[e.scene]
+          const key = f.invited ? 'invite' : e.scene === 'RESULT' && f.game !== 'cart' ? 'runBye' : e.scene === 'GOAL' && f.game === 'rope' ? 'climbGoal' : SCENE_LINES[e.scene]
           if (key) say(key, Infinity)
+          if (startled) {
+            say('wake', Infinity)
+            later = [{ wait: TIMING.wake, key: 'menu', ms: Infinity }]
+          }
           if (e.scene === 'RIDING') say('enter')
           if (e.scene === 'CLIMBING') say('climbStart', 2200)
           if (e.scene === 'GOAL') later = [{ wait: TIMING.sip, key: f.game === 'rope' ? 'climbOops' : 'goalOops', ms: Infinity }]

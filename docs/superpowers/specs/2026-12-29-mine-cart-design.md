@@ -45,6 +45,8 @@ Chủ dự án duyệt cách đầu tiên ngày 2026-12-29.
 
 Một lượt đi hết hầm dài khoảng 80 giây, chưa tính mở đầu.
 
+> **Thay đổi 2026-12-30 (chủ dự án duyệt):** bỏ cảnh 2 (quay số). Nút "CHƠI" hoặc chạm tivi đánh thức bác Tư Lò và mở menu ngay. Mặc định là đường truyền không trễ; sau lần thắng đầu tiên ở mức này, Cô Tổng Đài mời thử mức 400 ms, chỉ một lần. Cảnh kết quả có "CHƠI LẠI" (vào thẳng màn vừa chơi, xe goòng thì vào thẳng bản đồ mới) và "CHỌN MÀN KHÁC". Trạng thái: `IDLE → MENU → ON_AIR → MAP → ...`. Những chỗ dưới đây nói khác thì theo ghi chú này.
+
 | # | Cảnh | Thời lượng | Hình | Lời |
 |---|---|---|---|---|
 | 1 | Chờ gọi | Tới khi bấm | Tivi nhiễu nhẹ, chữ "TÍN HIỆU 1900", nút lớn "GỌI TỔNG ĐÀI", chỗ chọn đường truyền | |

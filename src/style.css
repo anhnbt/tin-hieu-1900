@@ -86,25 +86,43 @@ button, select { font: inherit; color: inherit; }
   font-weight: 700;
   background: #05070ccc;
 }
-#call {
+/* The way on from the title and from a result. */
+#actions {
   position: absolute;
   z-index: 1;
-  left: 50%;
-  bottom: 9%;
-  translate: -50% 0;
-  min-height: 48px;
-  padding: 0 24px;
+  inset: auto 0 6%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 8px;
+  pointer-events: none;
+}
+#actions button {
+  position: relative;
+  min-height: max(46px, 10cqw);
+  padding: 0 max(16px, 4cqw);
   border: 0;
-  border-radius: 24px;
-  background: #2e8b57;
-  box-shadow: inset 0 2px 0 #7ccf9f, 0 4px 0 #1b5435;
+  border-radius: 999px;
+  background: var(--main);
+  box-shadow: inset 0 2px 0 #7fb9bb, 0 4px 0 #173e41;
   color: #fff;
-  font-size: max(18px, 5.4cqw);
+  font-size: max(16px, 4.6cqw);
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
+  pointer-events: auto;
 }
-#call::before {
+#actions button[hidden] { display: none; }
+#actions #play { background: #2e8b57; box-shadow: inset 0 2px 0 #7ccf9f, 0 4px 0 #1b5435; }
+#app[data-scene='IDLE'] #play { min-width: 40%; font-size: max(20px, 6.4cqw); }
+#actions #invite { background: #b4552d; box-shadow: inset 0 2px 0 #e59a72, 0 4px 0 #6b2f16; }
+#actions button:active { translate: 0 3px; }
+/* Three ways on: the offer gets a row of its own, and the score moves together. */
+#app[data-invited] #actions { bottom: 4%; row-gap: 8px; }
+#app[data-invited] #actions button { min-height: max(44px, 9cqw); }
+#app[data-invited] #actions::after { content: ''; order: 1; flex-basis: 100%; height: 0; margin-top: -8px; }
+#app[data-invited] #actions :is(#play, #others) { order: 2; }
+#app[data-scene='IDLE'] #play::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -113,12 +131,11 @@ button, select { font: inherit; color: inherit; }
   border: 3px solid #7ccf9f;
   animation: ring-out 1.6s ease-out infinite;
 }
-#call:active { translate: -50% 3px; box-shadow: inset 0 2px 0 #7ccf9f, 0 1px 0 #1b5435; }
 
 /* ---------- words over the picture; 1cqw is 3.2 px of the 320 px picture ---------- */
 
 #screen p, #screen h1 { margin: 0; }
-#title, #score, #lag, #fork, .hint, #sent, #dial, #result, #bubble { position: absolute; z-index: 1; white-space: nowrap; }
+#title, #score, #lag, #fork, .hint, #sent, #result, #bubble { position: absolute; z-index: 1; white-space: nowrap; }
 #title {
   inset: 24% 0 auto;
   text-align: center;
@@ -191,15 +208,6 @@ button, select { font: inherit; color: inherit; }
 #sent[data-way='left'] { left: 3%; }
 #sent[data-way='right'] { right: 3%; }
 #sent:is([data-way='duck'], [data-way='up']) { left: 50%; top: 56%; translate: -50% 0; }
-#dial {
-  inset: 34% 0 auto;
-  text-align: center;
-  font-size: 15cqw;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  color: #f4e3a8;
-  text-shadow: 0 0.06em 0 #000;
-}
 #result { inset: 27% 0 auto; text-align: center; font-size: 7.5cqw; font-weight: 800; line-height: 1.4; }
 #bubble {
   left: 50%;
@@ -222,6 +230,9 @@ button, select { font: inherit; color: inherit; }
 #bubble:is([data-scene='RIDING'], [data-scene='RUNNING'], [data-scene='CLIMBING']) { top: 11%; bottom: auto; }
 #bubble:is([data-scene='RUNNING'], [data-scene='CLIMBING']) { top: 8.5%; max-width: 78%; padding-block: 0.15em; font-size: 4.2cqw; }
 #bubble[data-scene='RESULT'] { top: 6%; bottom: auto; }
+#app[data-invited] #bubble { top: 3%; padding-block: 0.15em; font-size: 4.2cqw; }
+#app[data-invited] #result { top: 21%; font-size: 6cqw; line-height: 1.25; }
+#app[data-invited] #result .rank { font-size: 4.4cqw; }
 #bubble[data-scene='IDLE'] { top: 5%; bottom: auto; }
 #tx {
   position: absolute;
@@ -372,7 +383,7 @@ button, select { font: inherit; color: inherit; }
   #settings > :active:not(:disabled) { scale: 0.95; transition-duration: 0.04s; }
 
   #title span { display: inline-block; animation: drop-in 0.5s calc(0.25s + var(--i) * 0.11s) ease-out backwards, float 3s calc(1s + var(--i) * 0.25s) ease-in-out infinite; }
-  #call { animation: pop-in 0.4s 0.15s ease-out backwards; transition: translate 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.12s; }
+  #actions button { animation: pop-in 0.4s 0.15s ease-out backwards; transition: translate 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.12s; }
   #fork { transform-origin: 50% -60%; animation: drop-in 0.5s ease-out; }
   .hint { animation: pop-in 0.3s ease-out; }
   .hint svg { animation: beat 0.45s 0.3s ease-in-out infinite; }
@@ -389,14 +400,14 @@ button, select { font: inherit; color: inherit; }
   #result .record.new { animation: stamp 0.5s 0.85s ease-out backwards; }
 
   /* On the way out: fade where the browser can, vanish where it cannot. */
-  #title, #score, #lag, #fork, .hint, #result, #bubble, #way, #notice, #call {
+  #title, #score, #lag, #fork, .hint, #result, #bubble, #way, #notice, #actions button {
     transition-property: opacity, display, translate, box-shadow;
     transition-duration: 0.16s;
     transition-behavior: allow-discrete;
   }
-  :is(#title, #score, #lag, #fork, .hint, #result, #bubble, #way, #notice, #call)[hidden] { opacity: 0; pointer-events: none; }
+  :is(#title, #score, #lag, #fork, .hint, #result, #bubble, #way, #notice, #actions button)[hidden] { opacity: 0; pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
-  #call::before { content: none; }
+  #app[data-scene='IDLE'] #play::before { content: none; }
 }

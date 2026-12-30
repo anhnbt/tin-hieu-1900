@@ -38,12 +38,11 @@ export function render(g: G, { flow, shake, fx, reducedMotion, runView, climbVie
   const beat = (ms: number) => (reducedMotion ? 0 : Math.floor(sceneMs / ms))
   switch (scene) {
     case 'IDLE':
-    case 'DIALING':
     case 'MENU':
       // The mine is already there, behind the snow of a tv without a signal.
       drawMine(g, reducedMotion ? 0 : performance.now() * 0.25, LEAD_MS[0])
       snow(g, reducedMotion ? 0 : performance.now())
-      if (scene === 'IDLE') sleeper(g, show, fx, reducedMotion)
+      sleeper(g, show, scene === 'MENU' ? sceneMs : fx.poke && fx.poke.age < 2600 ? fx.poke.age : null, reducedMotion)
       break
     case 'ON_AIR':
       drawMine(g, 0, LEAD_MS[0])
@@ -135,9 +134,8 @@ function jolt(g: G, ms: number): void {
   if (force) g.translate(Math.round(-3 * hard * force), Math.round(2 * hard * force))
 }
 
-/** He dozes in a corner of the picture until somebody touches the phone. */
-function sleeper(g: G, ms: number, fx: Fx, still: boolean): void {
-  const poked = fx.poke && fx.poke.age < 2600 ? fx.poke.age : null
+/** He dozes in a corner of the picture. `poked` is how long ago somebody woke him. */
+function sleeper(g: G, ms: number, poked: number | null, still: boolean): void {
   const up = poked === null ? back(span(ms, 1200, 500)) : 1
   const breath = still ? 0 : Math.sin(ms / 520) * 2
   const jump = poked === null || still ? 0 : 14 * Math.max(0, Math.sin(span(poked, 0, 260) * Math.PI))

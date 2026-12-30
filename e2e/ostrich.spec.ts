@@ -15,8 +15,8 @@ const until = (page: Page, status: string) => page.evaluate((s) => {
 
 async function toRun(page: Page, bare = true): Promise<void> {
   await page.locator('#delay').selectOption('cable')
-  await page.locator('#call').click()
-  await advance(page, 2510)
+  await page.locator('#play').click()
+  await advance(page, 10)
   await expect(root(page)).toHaveAttribute('data-scene', 'MENU')
   await sign(page, '2').click()
   await advance(page, 10)

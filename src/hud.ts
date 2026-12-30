@@ -1,6 +1,5 @@
 import { bestOf, played, type Flow, type Game } from './flow'
 import type { Track } from './sim/track'
-import { dialled } from './dial'
 import { actionOf, type PhoneKey } from './input'
 import { climbRankOf, rankOf, runRankOf } from './rank'
 import { bump, counter, isCalm, play, pop } from './motion'
@@ -35,7 +34,6 @@ export function createHud(screen: HTMLElement): Hud {
   const score = make('score')
   const lag = make('lag')
   const fork = make('fork')
-  const dial = make('dial')
   const how = HOW[matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys']
   const hints = (['left', 'right', 'duck'] as const).map((action) => {
     const el = make(`hint-${action}`)
@@ -159,7 +157,6 @@ export function createHud(screen: HTMLElement): Hud {
       menu.hidden = scene !== 'MENU'
       way.hidden = scene !== 'MAP'
       if (scene === 'MAP') drawWay(ride!.track)
-      show(dial, scene === 'DIALING' ? dialled(flow.sceneMs) : null)
       const lit = litKeys(flow).map(actionOf)
       for (const { el, action } of hints) el.hidden = !lit.includes(action)
       sentMark.hidden = sent === null

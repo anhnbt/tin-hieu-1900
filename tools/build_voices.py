@@ -19,7 +19,7 @@ OUT = ROOT / "src" / "sounds"
 BOOK = OUT / "voices.json"
 SR = 48000
 MINER, OPERATOR = "Adam bựa", "Ngọc Huyền"
-OPERATED = {"operator", "menu", "bye"}
+OPERATED = {"menu", "invite", "bye"}
 SHOUTED = {"runBoar", "runBump", "runTrousers", "runHive", "runBoarHit", "runSnatch", "goalOops", "fall", "smash", "treasureOops", "runShouldLeft", "runShouldRight", "runDeadEnd", "hitSide"}
 HUSHED = {"runQuiet", "runCamel", "fallHang", "idle"}
 

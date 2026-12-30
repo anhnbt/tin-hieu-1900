@@ -58,6 +58,7 @@
  "voice-idle-3": "Bấm nút xanh đi cháu, nó không cắn đâu!",
  "voice-idle-4": "Gọi đi, bác trực một mình buồn lắm!",
  "voice-idleSteer-1": "Chưa lên xe mà cháu lái đi đâu?",
+ "voice-invite-1": "Thử đường dây ngày xưa không? Bấm một đằng, lát sau bác mới nghe!",
  "voice-key0-1": "Tổng đài đi ăn trưa rồi cháu ơi!",
  "voice-key1-1": "Phím 1 gọi vợ bác đấy! Tắt, tắt ngay!",
  "voice-key2-1": "Phím 2 à? Cho bác hai tô phở!",
@@ -78,11 +79,11 @@
  "voice-map-1": "Nhìn kỹ đường đỏ, bác không mở lại đâu!",
  "voice-map-2": "Bản đồ bác tự vẽ đấy. Đẹp không? Nhớ chưa?",
  "voice-menu-1": "Mời bạn chọn xe! Xe nào cũng hỏng phanh cả.",
- "voice-menu-2": "Bấm số mấy? Cước tính từ lúc nãy rồi!",
+ "voice-menu-2": "Chọn đi bạn ơi! Cước tính từ lúc nãy rồi!",
+ "voice-menu-3": "Bạn là người gọi thứ... nhất. Và duy nhất!",
+ "voice-menu-4": "Tổng đài 1900 xin nghe. Mời bạn chọn màn!",
  "voice-onAir-1": "A lô! Nghe rõ không cháu? Lên xe nào!",
  "voice-onAir-2": "Lên sóng rồi à? Râu bác có lệch không?",
- "voice-operator-1": "Tổng đài 1900 xin nghe. Mời bạn giữ máy!",
- "voice-operator-2": "Bạn là người gọi thứ... nhất. Và duy nhất!",
  "voice-practice-1": "Đường dây chậm lắm, bấm sớm lên cháu!",
  "voice-proud-1": "Né như múa thế! Dạy bác với!",
  "voice-proud-2": "Ghê chưa! Hàng xóm mà thấy nhỉ!",
@@ -140,5 +141,7 @@
  "voice-smash-3": "Chết! Tivi này trả góp chưa xong...",
  "voice-treasure-1": "Đèn Trời đây rồi! Cháu giỏi quá!",
  "voice-treasureOops-1": "Úi da! Rơi trúng ngón chân cái!",
- "voice-treasureOops-2": "Á á á! Ngọc gì mà nặng thế!"
+ "voice-treasureOops-2": "Á á á! Ngọc gì mà nặng thế!",
+ "voice-wake-1": "Á! Ai đấy? Bác có ngủ đâu!",
+ "voice-wake-2": "Hả? Phở chín rồi à?"
 }
