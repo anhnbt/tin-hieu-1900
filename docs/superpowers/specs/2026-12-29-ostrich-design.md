@@ -107,8 +107,8 @@ Bản trước chơi được nhưng "không hay bằng bản gốc". Mục tiê
 - Khung cố định: nịnh và đớp mũ, chạy thưa, im ắng, lợn rừng lao ra, dồn dập, phanh ở ngã rẽ. Làn, vật cản và câu nói đổi mỗi lượt.
 - 4 vật cản, mỗi vật 2 kết cục, phim 2-3 giây (lạc đà khoảng 4 giây), bỏ qua được sau 0,5 giây.
 - Trang cho bạn bè `thu-da-dieu.html`: chỉ có đà điểu, dừng ở ngã rẽ đầu.
-- 13 câu chủ dự án tự thu, tên file `src/sounds/voice-NN.mp3` theo `VOICES` trong `src/text.ts`. Chưa có file thì bác nói "ư a". Bản thu gốc không vào kho mã.
-- Bước 1 (nhịp, lời, tiếng) dùng hình tạm. Bước 2 mới vẽ hình thật.
+- Giọng: chủ dự án đổi ý ngày 2026-12-30, dùng VieNeu-TTS cho mọi câu thay vì tự thu. Giọng bác là "Adam bựa", tổng đài là "Ngọc Huyền".
+- Hình thật và màn đủ dài vào menu chính ngày 2026-12-30, theo lời chủ dự án, chưa qua buổi thử với 3 người bạn.
 
 ## Ghi chú khi làm bản chơi thử (2026-12-30)
 

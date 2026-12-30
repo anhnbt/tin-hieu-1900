@@ -55,7 +55,7 @@ test('every film plays to its end, in both versions', async ({ page }) => {
       r.legs[0].splice(0, 99, { at: r.legMs + 100, lead: 2000, block: r.lane, kind, gem: null, melon: null, practice: false })
       while (r.status === 'running') g.advance(10)
       seen.push(kind + r.ending)
-      while (r.status === 'hit') { g.advance(130); await new Promise(requestAnimationFrame) }
+      while (r.status === 'hit') { g.advance(250); await new Promise(requestAnimationFrame) }
     }
     return seen
   })

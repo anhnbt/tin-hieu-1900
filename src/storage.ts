@@ -7,6 +7,8 @@ export interface Save {
   best: Record<DelayId, number>
   /** Records on the ostrich. */
   bestRun: Record<DelayId, number>
+  /** Records on the ropes. */
+  bestClimb: Record<DelayId, number>
   /** Obstacles the player has dodged before: no more key hints for these. */
   learned: ObstacleKind[]
   delay: DelayId
@@ -17,6 +19,7 @@ export interface Save {
 export const DEFAULT_SAVE = (): Save => ({
   best: { cable: 0, phone: 0, busy: 0 },
   bestRun: { cable: 0, phone: 0, busy: 0 },
+  bestClimb: { cable: 0, phone: 0, busy: 0 },
   learned: [],
   delay: 'phone',
   muted: false,
@@ -36,7 +39,7 @@ export function loadSave(store?: Storage): Save {
     return save
   }
   if (!isRecord(raw)) return save
-  for (const game of ['best', 'bestRun'] as const) {
+  for (const game of ['best', 'bestRun', 'bestClimb'] as const) {
     const kept = raw[game]
     if (!isRecord(kept)) continue
     for (const id of Object.keys(DELAYS) as DelayId[]) {

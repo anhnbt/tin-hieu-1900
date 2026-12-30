@@ -1,6 +1,7 @@
 import type { Flow, FlowEvent, Scene } from '../flow'
 import type { PhoneKey } from '../input'
 import { DELAYS, TIMING } from '../sim/config'
+import type { Foe } from '../sim/climb'
 import type { Beat, Obstacle } from '../sim/run'
 import type { ObstacleKind } from '../sim/track'
 import { makeSpeaker, type LineKey } from '../text'
@@ -33,6 +34,7 @@ export type Fx = Partial<Record<'gold' | 'hit' | 'lost' | 'poke', Trace>>
 const FILM_LINES: Record<Obstacle, [LineKey, LineKey]> = {
   bamboo: ['runBump', 'runTrousers'], hive: ['runHive', 'runHoney'], camel: ['runCamel', 'runCamel'], boar: ['runBoarHit', 'runFaint'],
 }
+const FOE_LINES: Record<Foe, LineKey> = { monkey: 'climbMonkey', fruit: 'climbFruit', snake: 'climbSnake' }
 const KEY_LINES: Record<PhoneKey, LineKey> = {
   '1': 'key1', '2': 'key2', '3': 'key3', '4': 'idleSteer', '5': 'key5', '6': 'idleSteer',
   '7': 'key7', '8': 'idleSteer', '9': 'key9', '0': 'key0', '*': 'keyStar', '#': 'keyHash',
@@ -96,10 +98,11 @@ export function createDirector(rng: () => number): Director {
           quiet = dodges = 0
           lastHit = null
           goldPraised = false
-          const key = e.scene === 'RESULT' && f.game === 'ostrich' ? 'runBye' : SCENE_LINES[e.scene]
+          const key = e.scene === 'RESULT' && f.game !== 'cart' ? 'runBye' : e.scene === 'GOAL' && f.game === 'rope' ? 'climbGoal' : SCENE_LINES[e.scene]
           if (key) say(key, Infinity)
           if (e.scene === 'RIDING') say('enter')
-          if (e.scene === 'GOAL') later = [{ wait: TIMING.sip, key: 'goalOops', ms: Infinity }]
+          if (e.scene === 'CLIMBING') say('climbStart', 2200)
+          if (e.scene === 'GOAL') later = [{ wait: TIMING.sip, key: f.game === 'rope' ? 'climbOops' : 'goalOops', ms: Infinity }]
           if (e.scene === 'KNOCK_SCREEN') {
             say('knock', Infinity)
             later = [{ wait: TIMING.oops, key: 'smash', ms: Infinity }, { wait: TIMING.taunt, key: delayed ? 'knockDelay' : 'knockCable', ms: Infinity }]
@@ -138,6 +141,21 @@ export function createDirector(rng: () => number): Director {
             const next = e.practice ? 'runPractice' : e.lives === 1 ? 'lastLife' : scolds[blows++ % scolds.length]
             later = [{ wait: e.kind === 'camel' ? 2900 : 1450, key: next, ms: 1500 }]
           }
+          break
+        case 'thud':
+          fx.hit = { age: 0, side: 0 }
+          if (!e.practice) fx.lost = { age: 0, side: e.lives }
+          shakeLeft = SHAKE_MS
+          say(FOE_LINES[e.kind], 1300)
+          later = [{ wait: 1350, key: e.practice ? 'climbPractice' : e.lives === 1 ? 'lastLife' : e.lives ? 'climbTease' : 'fall', ms: 1500 }]
+          break
+        case 'jewel':
+          fx.gold = { age: 0, side: (f.climb?.rope ?? 1) - 1 }
+          if (!goldPraised && !bubble) say('climbGem')
+          goldPraised = true
+          break
+        case 'high':
+          say('climbHigh', 2400)
           break
         case 'beat': {
           const key = BEAT_LINES[e.beat]
@@ -215,6 +233,7 @@ export function createDirector(rng: () => number): Director {
       quiet += ms
       if (scene === 'IDLE' && quiet >= TIMING.nag) say('idle', 3000)
       if (scene === 'RUNNING' && quiet >= TIMING.chat) say('runChat', 2000)
+      if (scene === 'CLIMBING' && quiet >= TIMING.chat) say('climbChat', 2200)
       if (scene === 'RIDING' && quiet >= TIMING.chat) say('chat', 2000)
     },
   }

@@ -1,7 +1,7 @@
 import { bestOf, played, type Flow, type Game } from './flow'
 import type { Track } from './sim/track'
 import type { PhoneKey } from './input'
-import { rankOf, runRankOf } from './rank'
+import { climbRankOf, rankOf, runRankOf } from './rank'
 import { bump, counter, isCalm, play, pop } from './motion'
 import { hintKey } from './render/hint'
 import { MAP_DRAW_MS, MAP_START, mapNodes } from './render/way'
@@ -53,6 +53,7 @@ export function createHud(screen: HTMLElement): Hud {
   button(exits, '0', UI.openMap, UI.goMap, () => self.onKey('0'))
   button(menu, '1', UI.menuCart, UI.menuCart, () => self.onChoose('cart'))
   button(menu, '2', UI.menuOstrich, UI.menuOstrich, () => self.onChoose('ostrich'))
+  button(menu, '3', UI.menuRope, UI.menuRope, () => self.onChoose('rope'))
   title.replaceChildren(
     ...UI.title.split(' ').map((word, i) => {
       const el = document.createElement('span')
@@ -128,7 +129,7 @@ export function createHud(screen: HTMLElement): Hud {
     sync(flow, words) {
       const { scene, ride, run, save } = flow
       const inMine = scene === 'RIDING'
-      const riding = inMine || scene === 'RUNNING'
+      const riding = inMine || scene === 'RUNNING' || scene === 'CLIMBING'
       title.hidden = scene !== 'IDLE'
       const reading = scene === 'RUNNING' && run!.status === 'map'
       score.hidden = !riding || reading
@@ -157,7 +158,7 @@ export function createHud(screen: HTMLElement): Hud {
           if (!result.hidden) play(record, [{ transform: 'translateY(-60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260)
         }
         record.classList.toggle('new', flow.newBest)
-        rank.textContent = `“${flow.game === 'cart' ? rankOf(ride!) : runRankOf(run!)}”`
+        rank.textContent = `“${flow.game === 'cart' ? rankOf(ride!) : flow.game === 'ostrich' ? runRankOf(run!) : climbRankOf(flow.climb!)}”`
       }
       result.hidden = !over
       countTotal(over ? played(flow).score : 0)

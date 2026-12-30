@@ -55,22 +55,7 @@ function lips(ms: number): void {
   const s = back(span(ms, BEATS.hit, 160))
   gg.globalCompositeOperation = 'source-over'
   gg.clearRect(0, 0, W, H)
-  gg.save()
-  gg.translate(160, 116)
-  gg.rotate(-0.16)
-  gg.scale(s * 1.5, s * 1.5)
-  for (const [colour, more] of [['#7a2440', 3], ['#d4577c', 0]] as const) {
-    gg.fillStyle = colour
-    for (const [x, y, rx, ry, turn] of [[-20, -10, 27, 12, -0.35], [20, -10, 27, 12, 0.35], [0, 15, 34, 13, 0]]) {
-      gg.beginPath()
-      gg.ellipse(x, y, rx + more, ry + more, turn, 0, 7)
-      gg.fill()
-    }
-  }
-  gg.globalCompositeOperation = 'destination-out'
-  gg.fillRect(-40, 0, 80, 4)
-  for (let i = -5; i < 6; i++) gg.fillRect(i * 8 + (i % 2), i % 2 ? -18 : 8, 1.5, 12)
-  gg.restore()
+  part(gg, 'kiss', 160, 112, 0.5, 0.5, -0.12, s * 1.35)
 }
 
 function wipe(ms: number): void {

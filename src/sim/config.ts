@@ -28,9 +28,8 @@ export const LIVES = 3
 export const KNOCKS_MS = [0, 180, 750, 930]
 /** The beats of his jokes, from the start of each scene or moment. */
 export const TIMING = {
-  /** He hangs in the air before he falls; the last part of it with an umbrella. */
+  /** He hangs in the air before he falls. */
   hang: 1100,
-  umbrella: 650,
   /** After the glass: first the fright, then the tongue. */
   oops: 1000,
   taunt: 2800,

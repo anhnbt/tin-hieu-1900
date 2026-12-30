@@ -114,11 +114,9 @@ def main() -> None:
             # Small ones for the corner of the title screen.
             jobs[f"{n}Small"] = (p, round(p.width * 0.125), 1, 0)
             faces.append(f"{n}Small")
-    for i, (n, size, sizes) in enumerate([("hang", 0.2, 1), ("umbrella", 0.2, 1), ("foot", 0.18, 1), ("sulk", 0.115, 1)]):
-        p = cell(gags, 2, 2, i % 2, i // 2)
+    for i, (n, size, sizes) in enumerate([("foot", 0.18, 1), ("sulk", 0.115, 1)]):
+        p = cell(gags, 2, 2, i, 1)
         jobs[n] = (p, round(p.width * size), sizes, 0)
-    for i in range(2):
-        jobs[f"fall{i}"] = (cell(fall, 2, 2, i, 0), 118, 6, 0.5)
     jobs["gem"] = (cell(fall, 2, 2, 0, 1), 26, 1, 0)
     helmet = cell(fall, 2, 2, 1, 1)
     grey = helmet.convert("L").point(lambda v: v * 0.38).convert("RGBA")

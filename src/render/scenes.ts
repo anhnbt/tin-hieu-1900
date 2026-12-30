@@ -7,9 +7,12 @@ import type { Fx } from './director'
 import { back, easeOut, span } from './ease'
 import { drawBursts, drawConfetti, drawGlitter, drawLostLamp, drawRays, drawRush, drawStars } from './effects'
 import { drawForest } from './forest'
+import { drawTree, type ClimbView } from './climb'
 import { drawGlass } from './glass'
+import { drawMove } from './moves'
 import { drawCart, drawMine, drawRide, halo } from './mine'
 import type { RunView } from './run'
+import { FALL_LINE, frameAt } from './timeline'
 import { MAP_START, MAP_STEP, MAP_DRAW_MS, mapNodes, routeUpTo } from './way'
 
 type G = CanvasRenderingContext2D
@@ -22,9 +25,10 @@ export interface View {
   fx: Fx
   reducedMotion: boolean
   runView: RunView
+  climbView: ClimbView
 }
 
-export function render(g: G, { flow, shake, fx, reducedMotion, runView }: View): void {
+export function render(g: G, { flow, shake, fx, reducedMotion, runView, climbView }: View): void {
   g.save()
   if (shake > 0 && !reducedMotion) {
     g.translate(Math.round(Math.sin(shake * 40) * 4 * shake), Math.round(Math.cos(shake * 31) * 3 * shake))
@@ -66,8 +70,16 @@ export function render(g: G, { flow, shake, fx, reducedMotion, runView }: View):
         drawLostLamp(g, fx)
       }
       break
+    case 'CLIMBING':
+      climbView.draw(g, flow.climb!, reducedMotion)
+      if (!reducedMotion) {
+        drawBursts(g, fx)
+        drawLostLamp(g, fx)
+      }
+      break
     case 'GOAL':
-      runView.drawGoal(g, sceneMs, reducedMotion)
+      if (flow.game === 'rope') climbView.drawGoal(g, sceneMs, reducedMotion)
+      else runView.drawGoal(g, sceneMs, reducedMotion)
       if (!reducedMotion) drawConfetti(g, sceneMs)
       break
     case 'TREASURE':
@@ -91,7 +103,8 @@ export function render(g: G, { flow, shake, fx, reducedMotion, runView }: View):
     case 'KNOCK_SCREEN':
       if (!reducedMotion) jolt(g, sceneMs)
       if (flow.game === 'cart') drawMine(g, ride!.trackMs, LEAD_MS[0])
-      else drawForest(g, 0, 0)
+      else if (flow.game === 'ostrich') drawForest(g, 0, 0)
+      else drawTree(g, 0)
       if (sceneMs < TIMING.oops) drawArt(g, `knock${knockFrame(sceneMs, reducedMotion)}` as ArtId, W / 2 + 6, 22)
       else if (sceneMs < TIMING.taunt) drawArt(g, 'oops', W / 2 + 6 + (reducedMotion ? 0 : beat(60) % 2), 22)
       else drawArt(g, 'taunt', W / 2 + 6 + [0, -5, 0, 5][beat(110) % 4], 22 + (beat(110) % 2) * 3)
@@ -99,6 +112,7 @@ export function render(g: G, { flow, shake, fx, reducedMotion, runView }: View):
       break
     case 'RESULT':
       if (flow.game === 'ostrich') drawForest(g, 0, reducedMotion ? 0 : Math.sin(sceneMs / 2600) * 10, reducedMotion ? 0 : sceneMs)
+      else if (flow.game === 'rope') drawTree(g, flow.climb!.status === 'finished' ? 1 : 0, reducedMotion ? 0 : Math.sin(sceneMs / 2600) * 7)
       else drawBackdrop(g, ride!.status === 'finished' ? 'treasure' : 'abyss', reducedMotion ? 0 : Math.sin(sceneMs / 2600) * 7, reducedMotion ? 0 : Math.cos(sceneMs / 3100) * 5)
       g.fillStyle = 'rgb(12 12 20 / 0.72)'
       g.fillRect(0, 0, W, H)
@@ -187,26 +201,12 @@ function path(g: G, points: number[][]): void {
 function fall(g: G, ride: Ride, still: boolean): void {
   const since = FALL_MS - (ride.resumeAt - ride.timeMs)
   drawBackdrop(g, 'abyss')
-  if (since < TIMING.hang) {
-    // Nothing falls before it has noticed.
-    const bob = still ? 0 : Math.sin(since / 90) * 2
-    drawArt(g, since < TIMING.umbrella ? 'hang' : 'umbrella', W / 2, 234 + bob, 1, 'bottom')
-    return
-  }
-  if (still) {
-    drawArt(g, 'fall0', 168, 80)
-    return
-  }
-  const t = (since - TIMING.hang) / (FALL_MS - TIMING.hang)
-  drawRush(g, since)
-  g.save()
-  g.imageSmoothingEnabled = false
-  g.translate(132 + 40 * t, 84 + 190 * t * t)
-  const over = t > 0.45
-  g.rotate(over ? (t - 0.6) * 1.6 : t * 1.4)
-  const scale = 1 - t * 0.5
-  drawArt(g, over ? 'fall1' : 'fall0', 0, -52 * scale, scale)
-  g.restore()
+  // Nothing falls before it has noticed; then it falls away from us, slowly at first.
+  const t = still ? 0 : span(since, TIMING.hang, FALL_MS - TIMING.hang)
+  if (t > 0) drawRush(g, since)
+  const bob = still || t > 0 ? 0 : Math.sin(since / 90) * 2
+  const flutter = t > 0 ? Math.sin(since / 47) * 1.5 : 0
+  drawMove(g, 'fall', still ? 2 : frameAt(FALL_LINE, since), W / 2 + 6 + flutter, 134 + bob + 60 * t * t - 14 * Math.sin(t * Math.PI), Math.sin(t * 5) * 0.12, 1.12 - 0.5 * t * t)
 }
 
 /* ---------- the map ---------- */

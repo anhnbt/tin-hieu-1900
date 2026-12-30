@@ -1,0 +1,15 @@
+An animation sprite sheet on a fully transparent background: exactly twelve pictures in a strict grid of four columns and three rows, twelve consecutive frames of ONE continuous slapstick fall, read left to right, top row first. Always the very same old miner and the very same rusty mine cart as in the reference picture: same design, same colours, same camera from the side, same scale in every frame, centred in the cell, each figure complete with wide empty space around it, never touching a neighbour. From one frame to the next everything moves only a small step, so that the frames play as smooth animation.
+1: the cart hangs level in the air, the miner sits in it holding the rim, looking ahead, still content.
+2: he looks down over the rim, eyebrows rising.
+3: he looks straight at us, eyes huge, mouth a small round o, scarf starting to lift.
+4: the front of the cart tips down, he throws both arms up, screaming.
+5: the cart points steeply down, he slides forward out of it, helmet lifting off his bald head.
+6: he is out of the cart, legs kicking above, arms paddling like a swimmer, the cart turning beside him, helmet above him.
+7: he paddles with the other arm, the cart upside down, scarf straight up.
+8: the cart has turned further, he grabs its rim with one hand, body stretched long.
+9: he pulls himself towards the cart, knees bent, helmet coming down again.
+10: he hugs the upside-down cart with arms and legs, eyes squeezed shut.
+11: the helmet lands crooked on his head, he opens one eye.
+12: he waves goodbye to us with one hand, resigned, still hugging the cart.
+No ground, no shadow, no speed lines, no frame lines.
+Match the reference exactly in style: 16-bit era pixel art, crisp square pixels all of one size, hand-placed colour clusters, limited palette, deep brown-black outlines. No blur, no smooth gradients. No text, no letters, no numbers.

@@ -320,3 +320,45 @@ describe('the ostrich', () => {
     expect([f.paused, f.run!.lane]).toEqual([false, 1])
   })
 })
+
+describe('the climb', () => {
+  const toClimb = () => {
+    const f = start()
+    call(f)
+    wait(f, 2510)
+    choose(f, 'rope')
+    wait(f, 10)
+    expect(f.scene).toBe('CLIMBING')
+    return f
+  }
+
+  test('to the top, a record of its own, and back to the menu', () => {
+    const f = toClimb()
+    f.climb!.rows.length = 0
+    expect(scenes(wait(f, 60000))).toEqual(['GOAL', 'RESULT'])
+    expect([f.newBest, bestOf(f).phone, f.save.bestClimb.phone, f.save.best.phone, f.save.bestRun.phone]).toEqual([true, 1400, 1400, 0, 0])
+    call(f)
+    wait(f, 10)
+    expect(f.scene).toBe('MENU')
+  })
+
+  test('hanging still ends at the window', () => {
+    expect(scenes(wait(toClimb(), 90000))).toEqual(['KNOCK_SCREEN', 'RESULT'])
+  })
+
+  test('the keys of the phone move him, other keys do not, and a pause forgets what was on its way', () => {
+    const f = toClimb()
+    f.climb!.rows.length = 0
+    press(f, 'left', 'left')
+    press(f, null, 'map')
+    wait(f, 450)
+    expect(f.climb!.rope).toBe(0)
+    press(f, 'right', 'right')
+    wait(f, 100)
+    pause(f)
+    wait(f, 1000)
+    press(f, null)
+    wait(f, 1000)
+    expect([f.paused, f.climb!.rope]).toEqual([false, 0])
+  })
+})

@@ -12,13 +12,13 @@ export function oval(g: G, x: number, y: number, rx: number, ry: number, colour:
   g.fill()
 }
 
-export function drawJuice(g: G, x: number, y: number, s: number, full = 1): void {
+export function drawJuice(g: G, x: number, y: number, s: number): void {
   g.fillStyle = '#2d3a22'
   g.fillRect(x - 6 * s, y - 15 * s, 12 * s, 16 * s)
   g.fillStyle = '#b9d66a'
-  g.fillRect(x - 5 * s, y - 11 * s * full, 10 * s, 11 * s * full)
+  g.fillRect(x - 5 * s, y - 11 * s, 10 * s, 11 * s)
   g.fillStyle = '#f2f7e2'
-  g.fillRect(x - 5 * s, y - (11 * full + 3) * s, 10 * s, 3 * s)
+  g.fillRect(x - 5 * s, y - 14 * s, 10 * s, 3 * s)
   g.fillStyle = '#c4472f'
   g.fillRect(x + 1 * s, y - 21 * s, 2 * s, 9 * s)
 }

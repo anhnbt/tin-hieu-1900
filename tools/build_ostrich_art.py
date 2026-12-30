@@ -15,7 +15,7 @@ source = (HERE / "build_ride_art.py").read_text(encoding="utf-8").rsplit("\nmain
 kit: dict = {"__file__": str(HERE / "build_ride_art.py"), "__name__": "kit"}
 exec(compile(source, "build_ride_art.py", "exec"), kit)
 cell, shrink, quantize = kit["cell"], kit["shrink"], kit["quantize"]
-RAW, OUT = kit["ROOT"] / "assets/ostrich/raw", kit["OUT"]
+RAW, ROPE, OUT = kit["ROOT"] / "assets/ostrich/raw", kit["ROOT"] / "assets/rope/raw", kit["OUT"]
 
 
 jobs: dict[str, np.ndarray] = {}
@@ -71,6 +71,33 @@ jobs["minerHead"] = np.where((~bird & (al > 0) & (((xx < 84) & (yy < 46)) | ((xx
 torso = upper.copy()
 torso[bird | (yy < 41)] = 0
 jobs["torso"] = torso
+
+# Obstacles, treats and the slapstick poses. A height in the game each; loose bees and crumbs come along.
+def pieces(name: str, cols: int, rows: int, wanted: list[tuple[str, int]]) -> None:
+    sheet = Image.open((ROPE if name == "sheet" else RAW) / f"{name}.png").convert("RGBA")
+    w, h = sheet.width / cols, sheet.height / rows
+    for i, (n, high) in enumerate(wanted):
+        c, r = i % cols, i // cols
+        p = kit["trim"](sheet.crop((round(c * w), round(r * h), round((c + 1) * w), round((r + 1) * h))))
+        jobs[n] = shrink(p, round(p.width * high / p.height), high, True)
+
+
+pieces("props", 4, 2, [("boarRun1", 62), ("boarRun2", 62), ("boarFront", 84), ("hive", 84), ("trousers", 118), ("melon", 42), ("juice", 112), ("kiss", 118)])
+pieces("films", 3, 2, [("flung", 128), ("backwards", 164), ("hiveRide", 158), ("honey", 214), ("boarRide", 142), ("faint", 116)])
+pieces("sheet", 4, 2, [("climb1", 104), ("climb2", 108), ("leap", 93), ("dizzy", 109), ("monkey", 90), ("fruit", 70), ("snake", 86), ("monkeyHat", 118)])
+for n in ("climb1", "climb2", "dizzy", "monkey"):
+    xs = np.nonzero(jobs[n][:9, :, 3])[1]
+    print("fist of", n, round(float(xs.mean()) / jobs[n].shape[1], 3))
+tall = Image.open(ROPE / "tree.png").convert("RGBA")
+tall = shrink(tall, 336, round(tall.height * 336 / tall.width), True)[..., :3]
+print("tree", tall.shape)
+Image.fromarray(quantize(tall, np.ones(tall.shape[:2], bool), 200)).save(OUT / "bg_tree.webp", lossless=True, quality=100, method=6)
+# The same glass drunk empty: what was green is only glass now.
+glass = jobs["juice"].copy()
+juice = (glass[..., 1] > glass[..., 2] * 1.18) & (glass[..., 1] >= glass[..., 0]) & (glass[..., 3] > 0)
+grey = glass[..., :3].mean(axis=2, keepdims=True)
+glass[..., :3] = np.where(juice[..., None], grey * 0.45 + np.array([70, 92, 98]), glass[..., :3])
+jobs["juiceEmpty"] = glass
 
 # The forest, each plant in many sizes and mistier with distance.
 trees = Image.open(RAW / "trees.png").convert("RGBA")

@@ -41,11 +41,11 @@ test('the road never jumps when he speeds up', () => {
 })
 
 describe('the phone lights up', () => {
-  test('both games in the menu', () => {
+  test('all three games in the menu', () => {
     const f = createFlow(DEFAULT_SAVE(), () => 5)
     expect(litKeys(f)).toEqual([])
     f.scene = 'MENU'
-    expect(litKeys(f)).toEqual(['1', '2'])
+    expect(litKeys(f)).toEqual(['1', '2', '3'])
   })
 
   test('the ways of a junction and the map', () => {

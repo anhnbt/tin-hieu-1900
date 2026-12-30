@@ -6,14 +6,17 @@ import { createHud } from './hud'
 import { actionOf, bindInput, PHONE_KEYS, wayOf, type PhoneKey } from './input'
 import { bump, isCalm, play } from './motion'
 import { loadArt } from './render/art'
+import { createClimbView, loadTree } from './render/climb'
 import { createDirector } from './render/director'
 import { loadForest } from './render/forest'
 import { litKeys } from './render/hint'
 import { loadParts } from './render/parts'
+import { loadMoves } from './render/moves'
 import { createRunView } from './render/run'
 import { render } from './render/scenes'
 import { DELAYS, KNOCKS_MS, STEP_MS, TIMING, type DelayId } from './sim/config'
 import { pendingAction } from './sim/ride'
+import type { ClimbEvent } from './sim/climb'
 import type { RunEvent } from './sim/run'
 import { makeRng } from './sim/rng'
 import { loadSave, writeSave } from './storage'
@@ -36,8 +39,7 @@ const testMode = import.meta.env.DEV ? new URLSearchParams(location.search).get(
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32)
 /** The page for friends: only the ostrich, only the first junction. */
 const demo = 'demo' in document.documentElement.dataset
-/** The ostrich is unfinished: the published front page has only the cart, and friends get the other page. */
-const games: Game[] = demo ? ['ostrich'] : import.meta.env.DEV ? ['cart', 'ostrich'] : ['cart']
+const games: Game[] = demo ? ['ostrich'] : ['cart', 'ostrich', 'rope']
 const flow = createFlow(loadSave(), testMode === null ? randomSeed : () => 1, { games, short: demo })
 
 const recordings: Recordings = {}
@@ -47,6 +49,7 @@ sound.setMuted(flow.save.muted)
 const director = createDirector(makeRng(testMode === null ? randomSeed() : 1))
 const hud = createHud($('#screen'))
 const runView = createRunView((name) => sound.play(name))
+const climbView = createClimbView((name) => sound.play(name))
 
 /* ---------- the page around the picture ---------- */
 
@@ -83,6 +86,7 @@ function syncPage(): void {
   const { scene, paused, save, ride } = flow
   const between = scene === 'IDLE' || scene === 'RESULT'
   setAttr(app, 'data-scene', scene)
+  setAttr(app, 'data-game', flow.game)
   setAttr(app, 'data-paused', String(paused))
   notice.hidden = !paused
   callButton.hidden = !between
@@ -97,12 +101,13 @@ function syncPage(): void {
   const lit = litKeys(flow)
   // A press shows at once that it is on its way; the bar on the key is full when it arrives.
   const running = scene === 'RUNNING' && !paused
-  const sent = running ? (flow.run!.line.at(-1)?.action ?? null) : scene === 'RIDING' && ride && !paused ? pendingAction(ride) : null
+  const climbing = scene === 'CLIMBING' && !paused
+  const sent = running ? (flow.run!.line.at(-1)?.action ?? null) : climbing ? (flow.climb!.line.at(-1)?.action ?? null) : scene === 'RIDING' && ride && !paused ? pendingAction(ride) : null
   if (sent) keypad.style.setProperty('--lag', `${played(flow).opts.delayMs}ms`)
-  for (const k of ['0', '1', '2', '4', '6', '8'] as const) {
+  for (const k of ['0', '1', '2', '3', '4', '6', '8'] as const) {
     const { classList } = keyButton(k)
     classList.toggle('hinted', lit.includes(k))
-    classList.toggle('sending', sent !== null && sent === (running ? wayOf(k) : actionOf(k)))
+    classList.toggle('sending', sent !== null && sent === (running || climbing ? wayOf(k) : actionOf(k)))
   }
   tx.classList.toggle('busy', sent !== null)
   if (showing === scene) return
@@ -133,6 +138,7 @@ bindInput(keypad, tv, {
     if (flow.scene === 'MENU') {
       if (key === '1') choose(flow, 'cart')
       if (key === '2') choose(flow, 'ostrich')
+      if (key === '3') choose(flow, 'rope')
     } else press(flow, actionOf(key), wayOf(key))
     if (!flow.paused) director.poke(key, flow)
   },
@@ -201,15 +207,16 @@ document.addEventListener('visibilitychange', () => {
 
 const EVENT_SOUNDS: Partial<Record<FlowEvent['type'], SoundName>> = {
   gold: 'gold', fall: 'fall', forkSeen: 'forkSeen', forkRight: 'forkRight',
-  gem: 'gold', melon: 'gold', junction: 'forkSeen', rightWay: 'forkRight', deadEnd: 'fall', mapOpen: 'lean', tired: 'fall',
+  gem: 'gold', jewel: 'gold', high: 'forkRight', melon: 'gold', junction: 'forkSeen', rightWay: 'forkRight', deadEnd: 'fall', mapOpen: 'lean', tired: 'fall',
 }
 
 function onEvent(e: FlowEvent): void {
   director.onEvent(e, flow)
   if (flow.scene === 'RUNNING' && flow.run && e.type !== 'scene') runView.onEvent(e as RunEvent, flow.run)
+  if (flow.scene === 'CLIMBING' && flow.climb && e.type !== 'scene') climbView.onEvent(e as ClimbEvent, flow.climb)
   const name = EVENT_SOUNDS[e.type]
   if (name) sound.play(name)
-  if (e.type === 'bump') sound.play('hit')
+  if (e.type === 'bump' || e.type === 'thud') sound.play('hit')
   if (e.type === 'hit') sound.play(e.kind === 'top' ? 'bonk' : 'hit')
   if (e.type !== 'scene') return
   if (e.scene === 'ON_AIR') sound.play('tvOn')
@@ -220,16 +227,16 @@ function onEvent(e: FlowEvent): void {
 }
 
 let said: string | null = null
-/** He mumbles whenever there is a new line; the operator does not. */
+/** Every new line is said aloud. Only the first one is not: the phone is still dialling. */
 function syncVoice(): void {
   if (director.bubble === said) return
   said = director.bubble
-  if (said && flow.scene !== 'DIALING' && (flow.scene !== 'RESULT' || flow.game === 'ostrich')) sound.speak(said)
+  if (said && flow.scene !== 'DIALING') sound.speak(said)
 }
 
 /** Sounds with the last knock, when the glass gives way, and when the stone lands on his foot. */
 function smash(): void {
-  if (flow.scene === 'GOAL' && flow.sceneMs === TIMING.sip) sound.play('gulp')
+  if (flow.scene === 'GOAL' && flow.sceneMs === TIMING.sip) sound.play(flow.game === 'rope' ? 'tvOn' : 'gulp')
   if (flow.scene === 'TREASURE' && flow.sceneMs === TIMING.drop) sound.play('bonk')
   if (flow.scene === 'KNOCK_SCREEN' && flow.sceneMs === KNOCKS_MS[KNOCKS_MS.length - 1]) sound.play('smash')
 }
@@ -270,6 +277,7 @@ function advance(ms: number): void {
     smash()
     syncPose()
     if (flow.scene === 'RUNNING' && !flow.paused) runView.step(flow.run!, STEP_MS)
+    if (flow.scene === 'CLIMBING' && !flow.paused) climbView.step(flow.climb!, STEP_MS)
     if (!flow.paused) director.tick(STEP_MS)
     syncVoice()
   }
@@ -287,12 +295,12 @@ function frame(now: number): void {
   const steps = Math.floor(owed / STEP_MS)
   owed -= steps * STEP_MS
   if (testMode === null || testMode === 'live') advance(steps * STEP_MS)
-  render(g, { flow, shake: director.shake, fx: director.fx, reducedMotion: isCalm(), runView })
+  render(g, { flow, shake: director.shake, fx: director.fx, reducedMotion: isCalm(), runView, climbView })
   requestAnimationFrame(frame)
 }
 syncPage()
 // The phone is there at once and the call button works; the picture follows as soon as it is unpacked.
-await Promise.all([loadArt(), loadParts(), loadForest(), testMode === null ? null : recorded])
+await Promise.all([loadArt(), loadParts(), loadForest(), loadTree(), loadMoves(), testMode === null ? null : recorded])
 last = performance.now()
 requestAnimationFrame(frame)
 

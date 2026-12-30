@@ -24,13 +24,22 @@ type VoiceName = `voice-${string}`
 export type Recordings = Partial<Record<RecordedName | 'wheels' | VoiceName, AudioBuffer>>
 const VOICE_FILES = Object.keys(FILES).map((f) => f.slice('./sounds/'.length, -'.mp3'.length)).filter((n): n is VoiceName => n.startsWith('voice-'))
 
+/** Speech needs half the room of the other sounds, and there is a lot of it. */
+function unpacker(speech: boolean): OfflineAudioContext {
+  try {
+    return new OfflineAudioContext(1, 1, speech ? 24000 : 44100)
+  } catch {
+    return new OfflineAudioContext(1, 1, 44100)
+  }
+}
+
 /** Unpacks the recordings. Needs no press: nothing plays yet. One that fails is left out. */
 export async function loadRecordings(): Promise<Recordings> {
   const out: Recordings = {}
   await Promise.all(([...RECORDED, 'wheels' as const, ...VOICE_FILES]).map(async (name) => {
     try {
       const bytes = await (await fetch(FILES[`./sounds/${name}.mp3`])).arrayBuffer()
-      out[name] = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(bytes)
+      out[name] = await unpacker(name.startsWith('voice-')).decodeAudioData(bytes)
     } catch {
       // Silence for this one.
     }

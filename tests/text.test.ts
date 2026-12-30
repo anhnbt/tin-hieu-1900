@@ -1,3 +1,4 @@
+import said from '../src/sounds/voices.json'
 import { describe, expect, test } from 'vitest'
 import { DELAYS } from '../src/sim/config'
 import { makeRng } from '../src/sim/rng'
@@ -29,10 +30,12 @@ describe('text', () => {
     }
   })
 
-  test('every recorded line is one he says', () => {
-    expect(Object.keys(VOICES)).toHaveLength(13)
-    expect(Object.values(VOICES)[0]).toBe('01')
-    for (const line of Object.keys(VOICES)) expect(Object.values(LINES).flat()).toContain(line)
+  test('every line has a recording that says just this', () => {
+    const files = import.meta.glob('../src/sounds/voice-*.mp3', { query: '?url' })
+    for (const line of Object.values(LINES).flat()) {
+      expect((said as Record<string, string>)[`voice-${VOICES[line]}`], line).toBe(line)
+      expect(`../src/sounds/voice-${VOICES[line]}.mp3` in files, line).toBe(true)
+    }
   })
 
   test('repeats the only line there is', () => {

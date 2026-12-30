@@ -1,0 +1,13 @@
+A sprite sheet on a fully transparent background: exactly eight separate funny game objects in a strict grid of four columns and two rows, each complete, centred in its cell, with wide empty space around it, never touching a neighbour.
+Top row, left to right:
+1: a fat bristly wild boar seen from the side, charging to the LEFT at full gallop, all legs stretched, bulging panicked white eyes, small tusks, tongue flying.
+2: the very same boar, same size, charging to the LEFT, legs gathered under the body.
+3: the very same boar standing, seen from the front, looking straight at us, embarrassed, eyebrows up.
+4: a big round papery wasp nest, warm ochre in stacked layers, with one dark round entrance hole in the middle.
+Bottom row, left to right:
+5: a pair of old dark blue work trousers with one red square patch, hung upside down by one leg on the bent tip of a green bamboo stalk, flapping.
+6: a striped green watermelon with a bite taken out, red flesh showing.
+7: a tall glass of pale green sugar cane juice with ice and a red straw, full.
+8: one huge greasy pink kiss mark, the print of a camel's two big lips, slightly wet.
+No ground, no shadow, no frame lines.
+Match the reference exactly in style: 16-bit era pixel art, crisp square pixels all of one size, hand-placed colour clusters, limited palette, deep brown-black outlines. No blur, no smooth gradients. No text, no letters, no numbers.

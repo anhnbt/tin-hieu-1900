@@ -22,6 +22,7 @@ export const UI = {
   screen: 'Màn hình tivi',
   menuCart: 'Đi xe goòng',
   menuOstrich: 'Cưỡi đà điểu',
+  menuRope: 'Leo dây',
   openMap: 'Bản đồ',
   goLeft: 'Phím 4, rẽ trái',
   goUp: 'Phím 2, đi thẳng',
@@ -88,7 +89,7 @@ export const LINES = {
   knockCable: ['Lêu lêu! Mạng nhanh thế mà trượt!', 'Lêu lêu! Cháu ngủ quên à?'],
   treasure: ['Đèn Trời đây rồi! Cháu giỏi quá!'],
   treasureOops: ['Úi da! Rơi trúng ngón chân cái!', 'Á á á! Ngọc gì mà nặng thế!'],
-  menu: ['Mời bạn chọn xe! Xe nào cũng hỏng phanh cả.', 'Bấm 1 hay 2? Cước tính từ lúc nãy rồi!'],
+  menu: ['Mời bạn chọn xe! Xe nào cũng hỏng phanh cả.', 'Bấm số mấy? Cước tính từ lúc nãy rồi!'],
   runFlatter: ['Tám Cổ đẹp trai, cho bác đi nhờ tí!', 'Tám Cổ ơi, hôm nay lông mượt thế!', 'Nó không cắn đâu cháu. Thường thì không!'],
   runSnatch: ['Ơ! Trả mũ đây!'],
   runGiveBack: ['Mũ dính toàn nước dãi! Eo ôi!', 'Lần thứ ba trong ngày rồi đấy!'],
@@ -120,6 +121,17 @@ export const LINES = {
   runChat: ['Nó thuê theo giờ, cháu lái nhanh lên!', 'Đom đóm đấy, không phải mắt cọp đâu!', 'Tám Cổ chê bác nặng. Tại cái mũ!'],
   goal: ['Tới quán nước mía rồi! Cho bác một cốc!'],
   goalOops: ['Ơ! Cốc của bác! Nó hút sạch rồi!'],
+  climbStart: ['Leo lên chỉnh ăng-ten cho cháu xem tivi đây!', 'Cây cao thế này, ai mắc ăng-ten vậy trời!'],
+  climbPractice: ['Chuyền dây đi cháu, bấm sớm lên!'],
+  climbMonkey: ['Ơ! Con khỉ lấy mũ bác!', 'Trả đây! Mày có đi mỏ đâu!'],
+  climbFruit: ['Mít! Mít rơi trúng bác rồi!', 'Ui da! Mít này chín rồi cháu ạ!'],
+  climbSnake: ['Dây này sao nó mềm thế nhỉ?', 'Ơ, sợi dây nó cười với bác!'],
+  climbTease: ['Ba sợi dây mà chọn đúng sợi đó!', 'Cháu nhắm mắt bấm à?', 'Tay bác ngắn, đừng bắt bác bay!'],
+  climbGem: ['Ngọc trên cây! Ai treo khéo thế!'],
+  climbChat: ['Đừng nhìn xuống! Thôi, bác nhìn rồi!', 'Bác sợ độ cao, nói nhỏ thôi cháu!', 'Hồi trẻ bác leo nhanh lắm. Chắc thế!'],
+  climbHigh: ['Thấy trăng rồi! Sắp tới nơi rồi cháu!'],
+  climbGoal: ['Tới ngọn rồi! Để bác xoay ăng-ten!'],
+  climbOops: ['Có sóng rồi! Ơ, toàn quảng cáo thế!'],
   runBye: ['Gọi lại đi, bác chưa thua đâu nhé!'],
   bye: ['Cảm ơn bạn đã gọi. Hẹn gặp lại!', 'Cước cuộc gọi đã tính cho hàng xóm!', 'Cả tổng đài vừa cười xong. Gọi lại nhé!'],
 } satisfies Record<string, string[]>
@@ -143,13 +155,20 @@ export const RUN_RANKS = {
   won3: 'Thuộc đường hơn kiểm lâm',
 }
 
+export const CLIMB_RANKS = {
+  lost: 'Quả rụng đầu mùa',
+  lostFar: 'Họ hàng xa của khỉ',
+  won1: 'Leo bằng ý chí',
+  won2: 'Thợ mắc ăng-ten',
+  won3: 'Vua của ngọn cây',
+}
+
 export type LineKey = keyof typeof LINES
 
-/** Lines the owner records in his own voice: the number is the file, sounds/voice-NN.mp3. */
-export const VOICES: Record<string, string> = Object.fromEntries([
-  LINES.runFlatter[0], LINES.runSnatch[0], LINES.runTease[0], LINES.runShouldLeft[0], LINES.runRush[0], LINES.runQuiet[0], LINES.runBoar[0],
-  LINES.runScream[0], LINES.runTrousers[0], LINES.runBlame[0], LINES.runDeadEnd[0], LINES.runBye[0], LINES.runShouldRight[0],
-].map((line, i) => [line, String(i + 1).padStart(2, '0')]))
+/** Which recording says a line: sounds/voice-<moment>-<number>.mp3, made by tools/build_voices.py. */
+export const VOICES: Record<string, string> = Object.fromEntries(
+  Object.entries(LINES).flatMap(([key, lines]) => lines.map((line, i) => [line, `${key}-${i + 1}`])),
+)
 
 /** Picks a line for a moment, never the one it picked last time for that moment. */
 export function makeSpeaker(rng: () => number): (key: LineKey) => string {

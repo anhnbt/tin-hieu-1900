@@ -1,0 +1,11 @@
+A sprite sheet on a fully transparent background: exactly six separate slapstick pictures of the very same two characters as in the reference, the old miner and the scornful pink-necked ostrich, in a strict grid of three columns and two rows, each picture complete, centred, with wide empty space around it, never touching a neighbour. Same designs, same colours, same clothes in every picture. Big, clear, exaggerated cartoon poses.
+Top row, left to right:
+1: both flung up in the air: the ostrich upside down with legs and wings spread, beak wide open, the miner tumbling beside it, arms and legs out, screaming, helmet flying off.
+2: seen from behind like the reference, the ostrich standing, but the miner sits on it BACKWARDS, facing us, dizzy, crossed eyes, hugging the ostrich's tail plumes, helmet over one eye.
+3: seen from behind like the reference, the ostrich standing and glancing back smugly, the miner on its back with a big ochre papery wasp nest stuck over his whole head down to his shoulders, both arms groping blindly.
+Bottom row, left to right:
+4: the miner's face dripping with golden honey, eyes squeezed shut in disgust, while the ostrich bends its long neck round from the right and licks his cheek with a long pink tongue, delighted. Heads and shoulders only.
+5: the miner riding backwards on a fat bristly wild boar that gallops to the RIGHT, holding on to its tail, screaming, scarf flying.
+6: the ostrich fainted flat on its back on the ground, both legs sticking straight up, tongue out, the miner sitting beside it on the ground, scratching his head, puzzled.
+No ground, no shadow, no frame lines.
+Match the reference exactly in style: 16-bit era pixel art, crisp square pixels all of one size, hand-placed colour clusters, limited palette, deep brown-black outlines. No blur, no smooth gradients. No text, no letters, no numbers.

@@ -1,11 +1,12 @@
 import { DELAYS, STEP_MS, type DelayId } from './sim/config'
 import { clearInputs, createRide, resumeRide, stepRide, type Action, type RawInput, type Ride, type RideEvent } from './sim/ride'
+import { createClimb, forgetHops, stepClimb, type Climb, type ClimbEvent, type Hop } from './sim/climb'
 import { createRun, forgetPresses, stepRun, type Run, type RunAction, type RunEvent } from './sim/run'
 import type { ObstacleKind } from './sim/track'
 import type { Save } from './storage'
 
-export type Game = 'cart' | 'ostrich'
-export type Scene = 'IDLE' | 'DIALING' | 'MENU' | 'RUNNING' | 'GOAL' | 'ON_AIR' | 'MAP' | 'RIDING' | 'TREASURE' | 'KNOCK_SCREEN' | 'RESULT'
+export type Game = 'cart' | 'ostrich' | 'rope'
+export type Scene = 'IDLE' | 'DIALING' | 'MENU' | 'RUNNING' | 'CLIMBING' | 'GOAL' | 'ON_AIR' | 'MAP' | 'RIDING' | 'TREASURE' | 'KNOCK_SCREEN' | 'RESULT'
 type TimedScene = 'GOAL' | 'DIALING' | 'ON_AIR' | 'MAP' | 'TREASURE' | 'KNOCK_SCREEN'
 
 export const SCENE_MS: Record<TimedScene, number> = {
@@ -26,7 +27,7 @@ const NEXT: Record<TimedScene, Scene> = {
 }
 export const SKIP_AFTER_MS = 500
 
-export type FlowEvent = RideEvent | RunEvent | { type: 'scene'; scene: Scene } | { type: 'paused' } | { type: 'resumed' }
+export type FlowEvent = RideEvent | RunEvent | ClimbEvent | { type: 'scene'; scene: Scene } | { type: 'paused' } | { type: 'resumed' }
 
 export interface FlowOptions {
   /** With only one there is no menu. */
@@ -43,6 +44,8 @@ export interface Flow {
   ride: Ride | null
   /** The ride on the ostrich. */
   run: Run | null
+  /** The way up the tree. */
+  climb: Climb | null
   /** What was chosen in the menu last. */
   game: Game
   save: Save
@@ -60,13 +63,14 @@ export interface Flow {
   pending: FlowEvent[]
 }
 
-export function createFlow(save: Save, nextSeed: () => number, opts: FlowOptions = { games: ['cart', 'ostrich'] }): Flow {
+export function createFlow(save: Save, nextSeed: () => number, opts: FlowOptions = { games: ['cart', 'ostrich', 'rope'] }): Flow {
   return {
     scene: 'IDLE',
     sceneMs: 0,
     paused: false,
     ride: null,
     run: null,
+    climb: null,
     game: opts.games[0],
     opts,
     presses: [],
@@ -79,11 +83,11 @@ export function createFlow(save: Save, nextSeed: () => number, opts: FlowOptions
   }
 }
 
-const opening = (game: Game): Scene => (game === 'cart' ? 'ON_AIR' : 'RUNNING')
+const OPENING: Record<Game, Scene> = { cart: 'ON_AIR', ostrich: 'RUNNING', rope: 'CLIMBING' }
 const isTimed = (scene: Scene): scene is TimedScene => scene in SCENE_MS
 
 function enter(f: Flow, scene: Scene): void {
-  if (scene === 'MENU' && f.opts.games.length === 1) scene = opening(f.game)
+  if (scene === 'MENU' && f.opts.games.length === 1) scene = OPENING[f.game]
   f.scene = scene
   f.sceneMs = 0
   f.inputs = []
@@ -93,13 +97,17 @@ function enter(f: Flow, scene: Scene): void {
     f.run = createRun({ seed: f.nextSeed(), delayMs: DELAYS[f.save.delay], short: f.opts.short })
     f.newBest = false
   }
+  if (scene === 'CLIMBING') {
+    f.climb = createClimb({ seed: f.nextSeed(), delayMs: DELAYS[f.save.delay] })
+    f.newBest = false
+  }
   if (scene === 'MAP') {
     const { delay, pressOnce, learned } = f.save
     f.ride = createRide({ seed: f.nextSeed(), delayMs: DELAYS[delay], pressOnce })
     f.hints = (['left', 'right', 'top'] as const).filter((k) => !learned.includes(k))
     f.newBest = false
   }
-  if (scene === 'TREASURE' || scene === 'GOAL' || scene === 'KNOCK_SCREEN' || (scene === 'RESULT' && f.run?.status === 'lost')) {
+  if (scene === 'TREASURE' || scene === 'GOAL' || scene === 'KNOCK_SCREEN' || (scene === 'RESULT' && f.game === 'ostrich' && f.run?.status === 'lost')) {
     const { score } = played(f)
     const best = bestOf(f)
     f.newBest = score > best[f.save.delay]
@@ -108,8 +116,8 @@ function enter(f: Flow, scene: Scene): void {
 }
 
 /** The ride that is going on or just ended, of whichever game. */
-export const played = (f: Flow): Ride | Run => (f.game === 'cart' ? f.ride! : f.run!)
-export const bestOf = (f: Flow): Record<DelayId, number> => (f.game === 'cart' ? f.save.best : f.save.bestRun)
+export const played = (f: Flow): Ride | Run | Climb => (f.game === 'cart' ? f.ride! : f.game === 'ostrich' ? f.run! : f.climb!)
+export const bestOf = (f: Flow): Record<DelayId, number> => f.save[f.game === 'cart' ? 'best' : f.game === 'ostrich' ? 'bestRun' : 'bestClimb']
 
 export function call(f: Flow): void {
   if (f.scene === 'IDLE') enter(f, 'DIALING')
@@ -119,7 +127,7 @@ export function call(f: Flow): void {
 export function choose(f: Flow, game: Game): void {
   if (f.scene !== 'MENU') return
   f.game = game
-  enter(f, opening(game))
+  enter(f, OPENING[game])
 }
 
 export function setDelay(f: Flow, delay: DelayId): void {
@@ -136,7 +144,7 @@ export function press(f: Flow, action: Action | null, way: RunAction | null = nu
     f.pending.push({ type: 'resumed' })
   } else if (f.scene === 'RIDING') {
     if (action) f.inputs.push({ type: 'down', action })
-  } else if (f.scene === 'RUNNING') {
+  } else if (f.scene === 'RUNNING' || f.scene === 'CLIMBING') {
     f.presses.push(way)
   } else if (isTimed(f.scene) && f.sceneMs >= SKIP_AFTER_MS) {
     enter(f, NEXT[f.scene])
@@ -148,12 +156,13 @@ export function release(f: Flow, action: Action): void {
 }
 
 export function pause(f: Flow): void {
-  if ((f.scene !== 'RIDING' && f.scene !== 'RUNNING') || f.paused) return
+  if ((f.scene !== 'RIDING' && f.scene !== 'RUNNING' && f.scene !== 'CLIMBING') || f.paused) return
   f.paused = true
   f.inputs = []
   f.presses = []
   if (f.scene === 'RIDING') clearInputs(f.ride!)
-  else forgetPresses(f.run!)
+  else if (f.scene === 'RUNNING') forgetPresses(f.run!)
+  else forgetHops(f.climb!)
   f.pending.push({ type: 'paused' })
 }
 
@@ -180,6 +189,13 @@ export function stepFlow(f: Flow): FlowEvent[] {
       if (run.status === 'finished') enter(f, 'GOAL')
       else if (run.status === 'lost') enter(f, 'RESULT')
       else if (run.status === 'dead' || run.status === 'spent') enter(f, 'KNOCK_SCREEN')
+    } else if (f.scene === 'CLIMBING') {
+      const climb = f.climb!
+      const presses = f.presses.map((p): Hop | null => (p === 'left' || p === 'right' ? p : null))
+      f.presses = []
+      f.pending.push(...stepClimb(climb, presses))
+      if (climb.status === 'finished') enter(f, 'GOAL')
+      else if (climb.status === 'dead') enter(f, 'KNOCK_SCREEN')
     } else if (isTimed(f.scene) && f.sceneMs >= SCENE_MS[f.scene]) {
       enter(f, NEXT[f.scene])
     }

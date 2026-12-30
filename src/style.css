@@ -185,8 +185,8 @@ button, select { font: inherit; color: inherit; }
   line-height: 1.25;
 }
 #bubble[data-scene='MAP'] { font-size: 4cqw; }
-#bubble:is([data-scene='RIDING'], [data-scene='RUNNING']) { top: 11%; bottom: auto; }
-#bubble[data-scene='RUNNING'] { top: 8.5%; max-width: 78%; padding-block: 0.15em; font-size: 4.2cqw; }
+#bubble:is([data-scene='RIDING'], [data-scene='RUNNING'], [data-scene='CLIMBING']) { top: 11%; bottom: auto; }
+#bubble:is([data-scene='RUNNING'], [data-scene='CLIMBING']) { top: 8.5%; max-width: 78%; padding-block: 0.15em; font-size: 4.2cqw; }
 #bubble[data-scene='RESULT'] { top: 6%; bottom: auto; }
 #bubble[data-scene='IDLE'] { top: 5%; bottom: auto; }
 #tx {
@@ -239,8 +239,8 @@ button, select { font: inherit; color: inherit; }
 #exits [data-sign='6'] { right: 3%; top: 44%; flex-direction: row-reverse; }
 #exits [data-sign='2'] { left: 50%; top: 25%; translate: -50% 0; }
 #exits [data-sign='0'] { left: 3%; bottom: 4%; background: var(--main); box-shadow: inset 0 2px 0 #7fb9bb, 0 3px 0 #173e41; }
-#menu { display: grid; align-content: center; justify-content: center; gap: 5%; }
-#screen #menu [data-sign] { position: static; min-height: 48px; font-size: 6.4cqw; padding: 0 0.9em; }
+#menu { display: grid; align-content: start; justify-content: center; gap: 3%; padding-top: 4%; }
+#screen #menu [data-sign] { position: static; min-height: max(44px, 14cqw); font-size: 6cqw; padding: 0 0.9em; }
 
 /* ---------- settings ---------- */
 
@@ -313,6 +313,9 @@ button, select { font: inherit; color: inherit; }
 #keypad b { font-size: 26px; line-height: 1; }
 #keypad small { font-size: 11px; font-weight: 700; opacity: 0.65; }
 #keypad small:empty { display: none; }
+/* Ducking is for the tunnel. */
+#app:is([data-game='ostrich'], [data-game='rope']) #keypad [data-key='8'] { background: var(--key); color: inherit; box-shadow: inset 0 2px 0 #fff, 0 4px 0 #8d7f63; }
+#app:is([data-game='ostrich'], [data-game='rope']) #keypad [data-key='8'] svg { display: none; }
 #keypad svg { width: 24px; height: 24px; fill: currentColor; }
 #keypad .main { background: var(--main); color: #fff; box-shadow: inset 0 2px 0 #7fb9bb, 0 4px 0 #173e41; }
 #keypad .down, #keypad .dialled { transform: translateY(3px); box-shadow: inset 0 2px 4px #0006, 0 1px 0 #0008; filter: brightness(1.12); }
@@ -396,6 +399,7 @@ button, select { font: inherit; color: inherit; }
   #hint { animation: pop-in 0.3s ease-out, beat 0.45s 0.3s ease-in-out infinite; }
   #exits [data-sign], #menu [data-sign] { animation: pop-in 0.35s ease-out backwards; }
   #menu [data-sign='2'] { animation-delay: 0.12s; }
+  #menu [data-sign='3'] { animation-delay: 0.24s; }
   #score, #lag { animation: rise-in 0.35s 0.2s ease-out backwards; }
   #notice { animation: appear 0.2s ease-out; }
   #way .start { animation: pop-in 0.4s ease-out; }

@@ -1,0 +1,13 @@
+A sprite sheet on a fully transparent background: exactly eight separate pictures in a strict grid of four columns and two rows, each complete, centred in its cell, with wide empty space around it, never touching a neighbour. No rope is drawn anywhere. The old miner is the very same man as in the reference: same yellow helmet with lamp, grey beard, checked scarf, dark blue jacket and trousers, brown boots. In pictures 1 to 4 he has the same size.
+Top row, left to right:
+1: the miner climbing a vertical rope (not drawn), seen from behind, whole body, RIGHT arm stretched high above his head with the fist closed, left fist at his chest, left knee pulled up, right leg hanging, face turned to the side, puffing with effort.
+2: the next moment of the same climb: LEFT arm stretched high, right fist at his chest, right knee pulled up, left leg hanging, face turned to the side, cheeks red.
+3: the miner leaping through the air to the LEFT, seen from behind and the side, both arms reaching out to the left to grab something, legs trailing to the right, scarf flying, terrified and brave.
+4: the miner hanging by one hand only (right arm straight up, fist closed), dizzy, crossed eyes, tongue out, legs dangling, helmet crooked.
+Bottom row, left to right:
+5: a cheeky brown long-tailed monkey hanging by one arm (arm straight up, fist closed), facing us, sticking its tongue out, the other hand reaching out to grab.
+6: a huge spiky green jackfruit falling, short stalk at the top, slightly tilted, two small white speed marks above it.
+7: a fat sleepy green-and-yellow python coiled tightly four times around something vertical (not drawn, the middle of the coils is empty), head hanging out at the side, one eye half open, grinning.
+8: the same monkey sitting, wearing the miner's yellow helmet much too big for it, laughing with its eyes shut and pointing at us.
+No ground, no shadow, no frame lines.
+Match the reference exactly in style: 16-bit era pixel art, crisp square pixels all of one size, hand-placed colour clusters, limited palette, deep brown-black outlines. No blur, no smooth gradients. No text, no letters, no numbers.

@@ -1,10 +1,12 @@
 # Tín Hiệu 1900
 
-Game web gợi lại trò chơi truyền hình gọi điện thập niên 2000: gọi tổng đài, nhớ bản đồ, rồi lái xe goòng qua hầm mỏ bằng bàn phím điện thoại, với độ trễ của đường dây.
+Game web gợi lại trò chơi truyền hình gọi điện thập niên 2000: gọi tổng đài, chọn trò, rồi chơi bằng bàn phím điện thoại, với độ trễ của đường dây. Có ba màn: đi xe goòng, cưỡi đà điểu và leo dây.
 
 **Chơi ngay: https://anhnbt.github.io/tin-hieu-1900/**
 
 ## Cách chơi
+
+Gọi tổng đài rồi bấm `1`, `2` hoặc `3` để chọn màn. Bảng dưới là của màn xe goòng. Ở màn đà điểu, `4` và `6` đổi làn; tới ngã rẽ bấm `4`, `2`, `6` để chọn đường, `0` để xem bản đồ. Ở màn leo dây, `4` và `6` chuyền dây.
 
 | Phím điện thoại | Bàn phím máy tính | Vuốt trên tivi | Tác dụng |
 |---|---|---|---|
@@ -31,6 +33,6 @@ Mỗi lần đẩy lên `main`, GitHub tự chạy `npm test`, build rồi đưa
 
 ## Hình và ghi công
 
-- Hình pixel tạo bằng AI (Nano Banana 3 và Codex), rồi `tools/build_ride_art.py` cắt và thu nhỏ vào `src/art/`. Tiếng động trộn từ bản thu của [Kenney](https://www.kenney.nl) (CC0) bằng `tools/build_sounds.py`; tiếng phím và giọng nói tạo bằng code.
+- Hình pixel tạo bằng AI (Nano Banana 3 và Codex), rồi `tools/build_ride_art.py` cắt và thu nhỏ vào `src/art/`. Tiếng động trộn từ bản thu của [Kenney](https://www.kenney.nl) (CC0) bằng `tools/build_sounds.py`; tiếng phím tạo bằng code. Giọng nói tạo bằng [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) (Apache-2.0), giọng có sẵn, bằng `tools/build_voices.py` và `tools/choose_voices.py`.
 - Nhân vật, hình, tiếng và lời thoại làm mới. Game không liên quan tới chương trình truyền hình hay hãng game nào.
 - Skill trong `.claude/skills/` và `.agents/skills/` là của tác giả khác, giấy phép nằm trong từng thư mục. Nguồn ở `docs/skills.md`.

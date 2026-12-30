@@ -67,27 +67,29 @@ test('the wheels fall silent as soon as the page is hidden', async ({ page }) =>
 
 test('the glass is heard breaking with the last knock, once', async ({ page }) => {
   await page.addInitScript(() => {
-    Object.assign(window, { __notes: 0 })
+    const played: (AudioBuffer | null)[] = []
+    Object.assign(window, { __played: played })
     if (!('AudioContext' in window)) return
-    const real = BaseAudioContext.prototype.createBufferSource
-    BaseAudioContext.prototype.createBufferSource = function () {
-      ;(window as unknown as { __notes: number }).__notes++
-      return real.call(this)
+    const real = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...when) {
+      played.push(this.buffer)
+      return real.apply(this, when)
     }
   })
   await open(page)
   test.skip(!(await page.evaluate(() => 'AudioContext' in window)), 'WebKit for Windows has no Web Audio: check on a real iPhone')
   await toRide(page)
-  const notes = await page.evaluate(() => {
+  const heard = await page.evaluate(() => {
     const g = window.__game
-    const count = () => (window as unknown as { __notes: number }).__notes
+    const { __played: played } = window as unknown as { __played: (AudioBuffer | null)[] }
     for (let i = 0; i < 12000 && g.flow.scene === 'RIDING'; i++) g.advance(10)
     while (g.flow.sceneMs < 920) g.advance(10)
-    const before = count()
+    const before = played.length
     g.advance(10)
-    const smashed = count()
+    const now = played.slice(before)
     g.advance(1000)
-    return [smashed - before, count() - smashed]
+    // He may speak afterwards, but the glass does not break again.
+    return { now: now.length, again: played.slice(before + now.length).filter((b) => now.includes(b)).length }
   })
-  expect(notes).toEqual([1, 0])
+  expect(heard).toEqual({ now: 1, again: 0 })
 })
