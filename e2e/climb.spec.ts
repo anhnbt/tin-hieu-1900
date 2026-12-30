@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test'
-import { SCENE_MS } from '../src/flow'
 import { CLIMB } from '../src/sim/climb'
 import { UI } from '../src/text'
 import { advance, open, root, sign, swipe, tap } from './helpers'
@@ -46,7 +45,7 @@ test('from rope to rope by key and by swipe, up to the aerial, with a record of 
   expect(await rope(page)).toBe(2)
   await advance(page, CLIMB.topMs)
   await expect(root(page)).toHaveAttribute('data-scene', 'GOAL')
-  await advance(page, SCENE_MS.GOAL)
+  await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 1000 && g.flow.scene !== 'RESULT'; i++) g.advance(10); g.advance(10) })
   await expect(page.locator('#result')).toContainText(`${UI.score}: ${CLIMB.finish + 3 * CLIMB.perLife}`)
   await expect(page.locator('#result')).toContainText(UI.newBest)
   await open(page)

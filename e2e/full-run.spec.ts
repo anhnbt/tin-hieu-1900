@@ -1,9 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { SCENE_MS } from '../src/flow'
 import type { DelayId } from '../src/sim/config'
 import { UI } from '../src/text'
 import { perfectPlan } from '../tests/helpers'
-import { advance, hold, open, root, toRide } from './helpers'
+import { hold, open, root, toRide } from './helpers'
 
 const KEY = { left: '4', right: '6', duck: '8' } as const
 
@@ -29,7 +28,7 @@ for (const delay of ['cable', 'phone', 'busy'] satisfies DelayId[]) {
     await expect(root(page)).toHaveAttribute('data-scene', 'TREASURE')
     const { lives, score } = await page.evaluate(() => window.__game.flow.ride!)
     expect(lives).toBe(3)
-    await advance(page, SCENE_MS.TREASURE + 10)
+    await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 1000 && g.flow.scene !== 'RESULT'; i++) g.advance(10); g.advance(10) })
     await expect(page.locator('#result')).toContainText(`${UI.score}: ${score}`)
     await expect(page.locator('#result')).toContainText(UI.newBest)
     await open(page)

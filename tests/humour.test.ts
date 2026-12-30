@@ -62,7 +62,7 @@ describe('keys that do nothing', () => {
     const said = d.bubble
     d.poke('5', f)
     expect(d.bubble).toBe(said)
-    tick(1500)
+    tick(2200)
     d.poke('4', f)
     expect(d.bubble).toBeNull()
     d.poke('5', f)
@@ -75,7 +75,7 @@ describe('jokes in more than one beat', () => {
     const { d, f, tick } = setup()
     d.onEvent({ type: 'fall', index: 0, lives: 2 }, f)
     expect(lines('fallHang')).toContain(d.bubble)
-    tick(TIMING.hang)
+    tick(2000)
     expect(lines('fall')).toContain(d.bubble)
     expect(TIMING.hang).toBeLessThan(FALL_MS / 2)
   })
@@ -84,9 +84,9 @@ describe('jokes in more than one beat', () => {
     const { d, tick, enter } = setup()
     enter('KNOCK_SCREEN')
     expect(lines('knock')).toContain(d.bubble)
-    tick(TIMING.oops)
+    tick(1800)
     expect(lines('smash')).toContain(d.bubble)
-    tick(TIMING.taunt - TIMING.oops)
+    tick(TIMING.taunt - 1800)
     expect(lines('knockDelay')).toContain(d.bubble)
     expect(KNOCKS_MS.at(-1)).toBeLessThan(TIMING.oops)
     expect(SCENE_MS.KNOCK_SCREEN - TIMING.taunt).toBeGreaterThanOrEqual(2000)
@@ -110,11 +110,12 @@ describe('jokes in more than one beat', () => {
 })
 
 test('he notices the same rock twice, and a run of good dodges', () => {
-  const { d, f } = setup()
+  const { d, f, tick } = setup()
   const hit: FlowEvent = { type: 'hit', kind: 'left', practice: false, lives: 2 }
   d.onEvent(hit, f)
   d.onEvent(hit, f)
   expect(lines('again')).toContain(d.bubble)
+  tick(2000)
   for (let i = 0; i < 5; i++) d.onEvent({ type: 'dodge', kind: 'top' }, f)
   expect(lines('proud')).toContain(d.bubble)
 })

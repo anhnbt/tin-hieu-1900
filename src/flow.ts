@@ -10,11 +10,11 @@ export type Scene = 'IDLE' | 'MENU' | 'RUNNING' | 'CLIMBING' | 'GOAL' | 'ON_AIR'
 type TimedScene = 'GOAL' | 'ON_AIR' | 'MAP' | 'TREASURE' | 'KNOCK_SCREEN'
 
 export const SCENE_MS: Record<TimedScene, number> = {
-  ON_AIR: 2000,
+  ON_AIR: 2800,
   MAP: 5000,
   TREASURE: 5400,
-  GOAL: 4500,
-  KNOCK_SCREEN: 5400,
+  GOAL: 5200,
+  KNOCK_SCREEN: 6600,
 }
 const NEXT: Record<TimedScene, Scene> = {
   GOAL: 'RESULT',
@@ -52,6 +52,8 @@ export interface Flow {
   invited: boolean
   /** Practice obstacles that still show which key to press. */
   hints: ObstacleKind[]
+  /** Somebody is still speaking: a scene that ends by itself waits for that. */
+  hold: boolean
   readonly opts: FlowOptions
   /** @internal */
   nextSeed: () => number
@@ -77,6 +79,7 @@ export function createFlow(save: Save, nextSeed: () => number, opts: FlowOptions
     save,
     newBest: false,
     invited: false,
+    hold: false,
     hints: [],
     nextSeed,
     inputs: [],
@@ -211,7 +214,7 @@ export function stepFlow(f: Flow): FlowEvent[] {
       f.pending.push(...stepClimb(climb, presses))
       if (climb.status === 'finished') enter(f, 'GOAL')
       else if (climb.status === 'dead') enter(f, 'KNOCK_SCREEN')
-    } else if (isTimed(f.scene) && f.sceneMs >= SCENE_MS[f.scene]) {
+    } else if (isTimed(f.scene) && f.sceneMs >= SCENE_MS[f.scene] && !f.hold) {
       enter(f, NEXT[f.scene])
     }
   }

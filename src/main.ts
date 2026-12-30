@@ -270,6 +270,7 @@ function advance(ms: number): void {
     if (flow.scene === 'RUNNING' && !flow.paused) runView.step(flow.run!, STEP_MS)
     if (flow.scene === 'CLIMBING' && !flow.paused) climbView.step(flow.climb!, STEP_MS)
     if (!flow.paused) director.tick(STEP_MS)
+    flow.hold = director.busy
     syncVoice()
   }
   syncWheels()

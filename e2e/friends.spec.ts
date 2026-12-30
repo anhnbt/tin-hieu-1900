@@ -27,7 +27,7 @@ test('the page for friends: one call, no menu, one junction, a score, and again'
   await page.locator(`#exits [data-sign="${{ left: '4', up: '2', right: '6' }[way]}"]`).click()
   await advance(page, 1200)
   await expect(root(page)).toHaveAttribute('data-scene', 'GOAL')
-  await advance(page, 4600)
+  await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 1000 && g.flow.scene !== 'RESULT'; i++) g.advance(10) })
   await expect(root(page)).toHaveAttribute('data-scene', 'RESULT')
   await expect(page.locator('#result')).toContainText(UI.newBest)
   await expect(page.locator('#others')).toBeHidden()

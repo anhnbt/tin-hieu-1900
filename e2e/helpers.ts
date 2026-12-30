@@ -20,7 +20,7 @@ export async function toRide(page: Page): Promise<void> {
   await page.locator('#play').click()
   await advance(page, 10)
   await page.keyboard.press('1')
-  await advance(page, 7010)
+  await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 1500 && g.flow.scene !== 'RIDING'; i++) g.advance(10) })
   await expect(root(page)).toHaveAttribute('data-scene', 'RIDING')
 }
 

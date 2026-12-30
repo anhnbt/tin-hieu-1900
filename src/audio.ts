@@ -253,7 +253,7 @@ export function createSound(recordings: Recordings, makeContext: () => AudioCont
   let studio: Studio | null = null
   let broken = false
   let muted = false
-  let voice: AudioBufferSourceNode | null = null
+  let voice: { source: AudioBufferSourceNode; gain: GainNode } | null = null
 
   /** The game goes on in silence if sound fails, whatever the reason. */
   const safely = (work: (s: Studio) => void) => {
@@ -300,14 +300,20 @@ export function createSound(recordings: Recordings, makeContext: () => AudioCont
     },
     speak(line) {
       safely((s) => {
-        voice?.stop()
+        // A cry may break in. The voice before it is taken away quickly, but not chopped.
+        if (voice) {
+          voice.gain.gain.setTargetAtTime(0, s.ctx.currentTime, 0.02)
+          voice.source.stop(s.ctx.currentTime + 0.1)
+        }
         voice = null
         const buffer = recordings[`voice-${VOICES[line]}`]
         if (!buffer) return mumble(s, 0.16)
-        voice = s.ctx.createBufferSource()
-        voice.buffer = buffer
-        voice.connect(s.out)
-        voice.start(s.ctx.currentTime + 0.05, silenceBefore(buffer))
+        const source = s.ctx.createBufferSource()
+        const gain = s.ctx.createGain()
+        source.buffer = buffer
+        source.connect(gain).connect(s.out)
+        voice = { source, gain }
+        source.start(s.ctx.currentTime + 0.05, silenceBefore(buffer))
       })
     },
     wheels(on, segment) {

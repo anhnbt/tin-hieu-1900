@@ -4,7 +4,8 @@ import { createFlow, type Flow, type FlowEvent } from '../src/flow'
 import { TIMING } from '../src/sim/config'
 import { makeRng } from '../src/sim/rng'
 import { DEFAULT_SAVE } from '../src/storage'
-import { LINES, type LineKey } from '../src/text'
+import lengths from '../src/sounds/lengths.json'
+import { LINES, VOICES, type LineKey } from '../src/text'
 
 const flowAt = (delay: 'cable' | 'phone' = 'phone') => createFlow({ ...DEFAULT_SAVE(), delay }, () => 1)
 const lines = (k: LineKey): readonly string[] => LINES[k]
@@ -39,8 +40,8 @@ describe('who says what', () => {
   test('he is startled awake, then the operator asks; later only she speaks', () => {
     const menu: FlowEvent = { type: 'scene', scene: 'MENU' }
     expect(lines('wake')).toContain(said([menu]))
-    expect(lines('menu')).toContain(said([menu], flowAt(), TIMING.wake))
-    expect(lines('menu')).toContain(said([{ type: 'scene', scene: 'RESULT' }, menu]))
+    expect(lines('menu')).toContain(said([menu], flowAt(), 2400))
+    expect(lines('menu')).toContain(said([{ type: 'scene', scene: 'RESULT' }, menu], flowAt(), 2500))
   })
 
   test('the operator offers the old line instead of saying goodbye', () => {
@@ -70,10 +71,11 @@ describe('who says what', () => {
     expect(d.bubble).not.toBeNull()
   })
 
-  test('a line in the tunnel lasts 1.5 s, a line of a scene as long as the scene', () => {
+  test('a line in the tunnel lasts 1.5 s or as long as it takes to say, a line of a scene as long as the scene', () => {
     const d = createDirector(makeRng(1))
     d.onEvent(hit('top', 2), flowAt())
-    d.tick(1490)
+    const last = Math.max(1500, (lengths as Record<string, number>)[VOICES[d.bubble!]] + 100)
+    d.tick(last - 10)
     expect(d.bubble).not.toBeNull()
     d.tick(10)
     expect(d.bubble).toBeNull()
@@ -95,6 +97,6 @@ describe('who says what', () => {
 })
 
 test('a fall that leaves one lamp says so', () => {
-  expect(LINES.lastLife).toContain(said([{ type: 'fall', index: 0, lives: 1 }], flowAt(), TIMING.hang))
-  expect(LINES.fall).toContain(said([{ type: 'fall', index: 0, lives: 2 }], flowAt(), TIMING.hang))
+  expect(LINES.lastLife).toContain(said([{ type: 'fall', index: 0, lives: 1 }], flowAt(), 2000))
+  expect(LINES.fall).toContain(said([{ type: 'fall', index: 0, lives: 2 }], flowAt(), 2000))
 })

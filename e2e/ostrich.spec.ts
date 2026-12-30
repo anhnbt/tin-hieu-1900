@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test'
-import { SCENE_MS } from '../src/flow'
 import { UI } from '../src/text'
 import { advance, open, root, sign, tap } from './helpers'
 
@@ -45,7 +44,7 @@ test('the whole way to the juice stand with a finger on the tv, and its own reco
   await expect(root(page)).toHaveAttribute('data-scene', 'GOAL')
   const { lives, score } = await run(page)
   expect(lives).toBe(3)
-  await advance(page, SCENE_MS.GOAL + 10)
+  await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 1000 && g.flow.scene !== 'RESULT'; i++) g.advance(10); g.advance(10) })
   await expect(page.locator('#result')).toContainText(`${UI.score}: ${score}`)
   await expect(page.locator('#result')).toContainText(UI.newBest)
   await open(page)

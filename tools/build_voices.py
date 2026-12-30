@@ -4,7 +4,7 @@
     python tools/choose_voices.py TAKES_FOLDER      with a Python that has whisper; keeps the clearest take
 
 Only new or changed lines are read again; src/sounds/voices.json remembers what each file says.
-To use a real recording instead, put it over the mp3 and leave voices.json as it is.
+To use a real recording instead, put it over the mp3, leave voices.json as it is, and run tools/measure_voices.py.
 """
 import json, os, re, subprocess, sys
 from pathlib import Path

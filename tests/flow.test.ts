@@ -19,7 +19,7 @@ const scenes = (events: FlowEvent[]) => events.flatMap((e) => (e.type === 'scene
 function toRide(f: Flow): Flow {
   begin(f)
   choose(f, 'cart')
-  wait(f, 7000)
+  wait(f, SCENE_MS.ON_AIR + SCENE_MS.MAP)
   expect(f.scene).toBe('RIDING')
   return f
 }
@@ -53,7 +53,7 @@ describe('scenes', () => {
     expect(scenes(wait(f, 20000))).toEqual([])
     choose(f, 'cart')
     expect(scenes(wait(f, 10))).toEqual(['ON_AIR'])
-    expect(scenes(wait(f, 2000))).toEqual(['MAP'])
+    expect(scenes(wait(f, SCENE_MS.ON_AIR))).toEqual(['MAP'])
     expect(f.ride!.track.forks).toHaveLength(4)
     expect(scenes(wait(f, 5000))).toEqual(['RIDING'])
   })
@@ -76,7 +76,7 @@ describe('scenes', () => {
     begin(f)
     expect(scenes(wait(f, 10))).toEqual(['MENU'])
     choose(f, 'cart')
-    wait(f, 2010)
+    wait(f, SCENE_MS.ON_AIR + 10)
     expect(f.scene).toBe('MAP')
     expect(f.ride!.track).not.toEqual(first)
     expect(f.ride!.lives).toBe(3)
@@ -127,7 +127,7 @@ describe('skipping', () => {
     begin(f)
     wait(f, 10)
     choose(f, 'cart')
-    wait(f, 2600)
+    wait(f, SCENE_MS.ON_AIR + 600)
     expect(f.scene).toBe('MAP')
     press(f, 'left')
     for (let t = 0; t < 1000; t += STEP_MS) {

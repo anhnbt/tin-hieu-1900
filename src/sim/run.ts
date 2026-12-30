@@ -11,13 +11,13 @@ const OPENING = { calm: [2600, 4300, 6000, 7500], boar: 10900, rush: [12700, 140
 export const INTRO_MS = 3900
 export type Beat = 'flatter' | 'glare' | 'snatch' | 'giveBack' | 'quarrel' | 'quiet' | 'boar' | 'rush' | 'scream'
 const INTRO_BEATS: [number, Beat][] = [[10, 'flatter'], [1500, 'glare'], [2400, 'snatch']]
-const ROAD_BEATS: [number, Beat][] = [[2900, 'giveBack'], [5200, 'quarrel'], [8000, 'quiet'], [8900, 'boar'], [12100, 'rush'], [16700, 'scream']]
+const ROAD_BEATS: [number, Beat][] = [[2900, 'giveBack'], [5200, 'quarrel'], [7400, 'quiet'], [8900, 'boar'], [12100, 'rush'], [16700, 'scream']]
 export const legLength = (leg: number): number => (leg ? LEG_MS : OPENING.end)
 const LEAD_MS = [2600, 2450, 2300, 2150, 2000, 1900]
 export const RUN = {
   gem: 50, right: 100, finish: 500, perLife: 300, perStamina: 3,
   full: 100, map: 8, bump: 10, leg: 5, melon: 15, idle: 3, idleAfterMs: 4000,
-  mapMs: 3000, turnMs: 1100, deadEndMs: 2800, tiredMs: 2400,
+  mapMs: 3000, turnMs: 1100, deadEndMs: 2800, tiredMs: 3100,
   /** The legs race before the road moves again. */
   windupMs: 620,
   /** A press this soon after stopping was meant for the road, not for the junction. */

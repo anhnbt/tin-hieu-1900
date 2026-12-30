@@ -5,6 +5,8 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 import whisper
 
+from measure_voices import measure
+
 OUT = Path(__file__).resolve().parent.parent / "src" / "sounds"
 BOOK = OUT / "voices.json"
 
@@ -47,4 +49,5 @@ for name in [n for n in book if n not in all_lines]:
     (OUT / f"{name}.mp3").unlink(missing_ok=True)
     del book[name]
 BOOK.write_text(json.dumps(dict(sorted(book.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+measure()
 print("END", flush=True)

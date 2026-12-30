@@ -59,7 +59,7 @@ async function tour(page: Page, look: (scene: string) => Promise<void>): Promise
   await open(page)
   await look('IDLE')
   await page.locator('#play').click()
-  for (const [scene, ms] of [['MENU', 2500], ['ON_AIR', 600], ['MAP', 2000]] as const) {
+  for (const [scene, ms] of [['MENU', 2500], ['ON_AIR', 600], ['MAP', 2600]] as const) {
     if (scene === 'ON_AIR') await page.keyboard.press('1')
     await advance(page, ms)
     await expect(root(page)).toHaveAttribute('data-scene', scene)
@@ -71,7 +71,7 @@ async function tour(page: Page, look: (scene: string) => Promise<void>): Promise
     g.advance(1200)
   })
   await look('KNOCK_SCREEN')
-  await advance(page, 4400)
+  await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 1000 && g.flow.scene !== 'RESULT'; i++) g.advance(10) })
   await expect(root(page)).toHaveAttribute('data-scene', 'RESULT')
   await look('RESULT')
   // And the other way through the menu.

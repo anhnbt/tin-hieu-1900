@@ -32,11 +32,11 @@ export const TIMING = {
   hang: 1100,
   /** After the glass: first the fright, then the tongue. */
   oops: 1000,
-  taunt: 2800,
+  taunt: 4000,
   /** The stone lands on his foot. */
   drop: 2600,
   /** The bird empties the glass. */
-  sip: 1700,
+  sip: 2550,
   /** Startled out of his sleep, he has his say before the operator. */
   wake: 1900,
   /** Silence before he nags for a call, and before he chats in the tunnel. */
