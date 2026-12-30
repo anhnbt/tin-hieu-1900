@@ -1,3 +1,4 @@
+import { createAmbience, type Air, type Ambience } from './ambience'
 import { PHONE_KEYS, type PhoneKey } from './input'
 import { KNOCKS_MS, TIMING } from './sim/config'
 import { VOICES } from './text'
@@ -62,6 +63,8 @@ export interface Sound {
   /** Says a line in his own voice if it was recorded, and mumbles otherwise. */
   speak(line: string): void
   wheels(on: boolean, segment: number): void
+  /** The air of the place, softer while somebody is talking. */
+  air(air: Air, talking: boolean): void
   setMuted(muted: boolean): void
 }
 
@@ -253,6 +256,8 @@ export function createSound(recordings: Recordings, makeContext: () => AudioCont
   let studio: Studio | null = null
   let broken = false
   let muted = false
+  let ambience: Ambience | null = null
+  let wanted: [Air, boolean] | null = null
   let voice: { source: AudioBufferSourceNode; gain: GainNode } | null = null
 
   /** The game goes on in silence if sound fails, whatever the reason. */
@@ -263,6 +268,13 @@ export function createSound(recordings: Recordings, makeContext: () => AudioCont
     } catch {
       broken = true
     }
+  }
+
+  /** What was asked for before the first press starts with it. */
+  const blow = (s: Studio) => {
+    if (!wanted) return
+    ambience ??= createAmbience(s.ctx, s.out)
+    ambience.set(...wanted)
   }
 
   return {
@@ -281,6 +293,7 @@ export function createSound(recordings: Recordings, makeContext: () => AudioCont
       safely((s) => {
         if (s.ctx.state !== 'running') s.ctx.resume().catch(() => {})
         startWheels(s, recordings.wheels)
+        blow(s)
       })
     },
     key(k) {
@@ -323,6 +336,10 @@ export function createSound(recordings: Recordings, makeContext: () => AudioCont
         s.wheels?.playbackRate.setTargetAtTime(0.9 + segment * 0.11, t, 0.2)
         s.wheelsGain.gain.setTargetAtTime(on ? WHEELS_VOLUME : 0, t, 0.05)
       })
+    },
+    air(air, talking) {
+      wanted = [air, talking]
+      safely(blow)
     },
     setMuted(value) {
       muted = value

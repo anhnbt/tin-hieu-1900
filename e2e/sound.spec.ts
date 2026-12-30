@@ -42,27 +42,28 @@ test('every sound is heard, on time and without crackling', async ({ page }) => 
   }
 })
 
-test('the wheels fall silent as soon as the page is hidden', async ({ page }) => {
+test('the wheels and the wind fall silent as soon as the page is hidden', async ({ page }) => {
   await page.addInitScript(() => {
-    const seen: number[] = []
+    const seen = new Map<AudioParam, number>()
     Object.assign(window, { __targets: seen })
     if (!('AudioParam' in window)) return
     const real = AudioParam.prototype.setTargetAtTime
     AudioParam.prototype.setTargetAtTime = function (value, ...rest) {
-      seen.push(value)
+      seen.set(this, value)
       return real.call(this, value, ...rest)
     }
   })
   await open(page)
   test.skip(!(await page.evaluate(() => 'AudioContext' in window)), 'WebKit for Windows has no Web Audio: check on a real iPhone')
   await toRide(page)
-  const last = () => page.evaluate(() => (window as unknown as { __targets: number[] }).__targets.at(-1))
-  expect(await last()).toBeGreaterThan(0)
+  /** The volumes of the wheels (0.24) and of the wind in the mine (0.65 at its entrance). */
+  const loud = () => page.evaluate(() => [...(window as unknown as { __targets: Map<AudioParam, number> }).__targets.values()].filter((v) => v === 0.24 || v === 0.65).sort())
+  expect(await loud()).toEqual([0.24, 0.65])
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { value: true, configurable: true })
     document.dispatchEvent(new Event('visibilitychange'))
   })
-  expect(await last()).toBe(0)
+  expect(await loud()).toEqual([])
 })
 
 test('the glass is heard breaking with the last knock, once', async ({ page }) => {
@@ -92,4 +93,39 @@ test('the glass is heard breaking with the last knock, once', async ({ page }) =
     return { now: now.length, again: played.slice(before + now.length).filter((b) => now.includes(b)).length }
   })
   expect(heard).toEqual({ now: 1, again: 0 })
+})
+
+test('the air of every place blows softly, in gusts, and steps back for a voice', async ({ page }) => {
+  await open(page)
+  test.skip(!(await page.evaluate(() => 'AudioContext' in window)), 'WebKit for Windows has no Web Audio: check on a real iPhone')
+  const heard = await page.evaluate(async () => {
+    const { createSound } = (await import('/src/audio.ts' as string)) as typeof import('../src/audio')
+    const RATE = 22050
+    const listen = async (place: 'line' | 'mine' | 'forest' | 'tree' | null, talking = false) => {
+      const tape = new OfflineAudioContext(1, RATE * 24, RATE)
+      const s = createSound({}, () => Object.assign(tape, { resume: async () => {} }) as unknown as AudioContext)
+      s.air({ place, strength: 0.5 }, talking)
+      s.unlock()
+      const x = (await tape.startRendering()).getChannelData(0).subarray(RATE * 4)
+      const parts = Array.from({ length: 40 }, (_, i) => x.subarray((i * RATE) / 2, ((i + 1) * RATE) / 2))
+      const loud = parts.map((p) => Math.sqrt(p.reduce((a, v) => a + v * v, 0) / p.length))
+      return { mean: loud.reduce((a, v) => a + v, 0) / loud.length, low: Math.min(...loud), high: Math.max(...loud), peak: x.reduce((a, v) => Math.max(a, Math.abs(v)), 0) }
+    }
+    const out: Record<string, Awaited<ReturnType<typeof listen>>> = {}
+    for (const place of ['line', 'mine', 'forest', 'tree'] as const) {
+      out[place] = await listen(place)
+      out[`${place} under a voice`] = await listen(place, true)
+    }
+    return { out, nothing: (await listen(null)).peak }
+  })
+  console.log(Object.entries(heard.out).map(([k, v]) => `${k}: ${v.mean.toFixed(3)} (${v.low.toFixed(3)} to ${v.high.toFixed(3)}, peak ${v.peak.toFixed(2)})`).join('\n'))
+  expect(heard.nothing).toBe(0)
+  for (const place of ['line', 'mine', 'forest', 'tree']) {
+    const [alone, under] = [heard.out[place], heard.out[`${place} under a voice`]]
+    // The voices are at about 0.16.
+    expect(alone.mean, place).toBeGreaterThan(0.006)
+    expect(alone.high, place).toBeLessThan(0.08)
+    expect(under.mean, place).toBeLessThan(alone.mean * 0.65)
+    if (place !== 'line') expect(alone.high / alone.low, `${place} comes in gusts`).toBeGreaterThan(1.6)
+  }
 })

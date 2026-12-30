@@ -10,6 +10,8 @@ function useAll(s: Sound): void {
   s.wheels(true, 0)
   s.wheels(true, 4)
   s.wheels(false, 4)
+  s.air({ place: 'mine', strength: 0.5 }, false)
+  s.air({ place: null, strength: 0 }, true)
   s.setMuted(true)
   s.setMuted(false)
 }
@@ -31,6 +33,7 @@ describe('sound', () => {
     s.key('4')
     s.play('hit')
     s.wheels(true, 1)
+    s.air({ place: 'line', strength: 0 }, false)
     s.setMuted(true)
     expect(make).not.toHaveBeenCalled()
   })

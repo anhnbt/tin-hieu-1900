@@ -52,6 +52,7 @@ export interface Director {
 
   /** What is being said right now. */
   readonly bubble: string | null
+  readonly talking: boolean
   /** Somebody is speaking, or about to: not the moment to change the scene. */
   readonly busy: boolean
   /** 1 at the moment of a blow, 0 when the picture is still. */
@@ -102,6 +103,9 @@ export function createDirector(rng: () => number): Director {
     },
     get bubble() {
       return bubble
+    },
+    get talking() {
+      return voiceLeft > 0
     },
     get busy() {
       return voiceLeft > 0 || next !== null || later.length > 0

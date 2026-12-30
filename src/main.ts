@@ -1,4 +1,5 @@
 import './style.css'
+import { airOf } from './ambience'
 import { createSound, loadRecordings, type Recordings, type SoundName } from './audio'
 import { again, begin, choose, createFlow, pause, press, release, setDelay, SKIP_AFTER_MS, stepFlow, takeInvite, type FlowEvent, type Game } from './flow'
 import { createHud, type Sent } from './hud'
@@ -204,6 +205,7 @@ document.addEventListener('visibilitychange', () => {
   pause(flow)
   // A hidden page draws no more frames, so the noise has to stop right here.
   syncWheels()
+  syncAir()
   syncPage()
 })
 
@@ -262,6 +264,17 @@ function syncWheels(): void {
   sound.wheels(on, segment)
 }
 
+let air = ''
+/** Wind and leaves around the game, a hiss on the line before it. */
+function syncAir(): void {
+  const now = airOf(flow, document.hidden)
+  const talking = director.talking
+  const key = `${now.place}${now.strength}${talking}`
+  if (air === key) return
+  air = key
+  sound.air(now, talking)
+}
+
 function advance(ms: number): void {
   for (let t = 0; t < ms; t += STEP_MS) {
     stepFlow(flow).forEach(onEvent)
@@ -274,6 +287,7 @@ function advance(ms: number): void {
     syncVoice()
   }
   syncWheels()
+  syncAir()
   syncPage()
 }
 
